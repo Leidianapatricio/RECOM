@@ -94,6 +94,22 @@ urlpatterns = [
         views_relatorios.relatorio_visitas,
         name="relatorio_visitas"
     ),
+    
+        # Relatório de ocorrências
+
+    path(
+        "relatorios/ocorrencias/",
+        views_relatorios.relatorio_ocorrencias,
+        name="relatorio_ocorrencias"
+    ),
+
+    # Exportar relatório de ocorrências para XLSX
+
+    path(
+        "relatorios/ocorrencias/xlsx/",
+        views_relatorios.exportar_ocorrencias_xlsx,
+        name="exportar_ocorrencias_xlsx"
+    ),
 
     # =========================================================
     # EXPORTAÇÃO DE RELATÓRIOS DE VISITAS

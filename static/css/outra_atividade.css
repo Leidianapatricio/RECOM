@@ -1,0 +1,311 @@
+/* ==========================================
+   OUTRAS ATIVIDADES - RECOM
+========================================== */
+
+.outra-atividade-container {
+    max-width: 1140px;
+    margin: 0 auto;
+}
+
+/* ==========================================
+   CABEÇALHO
+========================================== */
+
+.atividade-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+
+    background: #092b49;
+    color: #ffffff;
+
+    padding: 24px;
+    border-radius: 8px;
+}
+
+.atividade-cabecalho h4 {
+    color: #ffffff;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.atividade-cabecalho p {
+    color: #e1e8ef;
+    font-size: 0.9rem;
+}
+
+.atividade-cabecalho .btn-light {
+    background: #ffffff;
+    color: #092b49;
+    border: 1px solid #ffffff;
+    font-weight: 600;
+    font-size: 0.85rem;
+    border-radius: 6px;
+    box-shadow: none;
+}
+
+.atividade-cabecalho .btn-light:hover {
+    background: #edf2f6;
+    color: #092b49;
+    border-color: #edf2f6;
+}
+
+/* ==========================================
+   CARDS
+========================================== */
+
+.atividade-card {
+    background: #ffffff;
+    border: 1px solid #e3e8ed;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: none;
+}
+
+.atividade-card-header {
+    padding: 17px 20px;
+    background: #f4f6f8;
+    color: #092b49;
+    border-bottom: 1px solid #e3e8ed;
+}
+
+.atividade-card-header h5 {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.atividade-card .card-body {
+    padding: 24px;
+}
+
+/* ==========================================
+   INFORMAÇÕES DA MISSÃO
+========================================== */
+
+.atividade-label {
+    display: block;
+    color: #697889;
+    font-size: 0.82rem;
+    font-weight: 500;
+    margin-bottom: 5px;
+}
+
+.atividade-valor {
+    color: #092b49;
+    font-size: 0.95rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.atividade-observacoes {
+    background: #f6f8fa;
+    border: 1px solid #e3e8ed;
+    border-radius: 6px;
+    padding: 12px 15px;
+    color: #34475a;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   ALERTA INFORMATIVO
+========================================== */
+
+.atividade-alerta {
+    background: #edf3fa;
+    border: 1px solid #d4e2f0;
+    border-radius: 6px;
+    color: #28557d;
+    font-size: 0.88rem;
+    line-height: 1.6;
+}
+
+/* ==========================================
+   FORMULÁRIO
+========================================== */
+
+.atividade-card .form-label {
+    color: #34475a;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.atividade-card .form-control,
+.atividade-card .form-select {
+    width: 100%;
+    min-height: 43px;
+
+    background: #ffffff;
+    color: #34475a;
+
+    border: 1px solid #d7dfe7;
+    border-radius: 6px;
+
+    font-size: 0.9rem;
+}
+
+.atividade-card .form-control:focus,
+.atividade-card .form-select:focus {
+    border-color: #c59028;
+    box-shadow: 0 0 0 2px rgba(197, 144, 40, 0.15);
+}
+
+.atividade-card textarea {
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.atividade-card textarea[name="relato"] {
+    min-height: 140px;
+}
+
+.atividade-card textarea[name="orientacoes"] {
+    min-height: 110px;
+}
+
+.atividade-card .text-danger {
+    font-size: 0.85rem;
+}
+
+/* ==========================================
+   INFORMAÇÕES DE AUDITORIA
+========================================== */
+
+.atividade-auditoria {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 25px;
+
+    padding: 15px;
+
+    background: #f4f6f8;
+    border: 1px solid #e3e8ed;
+    border-radius: 6px;
+
+    color: #697889;
+    font-size: 0.82rem;
+}
+
+/* ==========================================
+   BOTÕES
+========================================== */
+
+.atividade-acoes {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    border-top: 1px solid #e3e8ed;
+}
+
+.btn-salvar-atividade {
+    background: #092b49;
+    color: #ffffff;
+
+    border: 1px solid #092b49;
+    border-radius: 6px;
+
+    padding: 10px 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+
+    box-shadow: none;
+}
+
+.btn-salvar-atividade:hover,
+.btn-salvar-atividade:focus,
+.btn-salvar-atividade:active {
+    background: #13476f;
+    color: #ffffff;
+    border-color: #13476f;
+}
+
+.btn-cancelar-atividade {
+    background: #ffffff;
+    color: #092b49;
+
+    border: 1px solid #ccd5df;
+    border-radius: 6px;
+
+    padding: 10px 20px;
+    font-weight: 500;
+    font-size: 0.9rem;
+
+    box-shadow: none;
+}
+
+.btn-cancelar-atividade:hover,
+.btn-cancelar-atividade:focus,
+.btn-cancelar-atividade:active {
+    background: #edf2f6;
+    color: #092b49;
+    border-color: #b8c5d1;
+}
+
+/* ==========================================
+   RESPONSIVIDADE
+========================================== */
+
+@media (max-width: 768px) {
+
+    .atividade-cabecalho {
+        padding: 18px;
+        gap: 15px;
+    }
+
+    .atividade-cabecalho h4 {
+        font-size: 1.2rem;
+    }
+
+    .atividade-cabecalho .btn-light {
+        width: 100%;
+    }
+
+    .atividade-card .card-body {
+        padding: 18px;
+    }
+
+    .atividade-card-header {
+        padding: 15px 18px;
+    }
+
+    .atividade-acoes {
+        gap: 8px;
+    }
+
+    .atividade-acoes .btn {
+        flex: 1;
+    }
+
+}
+
+@media (max-width: 575px) {
+
+    .atividade-cabecalho {
+        padding: 16px;
+    }
+
+    .atividade-card .card-body {
+        padding: 15px;
+    }
+
+    .atividade-acoes {
+        flex-direction: column-reverse;
+    }
+
+    .atividade-acoes .btn {
+        width: 100%;
+    }
+
+    .atividade-auditoria {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+}

@@ -1,204 +1,149 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}
-Relatórios RECOM
+    Relatórios RECOM
 {% endblock %}
-
 
 {% block content %}
 
-<style>
+<link rel="stylesheet"
+      href="{% static 'css/relatorios.css' %}">
 
-    /* =========================================================
-       CARDS CLICÁVEIS
-       ========================================================= */
+<div class="container relatorios-container mt-4 mb-5">
 
-    .card-link-relatorio {
-        text-decoration: none;
-        color: inherit;
-        display: block;
-        height: 100%;
-    }
+    <!-- ==================================================
+         CABEÇALHO
+    =================================================== -->
 
-    .card-link-relatorio:hover {
-        color: inherit;
-    }
+    <div class="relatorio-cabecalho mb-4">
 
-    .card-link-relatorio .card {
-        transition:
-            transform 0.2s ease,
-            box-shadow 0.2s ease,
-            border-color 0.2s ease;
-        cursor: pointer;
-    }
+        <div>
 
-    .card-link-relatorio:hover .card {
-        transform: translateY(-3px);
-        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.12) !important;
-    }
-
-</style>
-
-
-<div class="container mt-4 mb-5">
-
-
-    <!-- ====================================================== -->
-    <!-- CABEÇALHO -->
-    <!-- ====================================================== -->
-
-    <div class="card shadow-sm mb-4">
-
-        <div class="card-body">
-
-            <h2 class="mb-1">
-                Relatórios
+            <h2>
+                <i class="bi bi-bar-chart-line me-2"></i>
+                Central de Relatórios
             </h2>
 
-            <p class="text-muted mb-0">
-                Consulte informações gerenciais sobre escolas,
-                problemáticas, visitas e atuação da RECOM.
+            <p class="mb-0">
+                Consulta e acompanhamento das informações
+                gerenciais e operacionais da RECOM.
             </p>
 
         </div>
 
-    </div>
+        <div class="relatorio-acoes">
 
+            <a href="{% url 'core:home' %}"
+               class="btn btn-relatorio-branco">
 
-    <!-- ====================================================== -->
-    <!-- INDICADORES GERAIS -->
-    <!-- ====================================================== -->
-
-    <div class="row g-3 mb-4">
-
-
-        <!-- ESCOLAS -->
-        <div class="col-md-6 col-lg-3">
-
-            <a
-                href="{% url 'escolas:listar_escolas' %}"
-                class="card-link-relatorio"
-            >
-
-                <div class="card shadow-sm h-100">
-
-                    <div class="card-body text-center">
-
-                        <div class="mb-2">
-
-                            <i class="bi bi-building fs-2 text-primary"></i>
-
-                        </div>
-
-                        <h3 class="mb-1">
-
-                            {{ total_escolas }}
-
-                        </h3>
-
-                        <p class="text-muted mb-0">
-
-                            Escolas ativas
-
-                        </p>
-
-                    </div>
-
-                </div>
+                <i class="bi bi-arrow-left me-1"></i>
+                Voltar
 
             </a>
 
         </div>
 
+    </div>
 
-        <!-- GCMS -->
-        <div class="col-md-6 col-lg-3">
+    <!-- ==================================================
+     INDICADORES GERAIS
+    =================================================== -->
 
-            <div class="card shadow-sm h-100">
+    <div class="card relatorio-card mb-4">
 
-                <div class="card-body text-center">
+        <div class="card-header relatorio-section-header">
 
-                    <div class="mb-2">
-
-                        <i class="bi bi-shield-check fs-2 text-success"></i>
-
-                    </div>
-
-                    <h3 class="mb-1">
-
-                        {{ total_gcms }}
-
-                    </h3>
-
-                    <p class="text-muted mb-0">
-
-                        GCMs ativos
-
-                    </p>
-
-                </div>
-
-            </div>
+            <i class="bi bi-speedometer2 me-2"></i>
+            Indicadores Gerais
 
         </div>
 
+        <div class="card-body">
 
-        <!-- MEDIADORES -->
-        <div class="col-md-6 col-lg-3">
+            <div class="row g-3">
 
-            <div class="card shadow-sm h-100">
+                <!-- ESCOLAS ATIVAS -->
 
-                <div class="card-body text-center">
+                <div class="col-6 col-lg-3">
 
-                    <div class="mb-2">
+                    <a href="{% url 'escolas:listar_escolas' %}"
+                    class="relatorio-action-card">
 
-                        <i class="bi bi-people fs-2 text-warning"></i>
+                        <i class="bi bi-building"></i>
 
-                    </div>
+                        <div class="relatorio-numero">
+                            {{ total_escolas }}
+                        </div>
 
-                    <h3 class="mb-1">
+                        <div class="relatorio-label">
+                            Escolas ativas
+                        </div>
 
-                        {{ total_mediadores }}
-
-                    </h3>
-
-                    <p class="text-muted mb-0">
-
-                        Mediadores ativos
-
-                    </p>
+                    </a>
 
                 </div>
 
-            </div>
+                <!-- GCMS ATIVOS -->
 
-        </div>
+                <div class="col-6 col-lg-3">
 
+                    <a href="{% url 'usuarios:listar' %}?perfil=GCM&ativo=True"
+                    class="relatorio-action-card">
 
-        <!-- USUÁRIOS -->
-        <div class="col-md-6 col-lg-3">
+                        <i class="bi bi-shield-check"></i>
 
-            <div class="card shadow-sm h-100">
+                        <div class="relatorio-numero">
+                            {{ total_gcms }}
+                        </div>
 
-                <div class="card-body text-center">
+                        <div class="relatorio-label">
+                            GCMs ativos
+                        </div>
 
-                    <div class="mb-2">
+                    </a>
 
-                        <i class="bi bi-person-badge fs-2 text-primary"></i>
+                </div>
 
-                    </div>
+                <!-- MEDIADORES ATIVOS -->
 
-                    <h3 class="mb-1">
+                <div class="col-6 col-lg-3">
 
-                        {{ total_usuarios }}
+                    <a href="{% url 'usuarios:listar' %}?perfil=MEDIADOR&ativo=True"
+                    class="relatorio-action-card">
 
-                    </h3>
+                        <i class="bi bi-people"></i>
 
-                    <p class="text-muted mb-0">
+                        <div class="relatorio-numero">
+                            {{ total_mediadores }}
+                        </div>
 
-                        Usuários cadastrados
+                        <div class="relatorio-label">
+                            Mediadores ativos
+                        </div>
 
-                    </p>
+                    </a>
+
+                </div>
+
+                <!-- USUÁRIOS CADASTRADOS -->
+
+                <div class="col-6 col-lg-3">
+
+                    <a href="{% url 'usuarios:listar' %}"
+                    class="relatorio-action-card">
+
+                        <i class="bi bi-person-badge"></i>
+
+                        <div class="relatorio-numero">
+                            {{ total_usuarios }}
+                        </div>
+
+                        <div class="relatorio-label">
+                            Usuários cadastrados
+                        </div>
+
+                    </a>
 
                 </div>
 
@@ -208,184 +153,108 @@ Relatórios RECOM
 
     </div>
 
+    <!-- ==================================================
+         RELATÓRIO DE PROBLEMÁTICAS
+    =================================================== -->
 
-    <!-- ====================================================== -->
-    <!-- PROBLEMÁTICAS -->
-    <!-- ====================================================== -->
+    <div class="card relatorio-card mb-4">
 
-    <div class="card shadow-sm mb-4">
+        <div class="card-header relatorio-section-header">
 
-        <div class="card-header">
-
-            <strong>
-                Problemáticas
-            </strong>
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            Problemáticas Escolares
 
         </div>
 
-
         <div class="card-body">
 
-            <p class="text-muted mb-4">
+            <p class="relatorio-descricao mb-3">
 
-                Clique em um indicador para consultar
-                as problemáticas correspondentes.
+                Consulte as problemáticas identificadas nas
+                unidades escolares, conforme sua situação.
 
             </p>
 
-
             <div class="row g-3">
 
+                <!-- TOTAL DE PROBLEMÁTICAS -->
 
-                <!-- TODAS -->
-                <div class="col-md-6 col-lg-3">
+                <div class="col-6 col-lg-3">
 
-                    <a
-                        href="{% url 'core:relatorio_problematicas' %}"
-                        class="card-link-relatorio"
-                    >
+                    <a href="{% url 'core:relatorio_problematicas' %}"
+                       class="relatorio-action-card">
 
-                        <div class="card shadow-sm h-100">
+                        <i class="bi bi-clipboard-data"></i>
 
-                            <div class="card-body text-center">
+                        <div class="relatorio-numero">
+                            {{ total_problematicas }}
+                        </div>
 
-                                <div class="mb-2">
-
-                                    <i class="bi bi-exclamation-triangle fs-2 text-primary"></i>
-
-                                </div>
-
-                                <h3 class="mb-1">
-
-                                    {{ total_problematicas }}
-
-                                </h3>
-
-                                <p class="text-muted mb-0">
-
-                                    Problemáticas encontradas
-
-                                </p>
-
-                            </div>
-
+                        <div class="relatorio-label">
+                            Total de problemáticas
                         </div>
 
                     </a>
 
                 </div>
 
+                <!-- PROBLEMÁTICAS ATIVAS -->
 
-                <!-- ATIVAS -->
-                <div class="col-md-6 col-lg-3">
+                <div class="col-6 col-lg-3">
 
-                    <a
-                        href="{% url 'core:relatorio_problematicas' %}?situacao=ATIVA"
-                        class="card-link-relatorio"
-                    >
+                    <a href="{% url 'core:relatorio_problematicas' %}?situacao=ATIVA"
+                       class="relatorio-action-card">
 
-                        <div class="card shadow-sm h-100">
+                        <i class="bi bi-exclamation-circle"></i>
 
-                            <div class="card-body text-center">
+                        <div class="relatorio-numero">
+                            {{ problematicas_ativas }}
+                        </div>
 
-                                <div class="mb-2">
-
-                                    <i class="bi bi-exclamation-circle fs-2 text-danger"></i>
-
-                                </div>
-
-                                <h3 class="mb-1 text-danger">
-
-                                    {{ problematicas_ativas }}
-
-                                </h3>
-
-                                <p class="text-muted mb-0">
-
-                                    Ativas
-
-                                </p>
-
-                            </div>
-
+                        <div class="relatorio-label">
+                            Ativas
                         </div>
 
                     </a>
 
                 </div>
-
 
                 <!-- EM ACOMPANHAMENTO -->
-                <div class="col-md-6 col-lg-3">
 
-                    <a
-                        href="{% url 'core:relatorio_problematicas' %}?situacao=EM_ACOMPANHAMENTO"
-                        class="card-link-relatorio"
-                    >
+                <div class="col-6 col-lg-3">
 
-                        <div class="card shadow-sm h-100">
+                    <a href="{% url 'core:relatorio_problematicas' %}?situacao=EM_ACOMPANHAMENTO"
+                       class="relatorio-action-card">
 
-                            <div class="card-body text-center">
+                        <i class="bi bi-eye"></i>
 
-                                <div class="mb-2">
+                        <div class="relatorio-numero">
+                            {{ problematicas_em_acompanhamento }}
+                        </div>
 
-                                    <i class="bi bi-eye fs-2 text-warning"></i>
-
-                                </div>
-
-                                <h3 class="mb-1 text-warning">
-
-                                    {{ problematicas_em_acompanhamento }}
-
-                                </h3>
-
-                                <p class="text-muted mb-0">
-
-                                    Em acompanhamento
-
-                                </p>
-
-                            </div>
-
+                        <div class="relatorio-label">
+                            Em acompanhamento
                         </div>
 
                     </a>
 
                 </div>
 
-
                 <!-- RESOLVIDAS -->
-                <div class="col-md-6 col-lg-3">
 
-                    <a
-                        href="{% url 'core:relatorio_problematicas' %}?situacao=RESOLVIDA"
-                        class="card-link-relatorio"
-                    >
+                <div class="col-6 col-lg-3">
 
-                        <div class="card shadow-sm h-100">
+                    <a href="{% url 'core:relatorio_problematicas' %}?situacao=RESOLVIDA"
+                       class="relatorio-action-card">
 
-                            <div class="card-body text-center">
+                        <i class="bi bi-check-circle"></i>
 
-                                <div class="mb-2">
+                        <div class="relatorio-numero">
+                            {{ problematicas_resolvidas }}
+                        </div>
 
-                                    <i class="bi bi-check-circle fs-2 text-success"></i>
-
-                                </div>
-
-                                <h3 class="mb-1 text-success">
-
-                                    {{ problematicas_resolvidas }}
-
-                                </h3>
-
-                                <p class="text-muted mb-0">
-
-                                    Resolvidas
-
-                                </p>
-
-                            </div>
-
+                        <div class="relatorio-label">
+                            Resolvidas
                         </div>
 
                     </a>
@@ -398,145 +267,87 @@ Relatórios RECOM
 
     </div>
 
+    <!-- ==================================================
+         RELATÓRIO DE VISITAS
+    =================================================== -->
 
-    <!-- ====================================================== -->
-    <!-- VISITAS -->
-    <!-- ====================================================== -->
+    <div class="card relatorio-card mb-4">
 
-    <div class="card shadow-sm">
+        <div class="card-header relatorio-section-header">
 
-        <div class="card-header">
-
-            <strong>
-                Visitas
-            </strong>
+            <i class="bi bi-clipboard-check me-2"></i>
+            Visitas Escolares
 
         </div>
-
 
         <div class="card-body">
 
-            <p class="text-muted mb-4">
+            <p class="relatorio-descricao mb-3">
 
-                Clique em um indicador para consultar
-                as visitas correspondentes.
+                Consulte as visitas programadas e avulsas
+                realizadas pelas equipes da RECOM.
 
             </p>
 
-
             <div class="row g-3">
 
+                <!-- TOTAL DE VISITAS -->
 
-                <!-- TODAS AS VISITAS -->
-                <div class="col-md-4">
+                <div class="col-12 col-md-4">
 
-                    <a
-                        href="{% url 'core:relatorio_visitas' %}"
-                        class="card-link-relatorio"
-                    >
+                    <a href="{% url 'core:relatorio_visitas' %}"
+                       class="relatorio-action-card">
 
-                        <div class="card shadow-sm h-100">
+                        <i class="bi bi-clipboard-data"></i>
 
-                            <div class="card-body text-center">
+                        <div class="relatorio-numero">
+                            {{ total_visitas }}
+                        </div>
 
-                                <div class="mb-2">
-
-                                    <i class="bi bi-clipboard-data fs-2 text-primary"></i>
-
-                                </div>
-
-                                <h3 class="mb-1">
-
-                                    {{ total_visitas }}
-
-                                </h3>
-
-                                <p class="text-muted mb-0">
-
-                                    Visitas realizadas
-
-                                </p>
-
-                            </div>
-
+                        <div class="relatorio-label">
+                            Total de visitas realizadas
                         </div>
 
                     </a>
 
                 </div>
-
 
                 <!-- SEM ALTERAÇÃO -->
-                <div class="col-md-4">
 
-                    <a
-                        href="{% url 'core:relatorio_visitas' %}?situacao=SEM_ALTERACAO"
-                        class="card-link-relatorio"
-                    >
+                <div class="col-6 col-md-4">
 
-                        <div class="card shadow-sm h-100">
+                    <a href="{% url 'core:relatorio_visitas' %}?situacao=SEM_ALTERACAO"
+                       class="relatorio-action-card">
 
-                            <div class="card-body text-center">
+                        <i class="bi bi-check-circle"></i>
 
-                                <div class="mb-2">
+                        <div class="relatorio-numero">
+                            {{ visitas_sem_alteracao }}
+                        </div>
 
-                                    <i class="bi bi-check-circle fs-2 text-success"></i>
-
-                                </div>
-
-                                <h3 class="mb-1 text-success">
-
-                                    {{ visitas_sem_alteracao }}
-
-                                </h3>
-
-                                <p class="text-muted mb-0">
-
-                                    Sem alteração
-
-                                </p>
-
-                            </div>
-
+                        <div class="relatorio-label">
+                            Sem alteração
                         </div>
 
                     </a>
 
                 </div>
 
-
                 <!-- COM ALTERAÇÃO -->
-                <div class="col-md-4">
 
-                    <a
-                        href="{% url 'core:relatorio_visitas' %}?situacao=COM_ALTERACAO"
-                        class="card-link-relatorio"
-                    >
+                <div class="col-6 col-md-4">
 
-                        <div class="card shadow-sm h-100">
+                    <a href="{% url 'core:relatorio_visitas' %}?situacao=COM_ALTERACAO"
+                       class="relatorio-action-card">
 
-                            <div class="card-body text-center">
+                        <i class="bi bi-exclamation-diamond"></i>
 
-                                <div class="mb-2">
+                        <div class="relatorio-numero">
+                            {{ visitas_com_alteracao }}
+                        </div>
 
-                                    <i class="bi bi-exclamation-diamond fs-2 text-warning"></i>
-
-                                </div>
-
-                                <h3 class="mb-1 text-warning">
-
-                                    {{ visitas_com_alteracao }}
-
-                                </h3>
-
-                                <p class="text-muted mb-0">
-
-                                    Com alteração
-
-                                </p>
-
-                            </div>
-
+                        <div class="relatorio-label">
+                            Com alteração
                         </div>
 
                     </a>
@@ -549,6 +360,121 @@ Relatórios RECOM
 
     </div>
 
+    <!-- ==================================================
+     RELATÓRIO DE OCORRÊNCIAS
+    =================================================== -->
+
+    <div class="card relatorio-card mb-4">
+
+        <div class="card-header relatorio-section-header">
+
+            <i class="bi bi-shield-exclamation me-2"></i>
+            Ocorrências
+
+        </div>
+
+        <div class="card-body">
+
+            <p class="relatorio-descricao mb-3">
+
+                Consulte as ocorrências atendidas pela RECOM,
+                os acionamentos do CICC, os atendimentos
+                diretos e os apoios a outras equipes.
+
+            </p>
+
+            <div class="relatorio-indicadores">
+
+                <!-- TOTAL DE OCORRÊNCIAS -->
+
+                <a href="{% url 'core:relatorio_ocorrencias' %}"
+                class="relatorio-action-card">
+
+                    <i class="bi bi-clipboard-data"></i>
+
+                    <div class="relatorio-numero">
+                        {{ total_ocorrencias }}
+                    </div>
+
+                    <div class="relatorio-label">
+                        Total de ocorrências
+                    </div>
+
+                </a>
+
+                <!-- ACIONAMENTOS DO CICC -->
+
+                <a href="{% url 'core:relatorio_ocorrencias' %}?acionamento_cicc=sim"
+                class="relatorio-action-card">
+
+                    <i class="bi bi-broadcast"></i>
+
+                    <div class="relatorio-numero">
+                        {{ total_cicc }}
+                    </div>
+
+                    <div class="relatorio-label">
+                        Acionamentos do CICC
+                    </div>
+
+                </a>
+
+                <!-- ATENDIMENTOS DIRETOS -->
+
+                <a href="{% url 'core:relatorio_ocorrencias' %}?natureza_atuacao=DIRETO"
+                class="relatorio-action-card">
+
+                    <i class="bi bi-shield-check"></i>
+
+                    <div class="relatorio-numero">
+                        {{ total_atendimento_direto }}
+                    </div>
+
+                    <div class="relatorio-label">
+                        Atendimentos diretos
+                    </div>
+
+                </a>
+
+                <!-- APOIO A OUTRAS EQUIPES -->
+
+                <a href="{% url 'core:relatorio_ocorrencias' %}?natureza_atuacao=APOIO"
+                class="relatorio-action-card">
+
+                    <i class="bi bi-people"></i>
+
+                    <div class="relatorio-numero">
+                        {{ total_apoio }}
+                    </div>
+
+                    <div class="relatorio-label">
+                        Apoio a outras equipes
+                    </div>
+
+                </a>
+
+                <!-- OCORRÊNCIAS COM VÍTIMAS -->
+
+                <a href="{% url 'core:relatorio_ocorrencias' %}?possui_vitima=sim"
+                class="relatorio-action-card">
+
+                    <i class="bi bi-heart-pulse"></i>
+
+                    <div class="relatorio-numero">
+                        {{ total_com_vitima }}
+                    </div>
+
+                    <div class="relatorio-label">
+                        Ocorrências com vítimas
+                    </div>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
 
 </div>
 

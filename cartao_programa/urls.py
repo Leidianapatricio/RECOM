@@ -1,4 +1,3 @@
-
 from django.urls import path
 
 from . import views
@@ -24,11 +23,33 @@ urlpatterns = [
         views.registrar_quilometragem_gcm,
         name="registrar_quilometragem_gcm"
     ),
-    
+
     path(
         "meu-cartao/missoes/<int:missao_id>/nao-realizada/",
         views.registrar_missao_nao_realizada,
         name="registrar_missao_nao_realizada"
+    ),
+
+    # =====================================================
+    # OUTRAS ATIVIDADES
+    # =====================================================
+
+    path(
+        "meu-cartao/missoes/<int:missao_id>/registrar-atividade/",
+        views.registrar_outra_atividade,
+        name="registrar_outra_atividade"
+    ),
+
+    path(
+        "outras-atividades/<int:pk>/editar/",
+        views.editar_outra_atividade,
+        name="editar_outra_atividade"
+    ),
+
+    path(
+        "outras-atividades/<int:pk>/excluir/",
+        views.excluir_outra_atividade,
+        name="excluir_outra_atividade"
     ),
 
     # =====================================================
@@ -95,6 +116,12 @@ urlpatterns = [
         "plantoes/novo/",
         views.criar_plantao,
         name="criar_plantao"
+    ),
+
+    path(
+        "plantoes/<int:plantao_id>/excluir/",
+        views.excluir_plantao,
+        name="excluir_plantao"
     ),
 
     # =====================================================
@@ -179,14 +206,12 @@ urlpatterns = [
         name="listar_missoes"
     ),
 
-    # Cadastro individual de missão
     path(
         "plantoes/<int:plantao_id>/cartao/missoes/nova/",
         views.criar_missao,
         name="criar_missao"
     ),
 
-    # Cadastro de várias missões por polo
     path(
         "plantoes/<int:plantao_id>/cartao/missoes/lote/",
         views.criar_missoes_em_lote,
@@ -216,27 +241,9 @@ urlpatterns = [
     ),
 
     # =====================================================
-    # EXCLUIR PLANTÃO
+    # EXCLUIR CARTÃO PROGRAMA
     # =====================================================
 
-    path(
-        "plantoes/<int:plantao_id>/excluir/",
-        views.excluir_plantao,
-        name="excluir_plantao"
-    ),
-    
-    path(
-        "meu-cartao/",
-        views.meu_cartao_programa,
-        name="meu_cartao_programa"
-    ),
-
-    path(
-        "meu-cartao/viaturas/<int:viatura_id>/quilometragem/",
-        views.registrar_quilometragem_gcm,
-        name="registrar_quilometragem_gcm"
-    ),
-    
     path(
         "cartoes/<int:pk>/excluir/",
         views.excluir_cartao,

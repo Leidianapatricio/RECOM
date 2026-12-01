@@ -20,3 +20,10 @@ env/
 
 # Logs
 *.log
+# Arquivos de dados do banco
+recom_dados_locais.sql
+recom_importacao_ordenada.sql
+*.dump
+*.backup
+__pycache__/
+*.pyc

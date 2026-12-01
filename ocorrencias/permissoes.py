@@ -1,3 +1,4 @@
+
 from django.db.models import Q
 from django.http import Http404
 
@@ -125,9 +126,13 @@ def cartoes_disponiveis(request, usuario=None, data=None):
     if usuario is None:
         usuario = obter_usuario_recom(request)
 
+    # ADMIN E COORDENADOR
+
     if pode_gerenciar_ocorrencias(request, usuario):
 
         cartoes = CartaoPrograma.objects.all()
+
+    # GCM
 
     elif (
         usuario
@@ -138,6 +143,8 @@ def cartoes_disponiveis(request, usuario=None, data=None):
         cartoes = CartaoPrograma.objects.filter(
             plantao__viaturas__efetivo__gcm=usuario
         ).distinct()
+
+    # FILTRO POR DATA
 
     if data is not None:
 
@@ -238,11 +245,16 @@ def filtrar_ocorrencias(
     usuario=None,
 ):
 
+    # BLOQUEAR USUÁRIOS NÃO AUTORIZADOS
+
     if not pode_consultar_ocorrencias(
         request,
         usuario,
     ):
         return queryset.none()
+
+    # ADMIN E COORDENADOR
+    # Acesso a todas as ocorrências.
 
     if pode_gerenciar_ocorrencias(
         request,
@@ -253,10 +265,14 @@ def filtrar_ocorrencias(
     if usuario is None:
         usuario = obter_usuario_recom(request)
 
-    # Preserva a consulta do perfil MEDIADOR.
+    # MEDIADOR
+    # Preserva a permissão de consulta existente.
 
     if usuario and usuario.perfil == "MEDIADOR":
         return queryset
+
+    # GCM
+    # Consulta registros próprios e compartilhados.
 
     return queryset.filter(
         filtro_ocorrencias_gcm(usuario)
@@ -279,6 +295,8 @@ def pode_visualizar_ocorrencia(
     ):
         return False
 
+    # ADMIN E COORDENADOR
+
     if pode_gerenciar_ocorrencias(
         request,
         usuario,
@@ -288,8 +306,12 @@ def pode_visualizar_ocorrencia(
     if usuario is None:
         usuario = obter_usuario_recom(request)
 
+    # MEDIADOR
+
     if usuario and usuario.perfil == "MEDIADOR":
         return True
+
+    # GCM
 
     return pode_editar_ocorrencia(
         request,
@@ -314,6 +336,8 @@ def pode_editar_ocorrencia(
     ):
         return False
 
+    # ADMIN E COORDENADOR
+
     if pode_gerenciar_ocorrencias(
         request,
         usuario,
@@ -322,6 +346,8 @@ def pode_editar_ocorrencia(
 
     if usuario is None:
         usuario = obter_usuario_recom(request)
+
+    # SOMENTE GCM ATIVO
 
     if (
         usuario is None

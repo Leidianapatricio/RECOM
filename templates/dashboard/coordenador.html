@@ -9,15 +9,15 @@ Dashboard do Coordenador
 {% block content %}
 
 <!-- CSS DO DASHBOARD -->
+
 <link rel="stylesheet"
       href="{% static 'css/coordenador.css' %}">
 
+<div class="container mt-4 mb-5 recom-dashboard">
 
-<div class="container mt-4 mb-5">
-
-    <!-- ================================= -->
-    <!-- CABEÇALHO                         -->
-    <!-- ================================= -->
+    <!-- ========================================== -->
+    <!-- CABEÇALHO                                  -->
+    <!-- ========================================== -->
 
     <div class="recom-dashboard-header mb-4">
 
@@ -34,15 +34,17 @@ Dashboard do Coordenador
     </div>
 
 
-    <!-- ================================= -->
-    <!-- ACESSO RÁPIDO                     -->
-    <!-- ================================= -->
+    <!-- ========================================== -->
+    <!-- ACESSO RÁPIDO                              -->
+    <!-- ========================================== -->
 
     <div class="card mb-4 border-0 recom-section-card">
 
         <div class="card-header recom-section-header">
+
             <i class="bi bi-grid me-2"></i>
             Acesso Rápido
+
         </div>
 
         <div class="card-body">
@@ -51,7 +53,7 @@ Dashboard do Coordenador
 
                 <!-- GERENCIAR USUÁRIOS -->
 
-                <div class="col-6 col-md-4 col-lg-3">
+                <div class="col-6 col-md-4 col-xl-2">
 
                     <a href="{% url 'usuarios:listar' %}"
                        class="recom-action-card">
@@ -67,7 +69,7 @@ Dashboard do Coordenador
 
                 <!-- GERENCIAR ESCOLAS -->
 
-                <div class="col-6 col-md-4 col-lg-3">
+                <div class="col-6 col-md-4 col-xl-2">
 
                     <a href="{% url 'escolas:listar_escolas' %}"
                        class="recom-action-card">
@@ -83,7 +85,7 @@ Dashboard do Coordenador
 
                 <!-- GERENCIAR EQUIPES -->
 
-                <div class="col-6 col-md-4 col-lg-3">
+                <div class="col-6 col-md-4 col-xl-2">
 
                     <a href="{% url 'cartao_programa:listar_equipes' %}"
                        class="recom-action-card">
@@ -99,7 +101,7 @@ Dashboard do Coordenador
 
                 <!-- GERENCIAR PLANTÕES -->
 
-                <div class="col-6 col-md-4 col-lg-3">
+                <div class="col-6 col-md-4 col-xl-2">
 
                     <a href="{% url 'cartao_programa:listar_plantoes' %}"
                        class="recom-action-card">
@@ -115,7 +117,7 @@ Dashboard do Coordenador
 
                 <!-- CARTÃO PROGRAMA E MISSÕES -->
 
-                <div class="col-6 col-md-4 col-lg-3">
+                <div class="col-6 col-md-4 col-xl-2">
 
                     <a href="{% url 'cartao_programa:listar_cartoes' %}"
                        class="recom-action-card">
@@ -133,7 +135,7 @@ Dashboard do Coordenador
 
                 <!-- RELATÓRIOS -->
 
-                <div class="col-6 col-md-4 col-lg-3">
+                <div class="col-6 col-md-4 col-xl-2">
 
                     <a href="{% url 'core:relatorios' %}"
                        class="recom-action-card">
@@ -153,30 +155,45 @@ Dashboard do Coordenador
     </div>
 
 
-    <!-- ================================= -->
-    <!-- INDICADORES GERAIS                -->
-    <!-- ================================= -->
+    <!-- ========================================== -->
+    <!-- INDICADORES GERAIS                         -->
+    <!-- ========================================== -->
 
     <div class="card mb-4 border-0 recom-section-card">
 
         <div class="card-header recom-section-header">
+
             <i class="bi bi-speedometer2 me-2"></i>
             Indicadores Gerais
+
         </div>
 
         <div class="card-body">
 
-            <div class="row g-3">
+            <!-- ================================== -->
+            <!-- INDICADORES ADMINISTRATIVOS        -->
+            <!-- ================================== -->
+
+            <div class="recom-subsection-title mb-3">
+
+                <i class="bi bi-building me-2"></i>
+                Indicadores Administrativos
+
+            </div>
+
+            <div class="row row-cols-2 row-cols-md-3
+                        row-cols-xl-5 g-3 mb-4">
 
                 <!-- TOTAL DE ESCOLAS -->
 
-                <div class="col-6 col-md-3">
+                <div class="col">
 
                     <div class="card recom-stat-card">
 
                         <div class="card-body text-center">
 
-                            <i class="bi bi-buildings recom-stat-icon"></i>
+                            <i class="bi bi-buildings
+                                      recom-stat-icon"></i>
 
                             <div class="recom-stat-number">
                                 {{ total_escolas|default:0 }}
@@ -195,13 +212,14 @@ Dashboard do Coordenador
 
                 <!-- ESCOLAS ATIVAS -->
 
-                <div class="col-6 col-md-3">
+                <div class="col">
 
                     <div class="card recom-stat-card">
 
                         <div class="card-body text-center">
 
-                            <i class="bi bi-building-check recom-stat-icon"></i>
+                            <i class="bi bi-building-check
+                                      recom-stat-icon"></i>
 
                             <div class="recom-stat-number">
                                 {{ escolas_ativas|default:0 }}
@@ -220,13 +238,14 @@ Dashboard do Coordenador
 
                 <!-- ESCOLAS INATIVAS -->
 
-                <div class="col-6 col-md-3">
+                <div class="col">
 
                     <div class="card recom-stat-card">
 
                         <div class="card-body text-center">
 
-                            <i class="bi bi-building-x recom-stat-icon"></i>
+                            <i class="bi bi-building-x
+                                      recom-stat-icon"></i>
 
                             <div class="recom-stat-number">
                                 {{ escolas_inativas|default:0 }}
@@ -245,16 +264,17 @@ Dashboard do Coordenador
 
                 <!-- ESCOLAS PROBLEMÁTICAS -->
 
-                <div class="col-6 col-md-3">
+                <div class="col">
 
                     <div class="card recom-stat-card">
 
                         <div class="card-body text-center">
 
-                            <i class="bi bi-exclamation-triangle recom-stat-icon"></i>
+                            <i class="bi bi-exclamation-triangle
+                                      recom-stat-icon"></i>
 
                             <div class="recom-stat-number">
-                                {{ total_problematicas|default:0 }}
+                                {{ escolas_problematicas|default:0 }}
                             </div>
 
                             <div class="recom-stat-label">
@@ -268,15 +288,281 @@ Dashboard do Coordenador
                 </div>
 
 
-                <!-- TOTAL DE VISITAS -->
+                <!-- GCMS ATIVOS -->
 
-                <div class="col-6 col-md-3">
+                <div class="col">
 
                     <div class="card recom-stat-card">
 
                         <div class="card-body text-center">
 
-                            <i class="bi bi-geo-alt recom-stat-icon"></i>
+                            <i class="bi bi-person-badge
+                                      recom-stat-icon"></i>
+
+                            <div class="recom-stat-number">
+                                {{ total_gcms|default:0 }}
+                            </div>
+
+                            <div class="recom-stat-label">
+                                GCMs Ativos
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <hr class="recom-divider">
+
+
+            <!-- ================================== -->
+            <!-- FILTRO DE PERÍODO                  -->
+            <!-- ================================== -->
+
+            <div class="recom-filter-box mb-4">
+
+                <form method="get"
+                      action="{% url 'core:dashboard_coordenador' %}"
+                      id="formFiltroDashboard">
+
+                    <div class="row g-3 align-items-end">
+
+                        <!-- PERÍODO -->
+
+                        <div class="col-12 col-md-4">
+
+                            <label for="periodo"
+                                   class="form-label recom-filter-label">
+
+                                <i class="bi bi-calendar-range me-1"></i>
+                                Período de Análise
+
+                            </label>
+
+                            <select name="periodo"
+                                    id="periodo"
+                                    class="form-select">
+
+                                <option value="hoje"
+                                    {% if periodo == "hoje" %}
+                                        selected
+                                    {% endif %}>
+                                    Hoje
+                                </option>
+
+                                <option value="ultimos_7_dias"
+                                    {% if periodo == "ultimos_7_dias" %}
+                                        selected
+                                    {% endif %}>
+                                    Últimos 7 dias
+                                </option>
+
+                                <option value="mes_atual"
+                                    {% if periodo == "mes_atual" %}
+                                        selected
+                                    {% endif %}>
+                                    Mês atual
+                                </option>
+
+                                <option value="mes_anterior"
+                                    {% if periodo == "mes_anterior" %}
+                                        selected
+                                    {% endif %}>
+                                    Mês anterior
+                                </option>
+
+                                <option value="ano_atual"
+                                    {% if periodo == "ano_atual" %}
+                                        selected
+                                    {% endif %}>
+                                    Ano atual
+                                </option>
+
+                                <option value="todos"
+                                    {% if periodo == "todos" %}
+                                        selected
+                                    {% endif %}>
+                                    Todos os registros
+                                </option>
+
+                                <option value="personalizado"
+                                    {% if periodo == "personalizado" %}
+                                        selected
+                                    {% endif %}>
+                                    Período personalizado
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- DATA INICIAL -->
+
+                        <div class="col-6 col-md-2
+                                    recom-custom-date
+                                    {% if periodo != 'personalizado' %}
+                                        d-none
+                                    {% endif %}">
+
+                            <label for="data_inicio"
+                                   class="form-label">
+
+                                Data inicial
+
+                            </label>
+
+                            <input type="date"
+                                   name="data_inicio"
+                                   id="data_inicio"
+                                   class="form-control"
+                                   value="{{ data_inicio|date:'Y-m-d' }}"
+                                   {% if periodo == "personalizado" %}
+                                       required
+                                   {% else %}
+                                       disabled
+                                   {% endif %}>
+
+                        </div>
+
+
+                        <!-- DATA FINAL -->
+
+                        <div class="col-6 col-md-2
+                                    recom-custom-date
+                                    {% if periodo != 'personalizado' %}
+                                        d-none
+                                    {% endif %}">
+
+                            <label for="data_fim"
+                                   class="form-label">
+
+                                Data final
+
+                            </label>
+
+                            <input type="date"
+                                   name="data_fim"
+                                   id="data_fim"
+                                   class="form-control"
+                                   value="{{ data_fim|date:'Y-m-d' }}"
+                                   {% if periodo == "personalizado" %}
+                                       required
+                                   {% else %}
+                                       disabled
+                                   {% endif %}>
+
+                        </div>
+
+
+                        <!-- BOTÃO FILTRAR -->
+
+                        <div class="col-6 col-md-auto">
+
+                            <button type="submit"
+                                    class="btn recom-btn-filter w-100">
+
+                                <i class="bi bi-funnel me-1"></i>
+                                Filtrar
+
+                            </button>
+
+                        </div>
+
+
+                        <!-- BOTÃO LIMPAR -->
+
+                        <div class="col-6 col-md-auto">
+
+                            <a href="{% url 'core:dashboard_coordenador' %}"
+                               class="btn btn-outline-secondary w-100">
+
+                                <i class="bi bi-arrow-counterclockwise me-1"></i>
+                                Limpar
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </form>
+
+
+                <!-- ERRO DE PERÍODO -->
+
+                {% if erro_periodo %}
+
+                    <div class="alert alert-warning mt-3 mb-0"
+                         role="alert">
+
+                        <i class="bi bi-exclamation-triangle me-1"></i>
+
+                        {{ erro_periodo }}
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- PERÍODO SELECIONADO -->
+
+                <div class="recom-period-info mt-3">
+
+                    <i class="bi bi-info-circle me-1"></i>
+
+                    {% if data_inicio and data_fim %}
+
+                        Exibindo dados de
+
+                        <strong>
+                            {{ data_inicio|date:"d/m/Y" }}
+                        </strong>
+
+                        até
+
+                        <strong>
+                            {{ data_fim|date:"d/m/Y" }}
+                        </strong>.
+
+                    {% else %}
+
+                        Exibindo todos os registros disponíveis.
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================== -->
+            <!-- INDICADORES OPERACIONAIS           -->
+            <!-- ================================== -->
+
+            <div class="recom-subsection-title mb-3">
+
+                <i class="bi bi-activity me-2"></i>
+                Indicadores Operacionais
+
+            </div>
+
+            <div class="row g-3 mb-4">
+
+                <!-- TOTAL DE VISITAS -->
+
+                <div class="col-6 col-lg-3">
+
+                    <div class="card recom-stat-card">
+
+                        <div class="card-body text-center">
+
+                            <i class="bi bi-geo-alt
+                                      recom-stat-icon"></i>
 
                             <div class="recom-stat-number">
                                 {{ total_visitas|default:0 }}
@@ -295,13 +581,14 @@ Dashboard do Coordenador
 
                 <!-- VISITAS SEM ALTERAÇÃO -->
 
-                <div class="col-6 col-md-3">
+                <div class="col-6 col-lg-3">
 
                     <div class="card recom-stat-card">
 
                         <div class="card-body text-center">
 
-                            <i class="bi bi-check-circle recom-stat-icon"></i>
+                            <i class="bi bi-check-circle
+                                      recom-stat-icon"></i>
 
                             <div class="recom-stat-number">
                                 {{ visitas_sem_alteracao|default:0 }}
@@ -320,13 +607,14 @@ Dashboard do Coordenador
 
                 <!-- VISITAS COM ALTERAÇÃO -->
 
-                <div class="col-6 col-md-3">
+                <div class="col-6 col-lg-3">
 
                     <div class="card recom-stat-card">
 
                         <div class="card-body text-center">
 
-                            <i class="bi bi-exclamation-circle recom-stat-icon"></i>
+                            <i class="bi bi-exclamation-circle
+                                      recom-stat-icon"></i>
 
                             <div class="recom-stat-number">
                                 {{ visitas_com_alteracao|default:0 }}
@@ -343,22 +631,45 @@ Dashboard do Coordenador
                 </div>
 
 
-                <!-- GCMS ATIVOS -->
+                <!-- QUILÔMETROS PERCORRIDOS -->
 
-                <div class="col-6 col-md-3">
+                <div class="col-6 col-lg-3">
 
                     <div class="card recom-stat-card">
 
                         <div class="card-body text-center">
 
-                            <i class="bi bi-person-badge recom-stat-icon"></i>
+                            <i class="bi bi-speedometer2
+                                      recom-stat-icon"></i>
 
                             <div class="recom-stat-number">
-                                {{ total_gcms|default:0 }}
+
+                                {{ total_km_percorridos|default:0 }}
+
+                                <span class="recom-stat-unit">
+                                    km
+                                </span>
+
                             </div>
 
                             <div class="recom-stat-label">
-                                GCMs Ativos
+                                Quilômetros Percorridos
+                            </div>
+
+                            <div class="recom-stat-detail">
+
+                                {% if total_viaturas_com_km %}
+
+                                    {{ total_viaturas_com_km }}
+                                    registro{{ total_viaturas_com_km|pluralize }}
+                                    de VTR por plantão
+
+                                {% else %}
+
+                                    Sem registros de KM completos
+
+                                {% endif %}
+
                             </div>
 
                         </div>
@@ -369,180 +680,616 @@ Dashboard do Coordenador
 
             </div>
 
+
+            <!-- RESUMO DAS VISITAS -->
+
+            <div class="recom-visit-summary mb-4">
+
+                <div class="row g-3">
+
+                    <div class="col-12 col-sm-6">
+
+                        <div class="recom-summary-item">
+
+                            <i class="bi bi-calendar-check"></i>
+
+                            <span>
+                                Visitas Programadas
+                            </span>
+
+                            <strong>
+                                {{ visitas_programadas|default:0 }}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-12 col-sm-6">
+
+                        <div class="recom-summary-item">
+
+                            <i class="bi bi-calendar-plus"></i>
+
+                            <span>
+                                Visitas Não Programadas
+                            </span>
+
+                            <strong>
+                                {{ visitas_nao_programadas|default:0 }}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <hr class="recom-divider">
+
+
+            <!-- ================================== -->
+            <!-- COBERTURA E PRODUTIVIDADE          -->
+            <!-- ================================== -->
+
+            <div class="recom-subsection-title mb-3">
+
+                <i class="bi bi-graph-up-arrow me-2"></i>
+                Cobertura e Produtividade
+
+            </div>
+
+            <div class="row g-3 mb-4">
+
+                <!-- ESCOLAS VISITADAS -->
+
+                <div class="col-6 col-lg-3">
+
+                    <div class="card recom-stat-card">
+
+                        <div class="card-body text-center">
+
+                            <i class="bi bi-building-check
+                                      recom-stat-icon"></i>
+
+                            <div class="recom-stat-number">
+                                {{ escolas_visitadas|default:0 }}
+                            </div>
+
+                            <div class="recom-stat-label">
+                                Escolas Visitadas
+                            </div>
+
+                            <div class="recom-stat-detail">
+                                Escolas ativas distintas
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ESCOLAS NÃO VISITADAS -->
+
+                <div class="col-6 col-lg-3">
+
+                    <div class="card recom-stat-card">
+
+                        <div class="card-body text-center">
+
+                            <i class="bi bi-building-dash
+                                      recom-stat-icon"></i>
+
+                            <div class="recom-stat-number">
+                                {{ escolas_nao_visitadas|default:0 }}
+                            </div>
+
+                            <div class="recom-stat-label">
+                                Escolas Não Visitadas
+                            </div>
+
+                            <div class="recom-stat-detail">
+                                Escolas ativas no cadastro
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- BAIRRO MAIS VISITADO -->
+
+                <div class="col-6 col-lg-3">
+
+                    <div class="card recom-stat-card">
+
+                        <div class="card-body text-center">
+
+                            <i class="bi bi-map
+                                      recom-stat-icon"></i>
+
+                            <div class="recom-stat-number
+                                        recom-stat-text">
+
+                                {{ bairro_mais_visitado|default:"Sem registros" }}
+
+                            </div>
+
+                            <div class="recom-stat-label">
+                                Bairro Mais Visitado
+                            </div>
+
+                            <div class="recom-stat-detail">
+
+                                {% if total_bairro_mais_visitado %}
+
+                                    {{ total_bairro_mais_visitado }}
+                                    visita{{ total_bairro_mais_visitado|pluralize }}
+
+                                    por bairro líder
+
+                                {% else %}
+
+                                    Nenhuma visita com bairro informado
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- EQUIPE COM MAIS VISITAS -->
+
+                <div class="col-6 col-lg-3">
+
+                    <div class="card recom-stat-card">
+
+                        <div class="card-body text-center">
+
+                            <i class="bi bi-people-fill
+                                      recom-stat-icon"></i>
+
+                            <div class="recom-stat-number
+                                        recom-stat-text">
+
+                                {{ equipe_mais_visitas|default:"Sem registros" }}
+
+                            </div>
+
+                            <div class="recom-stat-label">
+                                Equipe com Mais Visitas
+                            </div>
+
+                            <div class="recom-stat-detail">
+
+                                {% if total_equipe_mais_visitas %}
+
+                                    {{ total_equipe_mais_visitas }}
+                                    visita{{ total_equipe_mais_visitas|pluralize }}
+
+                                    por equipe líder
+
+                                {% else %}
+
+                                    Nenhuma visita registrada
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================== -->
+            <!-- COBERTURA ESCOLAR                  -->
+            <!-- ================================== -->
+
+            <div class="recom-coverage-card">
+
+                <div class="d-flex flex-wrap
+                            justify-content-between
+                            align-items-center mb-3">
+
+                    <div>
+
+                        <div class="recom-coverage-title">
+
+                            <i class="bi bi-bullseye me-2"></i>
+                            Cobertura Escolar
+
+                        </div>
+
+                        <div class="recom-coverage-description">
+
+                            {{ escolas_visitadas|default:0 }}
+                            de
+                            {{ escolas_ativas|default:0 }}
+                            escolas ativas receberam visitas
+                            no período selecionado.
+
+                        </div>
+
+                    </div>
+
+                    <div class="recom-coverage-percent">
+
+                        {{ percentual_cobertura|default:0|floatformat:1 }}%
+
+                    </div>
+
+                </div>
+
+
+                <!-- BARRA DE PROGRESSO -->
+
+                <div class="progress recom-coverage-progress"
+                     role="progressbar"
+                     aria-label="Percentual de cobertura escolar"
+                     aria-valuenow="{{ percentual_cobertura|default:0|floatformat:'1u' }}"
+                     aria-valuemin="0"
+                     aria-valuemax="100">
+
+                    <div class="progress-bar
+                                recom-coverage-bar"
+                         id="barraCoberturaEscolar"
+                         data-percentual="{{ percentual_cobertura|default:0|floatformat:'1u' }}">
+
+                    </div>
+
+                </div>
+
+
+                <!-- LEGENDA -->
+
+                <div class="d-flex flex-wrap
+                            justify-content-between
+                            gap-2 mt-3">
+
+                    <div class="recom-coverage-legend">
+
+                        <span class="recom-legend-visited"></span>
+
+                        Escolas visitadas
+
+                    </div>
+
+                    <div class="recom-coverage-legend">
+
+                        <span class="recom-legend-not-visited"></span>
+
+                        Escolas não visitadas
+
+                    </div>
+
+                </div>
+
+            </div>
+
         </div>
 
     </div>
 
 
-    <!-- ================================= -->
-    <!-- TABELAS ESTATÍSTICAS              -->
-    <!-- ================================= -->
+    <!-- ========================================== -->
+    <!-- ESTATÍSTICAS                               -->
+    <!-- ========================================== -->
 
-    <div class="row g-4">
+    <div class="card mb-4 border-0 recom-section-card">
 
-        <!-- ESCOLAS POR POLO -->
+        <div class="card-header recom-section-header">
 
-        <div class="col-lg-6">
-
-            <div class="card border-0 h-100 recom-section-card">
-
-                <div class="card-header recom-section-header">
-
-                    <i class="bi bi-diagram-3 me-2"></i>
-                    Escolas por Polo
-
-                </div>
-
-                <div class="card-body">
-
-                    <div class="table-responsive">
-
-                        <table class="table table-hover recom-table">
-
-                            <thead>
-
-                                <tr>
-                                    <th>Polo</th>
-
-                                    <th class="text-center">
-                                        Escolas Ativas
-                                    </th>
-                                </tr>
-
-                            </thead>
-
-                            <tbody>
-
-                                {% for item in escolas_por_polo %}
-
-                                <tr>
-
-                                    <td>
-                                        {{ item.polo|default:"Não informado" }}
-                                    </td>
-
-                                    <td class="text-center">
-
-                                        <span class="recom-total-badge">
-                                            {{ item.total }}
-                                        </span>
-
-                                    </td>
-
-                                </tr>
-
-                                {% empty %}
-
-                                <tr>
-
-                                    <td colspan="2"
-                                        class="text-center text-muted py-4">
-
-                                        Nenhuma escola encontrada.
-
-                                    </td>
-
-                                </tr>
-
-                                {% endfor %}
-
-                            </tbody>
-
-                        </table>
-
-                    </div>
-
-                </div>
-
-            </div>
+            <i class="bi bi-bar-chart-line me-2"></i>
+            Estatísticas
 
         </div>
 
+        <div class="card-body">
 
-        <!-- ESCOLAS PROBLEMÁTICAS POR TIPO -->
+            <div class="row g-4">
 
-        <div class="col-lg-6">
 
-            <div class="card border-0 h-100 recom-section-card">
+                <!-- ============================== -->
+                <!-- ESCOLAS POR POLO               -->
+                <!-- ============================== -->
 
-                <div class="card-header recom-section-header">
+                <div class="col-12 col-lg-6">
 
-                    <i class="bi bi-exclamation-triangle me-2"></i>
-                    Escolas Problemáticas por Tipo
+                    <div class="recom-chart-card h-100">
+
+                        <div class="recom-chart-header">
+
+                            <h6 class="mb-1">
+
+                                <i class="bi bi-diagram-3 me-2"></i>
+                                Escolas por Polo
+
+                            </h6>
+
+                            <p class="recom-chart-description mb-0">
+
+                                Distribuição das escolas ativas
+                                nos nove polos.
+
+                            </p>
+
+                        </div>
+
+                        {% if escolas_ativas %}
+
+                            <div class="recom-chart-container">
+
+                                <canvas id="graficoEscolasPorPolo"
+                                        role="img"
+                                        aria-label="Gráfico de escolas ativas por polo">
+
+                                    {% for item in escolas_por_polo %}
+                                        {{ item.nome }}:
+                                        {{ item.total }} escolas.
+                                    {% endfor %}
+
+                                </canvas>
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="recom-chart-empty">
+
+                                <i class="bi bi-bar-chart"></i>
+
+                                <p>
+                                    Nenhuma escola ativa encontrada.
+                                </p>
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
 
                 </div>
 
-                <div class="card-body">
 
-                    <div class="table-responsive">
+                <!-- ============================== -->
+                <!-- PRINCIPAIS PROBLEMÁTICAS       -->
+                <!-- ============================== -->
 
-                        <table class="table table-hover recom-table">
+                <div class="col-12 col-lg-6">
 
-                            <thead>
+                    <div class="recom-chart-card h-100">
 
-                                <tr>
+                        <div class="recom-chart-header">
 
-                                    <th>
-                                        Tipo de Problemática
-                                    </th>
+                            <h6 class="mb-1">
 
-                                    <th class="text-center">
-                                        Total
-                                    </th>
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                Principais Problemáticas
 
-                                </tr>
+                            </h6>
 
-                            </thead>
+                            <p class="recom-chart-description mb-0">
 
-                            <tbody>
+                                Cinco problemáticas não resolvidas
+                                mais registradas nas escolas ativas.
 
-                                {% for item in problematicas_por_tipo %}
+                            </p>
 
-                                <tr>
+                        </div>
 
-                                    <td>
-                                        {{ item.tipo_problematica__nome|default:"Não informado" }}
-                                    </td>
+                        {% if problematicas_por_tipo %}
 
-                                    <td class="text-center">
+                            <div class="recom-chart-container">
 
-                                        <span class="recom-total-badge">
-                                            {{ item.total }}
-                                        </span>
+                                <canvas id="graficoProblematicas"
+                                        role="img"
+                                        aria-label="Gráfico das principais problemáticas escolares">
 
-                                    </td>
+                                    {% for item in problematicas_por_tipo %}
+                                        {{ item.tipo_problematica__nome }}:
+                                        {{ item.total }} registros.
+                                    {% endfor %}
 
-                                </tr>
+                                </canvas>
 
-                                {% empty %}
+                            </div>
 
-                                <tr>
+                        {% else %}
 
-                                    <td colspan="2"
-                                        class="text-center text-muted py-4">
+                            <div class="recom-chart-empty">
 
-                                        Nenhuma problemática cadastrada.
+                                <i class="bi bi-check-circle"></i>
 
-                                    </td>
+                                <p>
+                                    Nenhuma problemática ativa ou
+                                    em acompanhamento encontrada.
+                                </p>
 
-                                </tr>
+                            </div>
 
-                                {% endfor %}
+                        {% endif %}
 
-                            </tbody>
+                    </div>
 
-                        </table>
+                </div>
+
+
+                <!-- ============================== -->
+                <!-- VISITAS POR EQUIPE             -->
+                <!-- ============================== -->
+
+                <div class="col-12 col-lg-6">
+
+                    <div class="recom-chart-card h-100">
+
+                        <div class="recom-chart-header">
+
+                            <h6 class="mb-1">
+
+                                <i class="bi bi-people me-2"></i>
+                                Visitas por Equipe
+
+                            </h6>
+
+                            <p class="recom-chart-description mb-0">
+
+                                Quantidade de visitas realizadas
+                                por equipe no período selecionado.
+
+                            </p>
+
+                        </div>
+
+                        {% if total_visitas %}
+
+                            <div class="recom-chart-container">
+
+                                <canvas id="graficoVisitasPorEquipe"
+                                        role="img"
+                                        aria-label="Gráfico de visitas realizadas por equipe">
+
+                                    {% for item in visitas_por_equipe %}
+                                        {{ item.equipe }}:
+                                        {{ item.total }} visitas.
+                                    {% endfor %}
+
+                                </canvas>
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="recom-chart-empty">
+
+                                <i class="bi bi-people"></i>
+
+                                <p>
+                                    Nenhuma visita registrada
+                                    no período selecionado.
+                                </p>
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- ============================== -->
+                <!-- BAIRROS MAIS VISITADOS         -->
+                <!-- ============================== -->
+
+                <div class="col-12 col-lg-6">
+
+                    <div class="recom-chart-card h-100">
+
+                        <div class="recom-chart-header">
+
+                            <h6 class="mb-1">
+
+                                <i class="bi bi-geo-alt me-2"></i>
+                                Bairros Mais Visitados
+
+                            </h6>
+
+                            <p class="recom-chart-description mb-0">
+
+                                Cinco bairros com maior quantidade
+                                de visitas no período selecionado.
+
+                            </p>
+
+                        </div>
+
+                        {% if visitas_por_bairro %}
+
+                            <div class="recom-chart-container">
+
+                                <canvas id="graficoVisitasPorBairro"
+                                        role="img"
+                                        aria-label="Gráfico dos bairros mais visitados">
+
+                                    {% for item in visitas_por_bairro %}
+                                        {{ item.bairro }}:
+                                        {{ item.total }} visitas.
+                                    {% endfor %}
+
+                                </canvas>
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="recom-chart-empty">
+
+                                <i class="bi bi-map"></i>
+
+                                <p>
+                                    Nenhuma visita com bairro
+                                    informado no período selecionado.
+                                </p>
+
+                            </div>
+
+                        {% endif %}
 
                     </div>
 
                 </div>
 
             </div>
+
+
+                        
 
         </div>
 
     </div>
 
 </div>
+
+
+<!-- ============================================== -->
+<!-- DADOS DOS GRÁFICOS                             -->
+<!-- ============================================== -->
+
+{{ dados_graficos|json_script:"dados-graficos-dashboard" }}
+
+
+<!-- ============================================== -->
+<!-- CHART.JS                                       -->
+<!-- ============================================== -->
+
+<script defer
+        src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js">
+</script>
+
+
+<!-- ============================================== -->
+<!-- JAVASCRIPT DO DASHBOARD                        -->
+<!-- ============================================== -->
+
+<script defer
+        src="{% static 'js/dashboard_coordenador.js' %}">
+</script>
 
 {% endblock %}

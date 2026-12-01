@@ -1,110 +1,743 @@
 
+/* ==============================================
+   DASHBOARD DO COORDENADOR - RECOM
+   ============================================== */
+
 :root {
     --recom-azul: #092B49;
     --recom-dourado: #B78B32;
     --recom-dourado-claro: #E5BD64;
+
+    --recom-branco: #ffffff;
+    --recom-fundo: #f5f7fa;
+    --recom-borda: #dce3ea;
+    --recom-texto: #5c6670;
+    --recom-texto-secundario: #74808c;
 }
 
-/* CABEÇALHO */
+
+/* ==============================================
+   CONFIGURAÇÕES GERAIS
+   ============================================== */
+
+.recom-dashboard {
+    width: 100%;
+    max-width: 1140px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.recom-dashboard .card {
+    box-shadow: none !important;
+}
+
+.recom-dashboard .card-header {
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+.recom-dashboard .card-body {
+    min-width: 0;
+}
+
+
+/* ==============================================
+   CABEÇALHO
+   ============================================== */
 
 .recom-dashboard-header {
     background: var(--recom-azul);
-    color: #ffffff;
+    color: var(--recom-branco);
     border-radius: 12px;
     padding: 25px;
     box-shadow: none !important;
     text-shadow: none !important;
 }
 
+.recom-dashboard-header h2 {
+    font-size: 28px;
+    font-weight: 700;
+}
+
 .recom-dashboard-header h2,
 .recom-dashboard-header h2 i,
 .recom-dashboard-header p {
-    color: #ffffff !important;
+    color: var(--recom-branco) !important;
     text-shadow: none !important;
 }
 
-/* SEÇÕES */
+.recom-dashboard-header p {
+    font-size: 15px;
+    opacity: 0.95;
+}
+
+
+/* ==============================================
+   SEÇÕES PRINCIPAIS
+   ============================================== */
+
+.recom-section-card {
+    background: var(--recom-branco);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: none !important;
+}
 
 .recom-section-header {
     background: var(--recom-azul);
-    color: #ffffff;
+    color: var(--recom-branco);
     padding: 13px 18px;
+    font-size: 16px;
     font-weight: 600;
+    border-bottom: none;
     box-shadow: none !important;
     text-shadow: none !important;
 }
 
-/* ACESSO RÁPIDO */
+.recom-section-card > .card-body {
+    padding: 20px;
+}
+
+
+/* ==============================================
+   SUBSEÇÕES DOS INDICADORES
+   ============================================== */
+
+.recom-subsection-title {
+    display: flex;
+    align-items: center;
+    color: var(--recom-azul);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.recom-subsection-title i {
+    color: var(--recom-dourado);
+    font-size: 18px;
+}
+
+.recom-divider {
+    border: 0;
+    border-top: 1px solid var(--recom-borda);
+    opacity: 1;
+    margin: 24px 0;
+}
+
+
+/* ==============================================
+   ACESSO RÁPIDO
+   ============================================== */
 
 .recom-action-card {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    min-height: 145px;
+
+    gap: 10px;
+
+    min-height: 120px;
     height: 100%;
-    padding: 20px 12px;
-    border: 1px solid #dce3ea;
-    border-radius: 12px;
+
+    padding: 16px 10px;
+
+    border: 1px solid var(--recom-borda);
+    border-radius: 10px;
+
     color: var(--recom-azul);
-    background: #ffffff;
+    background: var(--recom-branco);
+
     text-decoration: none;
     text-align: center;
-    transition: all 0.2s;
+
+    box-shadow: none !important;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.recom-action-card i {
+    font-size: 28px;
+    color: var(--recom-dourado);
+    transition: color 0.2s ease;
+}
+
+.recom-action-card span {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
 }
 
 .recom-action-card:hover {
     background: var(--recom-azul);
-    color: #ffffff;
+    color: var(--recom-branco);
     border-color: var(--recom-azul);
-    transform: translateY(-3px);
-}
-
-.recom-action-card i {
-    font-size: 30px;
-    color: var(--recom-dourado);
+    text-decoration: none;
 }
 
 .recom-action-card:hover i {
     color: var(--recom-dourado-claro);
 }
 
-.recom-action-card span {
-    font-weight: 600;
+.recom-action-card:focus-visible {
+    outline: 3px solid var(--recom-dourado);
+    outline-offset: 3px;
 }
 
-/* INDICADORES */
+
+/* ==============================================
+   CARDS DOS INDICADORES
+   ============================================== */
 
 .recom-stat-card {
-    border: 1px solid #e5e9ee;
-    border-radius: 12px;
+    background: var(--recom-branco);
+
+    border: 1px solid var(--recom-borda);
+    border-radius: 10px;
+
     height: 100%;
-    transition: transform 0.2s;
+    min-height: 145px;
+
+    box-shadow: none !important;
+
+    transition: border-color 0.2s ease;
 }
 
 .recom-stat-card:hover {
-    transform: translateY(-2px);
+    border-color: var(--recom-dourado);
+}
+
+.recom-stat-card .card-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 16px 10px;
+    gap: 5px;
 }
 
 .recom-stat-icon {
-    font-size: 28px;
+    font-size: 27px;
+    line-height: 1.2;
     color: var(--recom-dourado);
+    margin-bottom: 3px;
 }
 
 .recom-stat-number {
+    color: var(--recom-azul);
+
     font-size: 30px;
     font-weight: 700;
-    color: var(--recom-azul);
+    line-height: 1.3;
+
+    max-width: 100%;
+    overflow-wrap: anywhere;
+
+    font-variant-numeric: tabular-nums;
 }
 
 .recom-stat-label {
-    color: #5c6670;
+    color: var(--recom-texto);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.recom-stat-detail {
+    color: var(--recom-texto-secundario);
+    font-size: 12px;
+    line-height: 1.4;
+    margin-top: 3px;
+}
+
+
+/* ==============================================
+   INDICADORES COM TEXTO
+   Bairro mais visitado e equipe com mais visitas
+   ============================================== */
+
+.recom-stat-text {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==============================================
+   UNIDADE DE QUILOMETRAGEM
+   ============================================== */
+
+.recom-stat-unit {
+    color: var(--recom-azul);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+
+/* ==============================================
+   FILTRO DE PERÍODO
+   ============================================== */
+
+.recom-filter-box {
+    background: var(--recom-fundo);
+    border: 1px solid var(--recom-borda);
+    border-radius: 10px;
+    padding: 18px;
+}
+
+.recom-filter-label,
+.recom-filter-box .form-label {
+    color: var(--recom-azul);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.recom-filter-label i {
+    color: var(--recom-dourado);
+}
+
+.recom-filter-box .form-select,
+.recom-filter-box .form-control {
+    min-height: 40px;
+
+    background-color: var(--recom-branco);
+    border: 1px solid #ccd5df;
+    border-radius: 6px;
+
+    color: var(--recom-azul);
+    font-size: 14px;
+
+    box-shadow: none !important;
+}
+
+.recom-filter-box .form-select:focus,
+.recom-filter-box .form-control:focus {
+    border-color: var(--recom-dourado);
+    outline: 2px solid var(--recom-dourado-claro);
+    outline-offset: 1px;
+}
+
+.recom-filter-box .form-control:disabled {
+    background-color: #e9ecef;
+}
+
+
+/* BOTÃO FILTRAR */
+
+.recom-btn-filter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 40px;
+    padding: 8px 18px;
+
+    background: var(--recom-azul);
+    color: var(--recom-branco);
+
+    border: 1px solid var(--recom-azul);
+    border-radius: 6px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    box-shadow: none !important;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.recom-btn-filter:hover,
+.recom-btn-filter:active {
+    background: #123d61;
+    border-color: #123d61;
+    color: var(--recom-branco);
+}
+
+.recom-btn-filter:focus-visible {
+    outline: 3px solid var(--recom-dourado);
+    outline-offset: 2px;
+}
+
+
+/* BOTÃO LIMPAR */
+
+.recom-filter-box .btn-outline-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 40px;
+    padding: 8px 16px;
+
+    background: var(--recom-branco);
+    border: 1px solid #ccd5df;
+    border-radius: 6px;
+
+    color: var(--recom-texto);
+    font-size: 14px;
+    font-weight: 500;
+
+    box-shadow: none !important;
+}
+
+.recom-filter-box .btn-outline-secondary:hover {
+    background: #e9eef3;
+    color: var(--recom-azul);
+    border-color: #b8c4d0;
+}
+
+.recom-filter-box .btn-outline-secondary:focus-visible {
+    outline: 3px solid var(--recom-dourado);
+    outline-offset: 2px;
+}
+
+
+/* INFORMAÇÃO DO PERÍODO */
+
+.recom-period-info {
+    color: var(--recom-texto);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.recom-period-info i {
+    color: var(--recom-dourado);
+}
+
+.recom-period-info strong {
+    color: var(--recom-azul);
+    font-weight: 600;
+}
+
+.recom-filter-box .alert {
+    font-size: 13px;
+    border-radius: 6px;
+    box-shadow: none !important;
+}
+
+
+/* ==============================================
+   RESUMO DAS VISITAS
+   Programadas e não programadas
+   ============================================== */
+
+.recom-visit-summary {
+    background: var(--recom-fundo);
+    border: 1px solid var(--recom-borda);
+    border-radius: 10px;
+    padding: 14px 18px;
+}
+
+.recom-summary-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    min-height: 35px;
+
+    color: var(--recom-azul);
+}
+
+.recom-summary-item i {
+    color: var(--recom-dourado);
+    font-size: 21px;
+    flex-shrink: 0;
+}
+
+.recom-summary-item span {
     font-size: 14px;
     font-weight: 500;
 }
 
-/* TABELAS */
+.recom-summary-item strong {
+    margin-left: auto;
+    padding-left: 8px;
+
+    color: var(--recom-azul);
+    font-size: 23px;
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* ==============================================
+   COBERTURA ESCOLAR
+   ============================================== */
+
+.recom-coverage-card {
+    background: var(--recom-fundo);
+    border: 1px solid var(--recom-borda);
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.recom-coverage-title {
+    color: var(--recom-azul);
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.recom-coverage-title i {
+    color: var(--recom-dourado);
+}
+
+.recom-coverage-description {
+    color: var(--recom-texto);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.recom-coverage-percent {
+    color: var(--recom-azul);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.3;
+
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* BARRA DE PROGRESSO */
+
+.recom-coverage-progress {
+    height: 13px;
+
+    background: #dfe5eb;
+    border-radius: 20px;
+
+    overflow: hidden;
+    box-shadow: none !important;
+}
+
+.recom-coverage-bar {
+    width: 0;
+
+    background: var(--recom-azul);
+    border-radius: 20px;
+
+    box-shadow: none !important;
+
+    transition: width 0.6s ease;
+}
+
+
+/* LEGENDA DA COBERTURA */
+
+.recom-coverage-legend {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    color: var(--recom-texto);
+    font-size: 12px;
+}
+
+.recom-legend-visited,
+.recom-legend-not-visited {
+    display: inline-block;
+
+    width: 10px;
+    height: 10px;
+
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+
+.recom-legend-visited {
+    background: var(--recom-azul);
+}
+
+.recom-legend-not-visited {
+    background: #dfe5eb;
+    border: 1px solid #ccd5df;
+}
+
+
+/* ==============================================
+   CARDS DOS GRÁFICOS
+   ============================================== */
+
+.recom-chart-card {
+    display: flex;
+    flex-direction: column;
+
+    background: var(--recom-branco);
+    border: 1px solid var(--recom-borda);
+    border-radius: 10px;
+
+    padding: 18px;
+    min-width: 0;
+
+    box-shadow: none !important;
+}
+
+.recom-chart-header {
+    margin-bottom: 20px;
+}
+
+.recom-chart-header h6 {
+    color: var(--recom-azul);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.recom-chart-header h6 i {
+    color: var(--recom-dourado);
+}
+
+.recom-chart-description {
+    color: var(--recom-texto-secundario);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+
+/* ÁREA DOS GRÁFICOS */
+
+.recom-chart-container {
+    position: relative;
+
+    width: 100%;
+    height: 260px;
+
+    min-width: 0;
+    min-height: 0;
+}
+
+.recom-chart-container canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+}
+
+
+/* ==============================================
+   GRÁFICOS SEM REGISTROS
+   ============================================== */
+
+.recom-chart-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    flex: 1;
+    min-height: 260px;
+
+    padding: 20px;
+
+    background: var(--recom-fundo);
+    border: 1px dashed var(--recom-borda);
+    border-radius: 8px;
+
+    color: var(--recom-texto-secundario);
+    text-align: center;
+}
+
+.recom-chart-empty i {
+    color: var(--recom-dourado);
+    font-size: 36px;
+    margin-bottom: 12px;
+}
+
+.recom-chart-empty p {
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0;
+    max-width: 260px;
+}
+
+
+/* ==============================================
+   RELATÓRIOS DETALHADOS
+   ============================================== */
+
+.recom-report-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+    padding: 20px;
+
+    background: var(--recom-fundo);
+    border: 1px solid var(--recom-borda);
+    border-radius: 10px;
+}
+
+.recom-report-title {
+    color: var(--recom-azul);
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.recom-report-title i {
+    color: var(--recom-dourado);
+}
+
+.recom-report-footer p {
+    color: var(--recom-texto);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+
+/* BOTÃO ACESSAR RELATÓRIOS */
+
+.recom-btn-report {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--recom-azul);
+    color: var(--recom-branco);
+
+    border: 1px solid var(--recom-azul);
+    border-radius: 7px;
+
+    padding: 10px 18px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    text-decoration: none;
+    white-space: nowrap;
+
+    box-shadow: none !important;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.recom-btn-report:hover,
+.recom-btn-report:active {
+    background: #123d61;
+    border-color: #123d61;
+    color: var(--recom-branco);
+}
+
+.recom-btn-report:focus-visible {
+    outline: 3px solid var(--recom-dourado);
+    outline-offset: 2px;
+}
+
+
+/* ==============================================
+   TABELAS
+   Mantidas para compatibilidade
+   ============================================== */
 
 .recom-table thead th {
     background: #f0f3f6;
@@ -120,42 +753,313 @@
 
 .recom-total-badge {
     display: inline-block;
+
     background: var(--recom-azul);
-    color: #ffffff;
+    color: var(--recom-branco);
+
     padding: 6px 12px;
     border-radius: 20px;
+
     font-weight: 600;
 }
 
-/* REMOVER SOMBRAS DAS SEÇÕES */
 
-.recom-dashboard-header + .card,
-.recom-dashboard-header ~ .card {
+/* ==============================================
+   REMOÇÃO DE SOMBRAS
+   ============================================== */
+
+.recom-dashboard-header,
+.recom-section-card,
+.recom-stat-card,
+.recom-action-card,
+.recom-chart-card,
+.recom-filter-box,
+.recom-visit-summary,
+.recom-coverage-card,
+.recom-report-footer {
     box-shadow: none !important;
+    text-shadow: none !important;
 }
 
-/* RESPONSIVIDADE */
 
-@media (max-width: 576px) {
+/* ==============================================
+   RESPONSIVIDADE - NOTEBOOKS
+   ============================================== */
 
-    .recom-dashboard-header {
-        padding: 20px;
+@media (max-width: 1199.98px) {
+
+    .recom-action-card {
+        min-height: 115px;
     }
 
-    .recom-dashboard-header h2 {
-        font-size: 23px;
+    .recom-stat-number {
+        font-size: 28px;
+    }
+
+    .recom-stat-text {
+        font-size: 19px;
+    }
+
+    .recom-chart-container {
+        height: 250px;
+    }
+}
+
+
+/* ==============================================
+   RESPONSIVIDADE - TABLETS
+   ============================================== */
+
+@media (max-width: 991.98px) {
+
+    .recom-section-card > .card-body {
+        padding: 16px;
     }
 
     .recom-action-card {
-        min-height: 130px;
-        padding: 15px 8px;
+        min-height: 110px;
+    }
+
+    .recom-stat-card {
+        min-height: 140px;
+    }
+
+    .recom-chart-container {
+        height: 280px;
+    }
+
+    .recom-report-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+}
+
+
+/* ==============================================
+   RESPONSIVIDADE - CELULARES
+   ============================================== */
+
+@media (max-width: 575.98px) {
+
+    .recom-dashboard {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .recom-dashboard-header {
+        padding: 20px 16px;
+        border-radius: 10px;
+    }
+
+    .recom-dashboard-header h2 {
+        font-size: 22px;
+    }
+
+    .recom-dashboard-header p {
+        font-size: 13px;
+    }
+
+    .recom-section-header {
+        padding: 12px 14px;
+        font-size: 15px;
+    }
+
+    .recom-section-card > .card-body {
+        padding: 12px;
+    }
+
+    .recom-subsection-title {
+        font-size: 14px;
+    }
+
+    .recom-subsection-title i {
+        font-size: 16px;
+    }
+
+    .recom-divider {
+        margin: 20px 0;
+    }
+
+
+    /* ACESSO RÁPIDO */
+
+    .recom-action-card {
+        min-height: 105px;
+        padding: 12px 8px;
+        gap: 8px;
     }
 
     .recom-action-card i {
-        font-size: 26px;
+        font-size: 25px;
+    }
+
+    .recom-action-card span {
+        font-size: 12px;
+    }
+
+
+    /* INDICADORES */
+
+    .recom-stat-card {
+        min-height: 125px;
+    }
+
+    .recom-stat-card .card-body {
+        padding: 12px 7px;
+    }
+
+    .recom-stat-icon {
+        font-size: 24px;
     }
 
     .recom-stat-number {
         font-size: 26px;
+    }
+
+    .recom-stat-text {
+        font-size: 17px;
+    }
+
+    .recom-stat-label {
+        font-size: 12px;
+    }
+
+    .recom-stat-detail {
+        font-size: 11px;
+    }
+
+    .recom-stat-unit {
+        font-size: 13px;
+    }
+
+
+    /* FILTRO */
+
+    .recom-filter-box {
+        padding: 12px;
+    }
+
+    .recom-filter-box .form-select,
+    .recom-filter-box .form-control {
+        font-size: 13px;
+    }
+
+    .recom-period-info {
+        font-size: 12px;
+    }
+
+
+    /* RESUMO DAS VISITAS */
+
+    .recom-visit-summary {
+        padding: 12px;
+    }
+
+    .recom-summary-item {
+        gap: 8px;
+    }
+
+    .recom-summary-item i {
+        font-size: 18px;
+    }
+
+    .recom-summary-item span {
+        font-size: 12px;
+    }
+
+    .recom-summary-item strong {
+        font-size: 20px;
+    }
+
+
+    /* COBERTURA ESCOLAR */
+
+    .recom-coverage-card {
+        padding: 15px;
+    }
+
+    .recom-coverage-title {
+        font-size: 14px;
+    }
+
+    .recom-coverage-description {
+        font-size: 12px;
+    }
+
+    .recom-coverage-percent {
+        font-size: 26px;
+        margin-top: 8px;
+    }
+
+    .recom-coverage-progress {
+        height: 10px;
+    }
+
+    .recom-coverage-legend {
+        font-size: 11px;
+    }
+
+
+    /* GRÁFICOS */
+
+    .recom-chart-card {
+        padding: 12px;
+    }
+
+    .recom-chart-header {
+        margin-bottom: 15px;
+    }
+
+    .recom-chart-header h6 {
+        font-size: 14px;
+    }
+
+    .recom-chart-description {
+        font-size: 11px;
+    }
+
+    .recom-chart-container {
+        height: 230px;
+    }
+
+    .recom-chart-empty {
+        min-height: 230px;
+    }
+
+
+    /* RELATÓRIOS */
+
+    .recom-report-footer {
+        padding: 15px;
+    }
+
+    .recom-report-title {
+        font-size: 14px;
+    }
+
+    .recom-report-footer p {
+        font-size: 12px;
+    }
+
+    .recom-btn-report {
+        width: 100%;
+        font-size: 13px;
+    }
+}
+
+
+/* ==============================================
+   ACESSIBILIDADE
+   Redução de animações
+   ============================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .recom-dashboard *,
+    .recom-dashboard *::before,
+    .recom-dashboard *::after {
+        transition: none !important;
+        animation: none !important;
     }
 }

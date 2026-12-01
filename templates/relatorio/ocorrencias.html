@@ -1,0 +1,749 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    Relatório de Ocorrências
+{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{% static 'css/relatorios.css' %}">
+
+<div class="container relatorios-container mt-4 mb-5">
+
+    <!-- CABEÇALHO -->
+
+    <div class="relatorio-cabecalho mb-4">
+
+        <div>
+
+            <h2>
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                Relatório de Ocorrências
+            </h2>
+
+            <p class="mb-0">
+                Consulta e acompanhamento das ocorrências
+                atendidas pela RECOM.
+            </p>
+
+        </div>
+
+        <div class="relatorio-acoes">
+
+            <a href="{% url 'core:relatorios' %}"
+               class="btn btn-relatorio-branco">
+
+                <i class="bi bi-arrow-left me-1"></i>
+                Voltar
+
+            </a>
+
+            {% if not formulario.errors %}
+
+                <a href="{% url 'core:exportar_ocorrencias_xlsx' %}{% if query_filtros %}?{{ query_filtros }}{% endif %}"
+                   class="btn btn-relatorio-branco">
+
+                    <i class="bi bi-file-earmark-excel me-1"></i>
+                    Exportar XLSX
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <!-- INDICADORES -->
+
+    <div class="relatorio-indicadores mb-4">
+
+        <div class="relatorio-indicador">
+
+            <i class="bi bi-exclamation-triangle"></i>
+
+            <div class="relatorio-numero">
+                {{ total_ocorrencias }}
+            </div>
+
+            <div class="relatorio-label">
+                Total de ocorrências
+            </div>
+
+        </div>
+
+        <div class="relatorio-indicador">
+
+            <i class="bi bi-broadcast"></i>
+
+            <div class="relatorio-numero">
+                {{ total_cicc }}
+            </div>
+
+            <div class="relatorio-label">
+                Acionamentos do CICC
+            </div>
+
+        </div>
+
+        <div class="relatorio-indicador">
+
+            <i class="bi bi-shield-check"></i>
+
+            <div class="relatorio-numero">
+                {{ total_atendimento_direto }}
+            </div>
+
+            <div class="relatorio-label">
+                Atendimentos diretos
+            </div>
+
+        </div>
+
+        <div class="relatorio-indicador">
+
+            <i class="bi bi-people"></i>
+
+            <div class="relatorio-numero">
+                {{ total_apoio }}
+            </div>
+
+            <div class="relatorio-label">
+                Apoio a equipes
+            </div>
+
+        </div>
+
+        <div class="relatorio-indicador">
+
+            <i class="bi bi-heart-pulse"></i>
+
+            <div class="relatorio-numero">
+                {{ total_com_vitima }}
+            </div>
+
+            <div class="relatorio-label">
+                Ocorrências com vítimas
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FILTROS -->
+
+    <div class="card relatorio-card mb-4">
+
+        <div class="card-header relatorio-section-header">
+
+            <i class="bi bi-funnel me-2"></i>
+            Filtros de Consulta
+
+        </div>
+
+        <div class="card-body">
+
+            <form method="get"
+                  action="{% url 'core:relatorio_ocorrencias' %}">
+
+                {% if formulario.non_field_errors %}
+
+                    <div class="alert alert-danger">
+
+                        {{ formulario.non_field_errors }}
+
+                    </div>
+
+                {% endif %}
+
+                <div class="row g-3">
+
+                    {% for campo in formulario %}
+
+                        <div class="col-12 col-md-6 col-lg-4">
+
+                            <label for="{{ campo.id_for_label }}"
+                                   class="form-label">
+
+                                {{ campo.label }}
+
+                            </label>
+
+                            {{ campo }}
+
+                            {% for erro in campo.errors %}
+
+                                <div class="text-danger small mt-1">
+
+                                    {{ erro }}
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+
+                    <button type="submit"
+                            class="btn btn-relatorio-primary">
+
+                        <i class="bi bi-search me-1"></i>
+                        Aplicar filtros
+
+                    </button>
+
+                    <a href="{% url 'core:relatorio_ocorrencias' %}"
+                       class="btn btn-relatorio-outline">
+
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>
+                        Limpar filtros
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- RESULTADOS -->
+
+    <div class="card relatorio-card mb-4">
+
+        <div class="card-header relatorio-section-header
+                    d-flex justify-content-between
+                    align-items-center flex-wrap gap-2">
+
+            <span>
+
+                <i class="bi bi-list-ul me-2"></i>
+                Ocorrências encontradas
+
+            </span>
+
+            <span class="relatorio-contador">
+
+                {{ total_ocorrencias }} registro(s)
+
+            </span>
+
+        </div>
+
+        {% if formulario.errors %}
+
+            <div class="relatorio-vazio">
+
+                <i class="bi bi-exclamation-circle"></i>
+
+                <h5>Verifique os filtros informados</h5>
+
+                <p>Corrija os campos para realizar a consulta.</p>
+
+            </div>
+
+        {% elif page_obj.object_list %}
+
+            <div class="table-responsive">
+
+                <table class="table relatorio-tabela mb-0">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Data / Hora</th>
+                            <th>Tipo de ocorrência</th>
+                            <th>Local</th>
+                            <th>Equipe / Viatura</th>
+                            <th>CICC</th>
+                            <th class="text-center">Detalhes</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for ocorrencia in page_obj %}
+
+                            <tr>
+
+                                <td class="text-nowrap">
+
+                                    {{ ocorrencia.data|date:"d/m/Y" }}
+
+                                    <div class="small text-muted">
+
+                                        {{ ocorrencia.horario|time:"H:i" }}
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    <strong>
+
+                                        {{ ocorrencia.get_tipo_ocorrencia_display }}
+
+                                    </strong>
+
+                                    <div class="small text-muted">
+
+                                        {{ ocorrencia.get_categoria_display }}
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    {% if ocorrencia.escola %}
+
+                                        {{ ocorrencia.escola.nome }}
+
+                                    {% else %}
+
+                                        {{ ocorrencia.local }}
+
+                                    {% endif %}
+
+                                    <div class="small text-muted">
+
+                                        {{ ocorrencia.bairro|default:"" }}
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    {% if ocorrencia.viatura.equipe %}
+
+                                        {{ ocorrencia.viatura.equipe.nome }}
+
+                                    {% elif ocorrencia.viatura.tipo_servico == "EXTRAORDINARIO" %}
+
+                                        Extraordinário
+
+                                    {% else %}
+
+                                        Não informada
+
+                                    {% endif %}
+
+                                    <div class="small text-muted">
+
+                                        {{ ocorrencia.viatura.identificacao|default:"Não identificada" }}
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    {% if ocorrencia.acionamento_cicc %}
+
+                                        <span class="relatorio-status-sim">
+                                            Sim
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="relatorio-status-nao">
+                                            Não
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td class="text-center">
+
+                                    <button type="button"
+                                            class="btn btn-sm btn-relatorio-outline"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#ocorrencia{{ ocorrencia.pk }}"
+                                            aria-label="Visualizar ocorrência {{ ocorrencia.pk }}">
+
+                                        <i class="bi bi-eye"></i>
+
+                                    </button>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="relatorio-vazio">
+
+                <i class="bi bi-inbox"></i>
+
+                <h5>Nenhuma ocorrência encontrada</h5>
+
+                <p class="mb-0">
+
+                    Não existem registros correspondentes
+                    aos filtros selecionados.
+
+                </p>
+
+            </div>
+
+        {% endif %}
+
+        <!-- PAGINAÇÃO -->
+
+        {% if page_obj.has_other_pages %}
+
+            <div class="card-footer bg-white">
+
+                <nav aria-label="Paginação das ocorrências">
+
+                    <ul class="pagination justify-content-center
+                               flex-wrap mb-0">
+
+                        {% if page_obj.has_previous %}
+
+                            <li class="page-item">
+
+                                <a class="page-link"
+                                   href="?{% if query_filtros %}{{ query_filtros }}&amp;{% endif %}page=1">
+
+                                    Primeira
+
+                                </a>
+
+                            </li>
+
+                            <li class="page-item">
+
+                                <a class="page-link"
+                                   href="?{% if query_filtros %}{{ query_filtros }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">
+
+                                    Anterior
+
+                                </a>
+
+                            </li>
+
+                        {% endif %}
+
+                        <li class="page-item active">
+
+                            <span class="page-link">
+
+                                {{ page_obj.number }}
+                                de
+                                {{ page_obj.paginator.num_pages }}
+
+                            </span>
+
+                        </li>
+
+                        {% if page_obj.has_next %}
+
+                            <li class="page-item">
+
+                                <a class="page-link"
+                                   href="?{% if query_filtros %}{{ query_filtros }}&amp;{% endif %}page={{ page_obj.next_page_number }}">
+
+                                    Próxima
+
+                                </a>
+
+                            </li>
+
+                            <li class="page-item">
+
+                                <a class="page-link"
+                                   href="?{% if query_filtros %}{{ query_filtros }}&amp;{% endif %}page={{ page_obj.paginator.num_pages }}">
+
+                                    Última
+
+                                </a>
+
+                            </li>
+
+                        {% endif %}
+
+                    </ul>
+
+                </nav>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- MODAIS DE DETALHES -->
+
+    {% for ocorrencia in page_obj %}
+
+        <div class="modal fade"
+             id="ocorrencia{{ ocorrencia.pk }}"
+             tabindex="-1"
+             aria-labelledby="tituloOcorrencia{{ ocorrencia.pk }}"
+             aria-hidden="true">
+
+            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+
+                <div class="modal-content relatorio-modal">
+
+                    <div class="modal-header">
+
+                        <h5 class="modal-title"
+                            id="tituloOcorrencia{{ ocorrencia.pk }}">
+
+                            <i class="bi bi-clipboard me-2"></i>
+                            Detalhes da Ocorrência
+
+                        </h5>
+
+                        <button type="button"
+                                class="btn-close btn-close-white"
+                                data-bs-dismiss="modal"
+                                aria-label="Fechar">
+                        </button>
+
+                    </div>
+
+                    <div class="modal-body">
+
+                        <h6 class="relatorio-detalhe-titulo">
+                            Identificação
+                        </h6>
+
+                        <div class="row g-3 mb-4">
+
+                            <div class="col-md-6">
+
+                                <strong>Data e horário:</strong>
+
+                                <div>
+
+                                    {{ ocorrencia.data|date:"d/m/Y" }}
+                                    às
+                                    {{ ocorrencia.horario|time:"H:i" }}
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <strong>Cartão Programa:</strong>
+
+                                <div>
+
+                                    {% if ocorrencia.cartao_programa_id %}
+
+                                        CP {{ ocorrencia.cartao_programa_id }}
+
+                                    {% else %}
+
+                                        Não vinculado
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <strong>Categoria:</strong>
+
+                                <div>
+
+                                    {{ ocorrencia.get_categoria_display }}
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <strong>Tipo:</strong>
+
+                                <div>
+
+                                    {{ ocorrencia.get_tipo_ocorrencia_display }}
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <strong>Natureza da atuação:</strong>
+
+                                <div>
+
+                                    {{ ocorrencia.get_natureza_atuacao_display }}
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <strong>Equipe apoiada:</strong>
+
+                                <div>
+
+                                    {{ ocorrencia.equipe_apoiada|default:"Não se aplica" }}
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <strong>Acionamento CICC:</strong>
+
+                                <div>
+
+                                    {{ ocorrencia.acionamento_cicc|yesno:"Sim,Não" }}
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <strong>Houve vítima:</strong>
+
+                                <div>
+
+                                    {{ ocorrencia.possui_vitima|yesno:"Sim,Não" }}
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <strong>Escola:</strong>
+
+                                <div>
+
+                                    {{ ocorrencia.escola.nome|default:"Não vinculada" }}
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <strong>Bairro:</strong>
+
+                                <div>
+
+                                    {{ ocorrencia.bairro|default:"Não informado" }}
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <strong>Local:</strong>
+
+                                <div>
+
+                                    {{ ocorrencia.local }}
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <strong>Registrado por:</strong>
+
+                                <div>
+
+                                    {% firstof ocorrencia.registrado_por.get_full_name ocorrencia.registrado_por.username %}
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <h6 class="relatorio-detalhe-titulo">
+                            Relato da ocorrência
+                        </h6>
+
+                        <div class="relatorio-texto mb-4">
+
+                            {{ ocorrencia.relato|default:"Não informado"|linebreaksbr }}
+
+                        </div>
+
+                        <h6 class="relatorio-detalhe-titulo">
+                            Providências adotadas
+                        </h6>
+
+                        <div class="relatorio-texto mb-4">
+
+                            {{ ocorrencia.providencias|default:"Não informado"|linebreaksbr }}
+
+                        </div>
+
+                        <h6 class="relatorio-detalhe-titulo">
+                            Órgãos acionados
+                        </h6>
+
+                        <div class="relatorio-texto">
+
+                            {{ ocorrencia.orgaos_acionados|default:"Não informado"|linebreaksbr }}
+
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="btn btn-relatorio-outline"
+                                data-bs-dismiss="modal">
+
+                            Fechar
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

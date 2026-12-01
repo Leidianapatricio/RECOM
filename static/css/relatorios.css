@@ -1,0 +1,565 @@
+
+/* ==================================================
+   RELATÓRIOS - RECOM
+================================================== */
+
+.relatorios-container {
+
+    --relatorio-azul: #092B49;
+    --relatorio-dourado: #B78B32;
+    --relatorio-borda: #dce3ea;
+    --relatorio-texto: #5c6670;
+
+    width: 100%;
+    max-width: 1140px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* CABEÇALHO */
+
+.relatorio-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    background: var(--relatorio-azul);
+    color: #ffffff;
+    padding: 20px 24px;
+    border-radius: 12px;
+    box-shadow: none !important;
+}
+
+.relatorio-cabecalho h2 {
+    color: #ffffff;
+    font-size: 1.65rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.relatorio-cabecalho p {
+    color: #ffffff;
+    font-size: 0.9rem;
+}
+
+.relatorio-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* BOTÕES */
+
+.btn-relatorio-branco {
+    background: #ffffff;
+    color: var(--relatorio-azul);
+    border: 1px solid #ffffff;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.btn-relatorio-branco:hover {
+    background: #edf2f6;
+    color: var(--relatorio-azul);
+    border-color: #edf2f6;
+}
+
+.btn-relatorio-primary {
+    background: var(--relatorio-azul);
+    color: #ffffff;
+    border: 1px solid var(--relatorio-azul);
+    font-weight: 500;
+}
+
+.btn-relatorio-primary:hover {
+    background: #13476f;
+    border-color: #13476f;
+    color: #ffffff;
+}
+
+.btn-relatorio-outline {
+    background: #ffffff;
+    color: var(--relatorio-azul);
+    border: 1px solid var(--relatorio-borda);
+    font-weight: 500;
+}
+
+.btn-relatorio-outline:hover {
+    background: var(--relatorio-azul);
+    color: #ffffff;
+    border-color: var(--relatorio-azul);
+}
+
+/* INDICADORES */
+
+.relatorio-indicadores {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.relatorio-indicador {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 125px;
+    padding: 16px 10px;
+    background: #ffffff;
+    border: 1px solid var(--relatorio-borda);
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: none !important;
+}
+
+.relatorio-indicador > i {
+    color: var(--relatorio-dourado);
+    font-size: 27px;
+    margin-bottom: 6px;
+}
+
+.relatorio-numero {
+    color: var(--relatorio-azul);
+    font-size: 29px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.relatorio-label {
+    color: var(--relatorio-texto);
+    font-size: 0.82rem;
+    font-weight: 500;
+    margin-top: 5px;
+}
+
+/* SEÇÕES */
+
+.relatorio-card {
+    background: #ffffff;
+    border: 1px solid var(--relatorio-borda);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: none !important;
+}
+
+.relatorio-section-header {
+    background: var(--relatorio-azul);
+    color: #ffffff;
+    font-weight: 600;
+    padding: 13px 18px;
+    border-bottom: none;
+}
+
+.relatorio-card .card-body {
+    padding: 20px;
+}
+
+.relatorio-contador {
+    background: #ffffff;
+    color: var(--relatorio-azul);
+    font-size: 0.8rem;
+    padding: 5px 12px;
+    border-radius: 20px;
+}
+
+/* CARDS DE ACESSO AOS RELATÓRIOS */
+
+.relatorio-action-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    height: 100%;
+    min-height: 110px;
+    padding: 16px 12px;
+    background: #ffffff;
+    color: var(--relatorio-azul);
+    border: 1px solid var(--relatorio-borda);
+    border-radius: 10px;
+    text-decoration: none;
+    text-align: center;
+    transition: background 0.2s, color 0.2s;
+}
+
+.relatorio-action-card > i {
+    font-size: 28px;
+    color: var(--relatorio-dourado);
+}
+
+.relatorio-action-card span {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.relatorio-action-card:hover {
+    background: var(--relatorio-azul);
+    color: #ffffff;
+    border-color: var(--relatorio-azul);
+}
+
+.relatorio-action-card:hover > i {
+    color: #E5BD64;
+}
+
+/* FORMULÁRIOS */
+
+.relatorio-card .form-label {
+    color: var(--relatorio-azul);
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.relatorio-card .form-control,
+.relatorio-card .form-select {
+    min-height: 40px;
+    border: 1px solid #d7dfe7;
+    border-radius: 6px;
+    font-size: 0.9rem;
+}
+
+.relatorio-card .form-control:focus,
+.relatorio-card .form-select:focus {
+    border-color: var(--relatorio-dourado);
+    box-shadow: 0 0 0 0.15rem rgba(183, 139, 50, 0.15);
+}
+
+/* TABELAS */
+
+.relatorio-tabela {
+    font-size: 0.86rem;
+}
+
+.relatorio-tabela thead th {
+    background: #f0f3f6;
+    color: var(--relatorio-azul);
+    padding: 14px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--relatorio-borda);
+}
+
+.relatorio-tabela tbody td {
+    padding: 14px 12px;
+    vertical-align: middle;
+    color: #34475a;
+    border-bottom: 1px solid #edf0f3;
+}
+
+.relatorio-tabela tbody tr:hover td {
+    background: #f8fafc;
+}
+
+/* STATUS */
+
+.relatorio-status-sim,
+.relatorio-status-nao {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.relatorio-status-sim {
+    background: #e5f3e9;
+    color: #237a44;
+}
+
+.relatorio-status-nao {
+    background: #edf1f5;
+    color: #667788;
+}
+
+/* MODAIS */
+
+.relatorio-modal {
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.relatorio-modal .modal-header {
+    background: var(--relatorio-azul);
+    color: #ffffff;
+    padding: 18px 22px;
+}
+
+.relatorio-modal .modal-body {
+    padding: 24px;
+    color: #34475a;
+    font-size: 0.9rem;
+}
+
+.relatorio-detalhe-titulo {
+    color: var(--relatorio-azul);
+    font-weight: 700;
+    border-bottom: 2px solid var(--relatorio-dourado);
+    padding-bottom: 8px;
+    margin-bottom: 15px;
+}
+
+.relatorio-texto {
+    padding: 15px;
+    background: #f6f8fa;
+    border: 1px solid #e5eaf0;
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+}
+
+/* ESTADO VAZIO */
+
+.relatorio-vazio {
+    padding: 50px 20px;
+    text-align: center;
+    color: var(--relatorio-texto);
+}
+
+.relatorio-vazio > i {
+    display: block;
+    color: #b4c0cc;
+    font-size: 2.8rem;
+    margin-bottom: 15px;
+}
+
+.relatorio-vazio h5 {
+    color: var(--relatorio-azul);
+    font-weight: 600;
+}
+
+/* PAGINAÇÃO */
+
+.relatorio-card .page-link {
+    color: var(--relatorio-azul);
+    border-color: var(--relatorio-borda);
+}
+
+.relatorio-card .page-link:hover {
+    background: #edf2f6;
+    color: var(--relatorio-azul);
+}
+
+.relatorio-card .page-item.active .page-link {
+    background: var(--relatorio-azul);
+    border-color: var(--relatorio-azul);
+    color: #ffffff;
+}
+
+/* ACESSIBILIDADE */
+
+.relatorio-action-card:focus-visible,
+.relatorios-container .btn:focus-visible {
+    outline: 2px solid var(--relatorio-dourado);
+    outline-offset: 3px;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 992px) {
+
+    .relatorio-indicadores {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 576px) {
+
+    .relatorio-cabecalho {
+        padding: 18px;
+    }
+
+    .relatorio-cabecalho h2 {
+        font-size: 1.3rem;
+    }
+
+    .relatorio-acoes {
+        width: 100%;
+    }
+
+    .relatorio-acoes .btn {
+        flex: 1;
+    }
+
+    .relatorio-indicadores {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .relatorio-indicador {
+        min-height: 110px;
+    }
+
+    .relatorio-indicador:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .relatorio-numero {
+        font-size: 25px;
+    }
+
+    .relatorio-card .card-body {
+        padding: 15px;
+    }
+
+    .relatorio-modal .modal-body {
+        padding: 16px;
+    }
+
+    .relatorio-action-card {
+        min-height: 100px;
+    }
+
+}
+/* ==================================================
+   PADRONIZAÇÃO DOS CARDS DE INDICADORES
+================================================== */
+
+.relatorios-container .relatorio-action-card,
+.relatorios-container .relatorio-indicador {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 145px;
+    min-height: 145px;
+
+    padding: 16px 12px;
+    gap: 8px;
+
+    background-color: #ffffff;
+    border: 1px solid #dce3ea;
+    border-radius: 10px;
+
+    text-align: center;
+    text-decoration: none;
+    box-sizing: border-box;
+    box-shadow: none !important;
+}
+
+/* ALINHAMENTO DOS CARDS */
+
+.relatorios-container .card-body .row > div {
+    display: flex;
+    align-items: stretch;
+}
+
+/* ÍCONES */
+
+.relatorios-container .relatorio-action-card > i,
+.relatorios-container .relatorio-indicador > i {
+    display: block;
+    font-size: 28px;
+    line-height: 32px;
+    color: #B78B32;
+    margin: 0;
+}
+
+/* NÚMEROS */
+
+.relatorios-container .relatorio-numero {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 36px;
+    color: #092B49;
+    margin: 0;
+}
+
+/* LEGENDAS */
+
+.relatorios-container .relatorio-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 32px;
+    font-size: 0.85rem;
+    line-height: 1.3;
+    color: #5c6670;
+    margin: 0;
+}
+
+/* GRID DE OCORRÊNCIAS */
+
+.relatorios-container .relatorio-indicadores {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+}
+
+/* ==================================================
+   EFEITO AO PASSAR O MOUSE
+================================================== */
+
+.relatorios-container .relatorio-action-card {
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.relatorios-container .relatorio-action-card:hover,
+.relatorios-container .relatorio-action-card:focus-visible,
+.relatorios-container .relatorio-action-card:active {
+    background-color: #f5f8fb !important;
+    border-color: #B78B32 !important;
+    color: #092B49 !important;
+
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+.relatorios-container .relatorio-action-card:hover .relatorio-numero {
+    color: #092B49 !important;
+}
+
+.relatorios-container .relatorio-action-card:hover .relatorio-label {
+    color: #5c6670 !important;
+}
+
+.relatorios-container .relatorio-action-card:hover > i {
+    color: #B78B32 !important;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 992px) {
+
+    .relatorios-container .relatorio-indicadores {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 576px) {
+
+    .relatorios-container .relatorio-indicadores {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .relatorios-container .relatorio-action-card,
+    .relatorios-container .relatorio-indicador {
+        height: 130px;
+        min-height: 130px;
+        padding: 12px 8px;
+    }
+
+    .relatorios-container .relatorio-numero {
+        font-size: 26px;
+    }
+
+    .relatorios-container .relatorio-label {
+        font-size: 0.8rem;
+    }
+
+    .relatorios-container .relatorio-indicadores > :last-child {
+        grid-column: 1 / -1;
+    }
+
+}

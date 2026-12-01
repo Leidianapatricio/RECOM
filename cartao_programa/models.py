@@ -578,5 +578,247 @@ class MissaoCartao(models.Model):
             f"Missão {self.numero} - "
             f"{self.get_tipo_missao_display()}"
         )
+# ==========================================================
+# REGISTRO DE OUTRAS ATIVIDADES
+# ==========================================================
+
+class OutraAtividade(models.Model):
+
+    SITUACAO_CHOICES = [
+        ("SEM_ALTERACAO", "Sem alteração"),
+        ("COM_ALTERACAO", "Com alteração"),
+    ]
+
+    missao = models.OneToOneField(
+        MissaoCartao,
+        on_delete=models.PROTECT,
+        related_name="outra_atividade",
+        verbose_name="Missão do Cartão Programa",
+    )
+
+    data_atividade = models.DateField(
+        verbose_name="Data da realização",
+    )
+
+    horario = models.TimeField(
+        verbose_name="Horário da realização",
+    )
+
+    situacao = models.CharField(
+        max_length=20,
+        choices=SITUACAO_CHOICES,
+        default="SEM_ALTERACAO",
+        verbose_name="Situação",
+    )
+
+    relato = models.TextField(
+        verbose_name="Relato da atividade",
+    )
+
+    orientacoes = models.TextField(
+        blank=True,
+        verbose_name="Orientações / Providências",
+    )
+
+    registrado_por = models.ForeignKey(
+        Usuario,
+        on_delete=models.PROTECT,
+        related_name="outras_atividades_registradas",
+        verbose_name="Responsável pelo registro",
+    )
+
+    criado_em = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name="Data e hora do cadastro",
+    )
+
+    atualizado_em = models.DateTimeField(
+        auto_now=True,
+        verbose_name="Última atualização",
+    )
+
+    class Meta:
+
+        verbose_name = "Outra atividade"
+
+        verbose_name_plural = "Outras atividades"
+
+        ordering = [
+            "-data_atividade",
+            "-horario",
+            "-pk",
+        ]
+
+    # ======================================================
+    # PROPRIEDADES
+    # ======================================================
+
+    @property
+    def cartao_programa(self):
+        return self.missao.cartao
+
+    @property
+    def plantao(self):
+        return self.missao.cartao.plantao
+
+    @property
+    def viatura(self):
+        return self.missao.viatura
+
+    @property
+    def equipe(self):
+        return self.missao.viatura.equipe
+
+    @property
+    def local(self):
+        return self.missao.local
+
+    @property
+    def endereco(self):
+        return self.missao.endereco
+
+    @property
+    def tipo_atividade(self):
+        return self.missao.get_tipo_missao_display()
+
+    # ======================================================
+    # VALIDAÇÕES
+    # ======================================================
+
+    def clean(self):
+
+        super().clean()
+
+        from datetime import datetime
+        from django.utils import timezone
+        from visitas.periodos import horario_compativel
+
+        erros = {}
+        erros_gerais = []
+
+        # --------------------------------------------------
+        # VALIDAR MISSÃO
+        # --------------------------------------------------
+
+        if self.missao_id:
+
+            missao = self.missao
+
+            # Missões escolares devem gerar visitas.
+
+            if missao.escola_id:
+
+                erros_gerais.append(
+                    "Missões vinculadas a escolas devem "
+                    "ser registradas como visitas escolares."
+                )
+
+            # Verificar se o local foi informado.
+
+            if not missao.escola_id and not missao.local.strip():
+
+                erros_gerais.append(
+                    "A missão não possui um local informado."
+                )
+
+            # Impedir registro de missão não realizada.
+
+            if missao.status_execucao == "NAO_REALIZADA":
+
+                erros_gerais.append(
+                    "Não é possível registrar uma atividade "
+                    "para uma missão marcada como não realizada."
+                )
+
+            # Verificar vínculo entre viatura e plantão.
+
+            if (
+                missao.cartao.plantao_id
+                != missao.viatura.plantao_id
+            ):
+
+                erros_gerais.append(
+                    "A viatura não pertence ao plantão "
+                    "do Cartão Programa."
+                )
+
+            # ----------------------------------------------
+            # VALIDAR DATA E HORÁRIO DO PLANTÃO
+            # ----------------------------------------------
+
+            if self.data_atividade and self.horario is not None:
+
+                plantao = missao.cartao.plantao
+
+                if not horario_compativel(
+                    plantao,
+                    self.data_atividade,
+                    self.horario,
+                ):
+
+                    erros["data_atividade"] = (
+                        "A data e o horário da atividade "
+                        "devem ser compatíveis com o plantão."
+                    )
+
+        # --------------------------------------------------
+        # IMPEDIR REGISTRO DE ATIVIDADES FUTURAS
+        # --------------------------------------------------
+
+        if self.data_atividade and self.horario is not None:
+
+            momento_atividade = datetime.combine(
+                self.data_atividade,
+                self.horario,
+            )
+
+            agora = timezone.now()
+
+            if timezone.is_aware(agora):
+
+                momento_atividade = timezone.make_aware(
+                    momento_atividade,
+                    timezone.get_current_timezone(),
+                )
+
+            if momento_atividade > agora:
+
+                erros["horario"] = (
+                    "Não é permitido registrar atividades "
+                    "com data e horário futuros."
+                )
+
+        # --------------------------------------------------
+        # VALIDAR RELATO
+        # --------------------------------------------------
+
+        if not self.relato or not self.relato.strip():
+
+            erros["relato"] = (
+                "Informe o relato da atividade realizada."
+            )
+
+        # --------------------------------------------------
+        # RETORNAR ERROS
+        # --------------------------------------------------
+
+        if erros_gerais:
+
+            erros["__all__"] = erros_gerais
+
+        if erros:
+
+            raise ValidationError(erros)
+
+    # ======================================================
+    # REPRESENTAÇÃO
+    # ======================================================
+
+    def __str__(self):
+
+        return (
+            f"{self.missao.local} - "
+            f"{self.data_atividade:%d/%m/%Y}"
+        )
 
 

@@ -37,8 +37,11 @@ from cartao_programa.models import (
     EfetivoViatura,
     Equipe,
     MissaoCartao,
+    OutraAtividade,
     ViaturaPlantao,
 )
+
+from cartao_programa.views import pode_gerenciar_outra_atividade
 
 from ocorrencias.models import Ocorrencia
 from ocorrencias.permissoes import (
@@ -786,6 +789,33 @@ def consultar_atividades(request):
     )
 
     # =====================================================
+    # OUTRAS ATIVIDADES
+    # =====================================================
+
+    outras = OutraAtividade.objects.select_related(
+        "missao__cartao__plantao",
+        "missao__viatura__equipe",
+        "registrado_por",
+    ).prefetch_related("missao__viatura__efetivo__gcm")
+
+    if not gestor:
+        outras = outras.filter(
+            missao__viatura_id__in=ids_viaturas_autorizadas
+        )
+
+    if equipe_id:
+        outras = outras.filter(missao__viatura__equipe_id=int(equipe_id))
+
+    if viatura_id:
+        outras = outras.filter(missao__viatura_id=int(viatura_id))
+
+    # Usar a data efetiva, inclusive após a meia-noite.
+    if inicio:
+        outras = outras.filter(data_atividade__gte=inicio)
+    if fim:
+        outras = outras.filter(data_atividade__lte=fim)
+
+    # =====================================================
     # MONTAR LISTA DE ATIVIDADES
     # =====================================================
 
@@ -1134,6 +1164,42 @@ def consultar_atividades(request):
             })
 
     # =====================================================
+    # MONTAR OUTRAS ATIVIDADES
+    # =====================================================
+
+    if tipo in ("", "OUTRAS"):
+        for atividade in outras:
+            missao = atividade.missao
+            viatura = missao.viatura
+            cartao = missao.cartao
+            pode_gerenciar = pode_gerenciar_outra_atividade(request, atividade)
+            atividades.append({
+                "id": atividade.pk,
+                "tipo": "OUTRAS",
+                "tipo_label": "Outras atividades",
+                "data": atividade.data_atividade,
+                "horario": atividade.horario,
+                "local": missao.local,
+                "endereco": missao.endereco,
+                "criado_em": atividade.criado_em,
+                "atualizado_em": atividade.atualizado_em,
+                "escola_id": None,
+                "descricao": missao.get_tipo_missao_display(),
+                "situacao": atividade.get_situacao_display(),
+                "relato": atividade.relato or "",
+                "providencias": atividade.orientacoes or "",
+                "viatura": viatura.identificacao,
+                "viatura_id": viatura.pk,
+                "equipe": obter_equipe(viatura),
+                "cartao_programa": texto_cartao_programa(cartao),
+                "cartao_programa_id": cartao.pk,
+                "responsavel": nome_responsavel(atividade.registrado_por),
+                "efetivo": obter_efetivo(viatura),
+                "pode_editar": pode_gerenciar,
+                "pode_excluir": pode_gerenciar,
+            })
+
+    # =====================================================
     # ORDENAÇÃO
     # =====================================================
 
@@ -1295,6 +1361,10 @@ def historico_atividades(request):
 
         if item["tipo"] == "OCORRENCIA"
 
+    )
+
+    dados["total_outras_atividades"] = sum(
+        item["tipo"] == "OUTRAS" for item in atividades
     )
 
     dados["total_nao_realizadas"] = sum(
@@ -1559,6 +1629,7 @@ def exportar_historico_xlsx(request):
         ("VISITA_PROGRAMADA", "Visitas programadas"),
         ("VISITA_AVULSA", "Visitas avulsas"),
         ("OCORRENCIA", "Ocorrências"),
+        ("OUTRAS", "Outras atividades"),
         ("MISSAO_NAO_REALIZADA", "Missões não realizadas"),
     ]:
         resumo.append([rotulo, sum(item["tipo"] == chave for item in atividades)])

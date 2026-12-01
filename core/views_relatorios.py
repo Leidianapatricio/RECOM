@@ -1,18 +1,19 @@
 
 from datetime import date, time
 from io import BytesIO
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.utils import get_column_letter
 from xml.sax.saxutils import escape
 
+from django import forms
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.db.models import Case, IntegerField, Value, When
-from django.http import HttpResponse
+from django.db.models import Case, Count, IntegerField, Q, Value, When
+from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import render
 
 from reportlab.lib import colors
@@ -30,9 +31,17 @@ from reportlab.platypus import (
 )
 
 from escolas.models import Escola, EscolaProblematica, TipoProblematica
-from cartao_programa.models import EfetivoViatura
+from cartao_programa.models import EfetivoViatura, Equipe
 from usuarios.models import Usuario
 from visitas.models import RondaVisita
+
+from ocorrencias.models import Ocorrencia
+from ocorrencias.permissoes import (
+    pode_gerenciar_ocorrencias,
+    filtrar_ocorrencias,
+)
+
+
 
 
 # =============================================================
@@ -57,7 +66,7 @@ def _usuario_recom(request):
     Recupera o cadastro RECOM associado ao
     usuário autenticado no Django.
     """
-    if not request.user.is_authenticated:
+    if not request.user.is_authenticated or not request.user.is_active:
         return None
 
     return Usuario.objects.filter(
@@ -94,6 +103,8 @@ def _query_filtros(request):
 
 def _autorizar_relatorios(request):
     """Autoriza consultas de relatórios para ADMIN, COORDENADOR e GCM."""
+    if not request.user.is_authenticated or not request.user.is_active:
+        raise PermissionDenied("Usuário não autorizado.")
     if request.user.is_superuser:
         return
 
@@ -113,7 +124,7 @@ def _visitas_permitidas(request):
 
     perfil = _perfil_usuario(request)
 
-    if not request.user.is_authenticated:
+    if not request.user.is_authenticated or not request.user.is_active:
         raise PermissionDenied(
             "É necessário estar autenticado."
         )
@@ -245,95 +256,62 @@ def _escolas_disponiveis(request, polo=""):
 # PÁGINA PRINCIPAL DE RELATÓRIOS
 # =============================================================
 
+def _indicadores_ocorrencias(ocorrencias):
+    """Calcula os indicadores da central e do relatório filtrado."""
+    return ocorrencias.aggregate(
+        total_ocorrencias=Count("pk", distinct=True),
+        total_cicc=Count("pk", filter=Q(acionamento_cicc=True), distinct=True),
+        total_atendimento_direto=Count(
+            "pk", filter=Q(natureza_atuacao=Ocorrencia.NaturezaAtuacao.DIRETO),
+            distinct=True,
+        ),
+        total_apoio=Count(
+            "pk", filter=Q(natureza_atuacao=Ocorrencia.NaturezaAtuacao.APOIO),
+            distinct=True,
+        ),
+        total_com_vitima=Count("pk", filter=Q(possui_vitima=True), distinct=True),
+    )
+
+
 @login_required
 def relatorios(request):
-
     _autorizar_relatorios(request)
 
-    # GCM acessa diretamente o Relatório de Visitas.
-    # A consulta continua abrangendo todas as equipes e visitas avulsas.
-    if _perfil_usuario(request) == "GCM":
+    # Preserva o acesso direto do GCM ao relatório de visitas.
+    if not request.user.is_superuser and _perfil_usuario(request) == "GCM":
         return relatorio_visitas(request)
 
-    # ADMIN e COORDENADOR permanecem na página gerencial.
-    # Indicadores gerais
-    total_usuarios = Usuario.objects.count()
+    if not pode_gerenciar_ocorrencias(request):
+        raise PermissionDenied("Você não possui acesso à central de relatórios.")
 
-    total_escolas = Escola.objects.filter(
-        ativa=True
-    ).count()
-
-    total_gcms = Usuario.objects.filter(
-        perfil="GCM",
-        ativo=True
-    ).count()
-
-    total_mediadores = Usuario.objects.filter(
-        perfil="MEDIADOR",
-        ativo=True
-    ).count()
-
-    # Problemáticas
-    total_problematicas = (
-        EscolaProblematica.objects.count()
+    indicadores_problematicas = EscolaProblematica.objects.aggregate(
+        total_problematicas=Count("pk"),
+        problematicas_ativas=Count("pk", filter=Q(situacao="ATIVA")),
+        problematicas_em_acompanhamento=Count(
+            "pk", filter=Q(situacao="EM_ACOMPANHAMENTO")
+        ),
+        problematicas_resolvidas=Count("pk", filter=Q(situacao="RESOLVIDA")),
     )
 
-    problematicas_ativas = (
-        EscolaProblematica.objects.filter(
-            situacao="ATIVA"
-        ).count()
+    indicadores_visitas = RondaVisita.objects.aggregate(
+        total_visitas=Count("pk"),
+        visitas_sem_alteracao=Count("pk", filter=Q(situacao="SEM_ALTERACAO")),
+        visitas_com_alteracao=Count("pk", filter=Q(situacao="COM_ALTERACAO")),
     )
 
-    problematicas_em_acompanhamento = (
-        EscolaProblematica.objects.filter(
-            situacao="EM_ACOMPANHAMENTO"
-        ).count()
-    )
-
-    problematicas_resolvidas = (
-        EscolaProblematica.objects.filter(
-            situacao="RESOLVIDA"
-        ).count()
-    )
-
-    # Visitas
-    total_visitas = RondaVisita.objects.count()
-
-    visitas_sem_alteracao = (
-        RondaVisita.objects.filter(
-            situacao="SEM_ALTERACAO"
-        ).count()
-    )
-
-    visitas_com_alteracao = (
-        RondaVisita.objects.filter(
-            situacao="COM_ALTERACAO"
-        ).count()
-    )
+    ocorrencias = filtrar_ocorrencias(request, Ocorrencia.objects.all())
 
     contexto = {
-        "total_usuarios": total_usuarios,
-        "total_escolas": total_escolas,
-        "total_gcms": total_gcms,
-        "total_mediadores": total_mediadores,
-
-        "total_problematicas": total_problematicas,
-        "problematicas_ativas": problematicas_ativas,
-        "problematicas_em_acompanhamento": (
-            problematicas_em_acompanhamento
-        ),
-        "problematicas_resolvidas": problematicas_resolvidas,
-
-        "total_visitas": total_visitas,
-        "visitas_sem_alteracao": visitas_sem_alteracao,
-        "visitas_com_alteracao": visitas_com_alteracao,
+        "total_usuarios": Usuario.objects.count(),
+        "total_escolas": Escola.objects.filter(ativa=True).count(),
+        "total_gcms": Usuario.objects.filter(perfil="GCM", ativo=True).count(),
+        "total_mediadores": Usuario.objects.filter(perfil="MEDIADOR", ativo=True).count(),
+        **indicadores_problematicas,
+        **indicadores_visitas,
+        **_indicadores_ocorrencias(ocorrencias),
     }
 
-    return render(
-        request,
-        "relatorio/relatorios.html",
-        contexto
-    )
+    return render(request, "relatorio/relatorios.html", contexto)
 
 
 # =============================================================
@@ -948,3 +926,599 @@ def exportar_visitas_pdf(request):
     buffer.close()
     resposta["Content-Disposition"] = 'attachment; filename="relatorio_visitas_recom.pdf"'
     return resposta
+
+
+# =============================================================
+# FILTROS DO RELATÓRIO DE OCORRÊNCIAS
+# =============================================================
+
+class FiltroRelatorioOcorrencias(forms.Form):
+
+    data_inicial = forms.DateField(
+        required=False,
+        label="Data inicial",
+        widget=forms.DateInput(
+            attrs={"type": "date", "class": "form-control"},
+            format="%Y-%m-%d",
+        ),
+    )
+
+    data_final = forms.DateField(
+        required=False,
+        label="Data final",
+        widget=forms.DateInput(
+            attrs={"type": "date", "class": "form-control"},
+            format="%Y-%m-%d",
+        ),
+    )
+
+    categoria = forms.ChoiceField(
+        required=False,
+        label="Categoria",
+        choices=[
+            ("", "Todas"),
+            *Ocorrencia.Categoria.choices,
+        ],
+    )
+
+    tipo_ocorrencia = forms.ChoiceField(
+        required=False,
+        label="Tipo de ocorrência",
+        choices=[
+            ("", "Todos"),
+            *Ocorrencia.TipoOcorrencia.choices,
+        ],
+    )
+
+    natureza_atuacao = forms.ChoiceField(
+        required=False,
+        label="Natureza da atuação",
+        choices=[
+            ("", "Todas"),
+            *Ocorrencia.NaturezaAtuacao.choices,
+        ],
+    )
+
+    equipe = forms.ModelChoiceField(
+        queryset=Equipe.objects.all().order_by("nome"),
+        required=False,
+        label="Equipe",
+        empty_label="Todas as equipes",
+    )
+
+    escola = forms.ModelChoiceField(
+        queryset=Escola.objects.all().order_by("nome"),
+        required=False,
+        label="Escola",
+        empty_label="Todas as escolas",
+    )
+
+    bairro = forms.CharField(
+        required=False,
+        label="Bairro",
+        max_length=120,
+    )
+
+    acionamento_cicc = forms.ChoiceField(
+        required=False,
+        label="Acionamento do CICC",
+        choices=[
+            ("", "Todos"),
+            ("sim", "Sim"),
+            ("nao", "Não"),
+        ],
+    )
+
+    possui_vitima = forms.ChoiceField(
+        required=False,
+        label="Houve vítima?",
+        choices=[
+            ("", "Todos"),
+            ("sim", "Sim"),
+            ("nao", "Não"),
+        ],
+    )
+    polo = forms.ChoiceField(
+        required=False,
+        label="Polo",
+        choices=[
+            ("", "Todos os polos"),
+            *Escola.POLO_CHOICES,
+        ],
+    )
+
+    viatura = forms.CharField(
+        required=False,
+        label="Identificação da viatura",
+        max_length=100,
+    )
+
+    tipo_servico = forms.ChoiceField(
+        required=False,
+        label="Tipo de serviço",
+        choices=[
+            ("", "Todos"),
+            ("ORDINARIO", "Ordinário"),
+            ("EXTRAORDINARIO", "Extraordinário"),
+        ],
+    )
+
+    def __init__(self, *args, **kwargs):
+
+        super().__init__(*args, **kwargs)
+
+        for campo in self.fields.values():
+
+            if isinstance(campo.widget, forms.Select):
+
+                campo.widget.attrs["class"] = "form-select"
+
+            else:
+
+                campo.widget.attrs["class"] = "form-control"
+
+    def clean(self):
+
+        dados = super().clean()
+
+        inicio = dados.get("data_inicial")
+        fim = dados.get("data_final")
+
+        if inicio and fim and inicio > fim:
+
+            raise forms.ValidationError(
+                "A data final não pode ser anterior à data inicial."
+            )
+
+        return dados
+
+# =============================================================
+# CONSULTAR OCORRÊNCIAS
+# =============================================================
+
+def _consultar_ocorrencias(request):
+
+    if not pode_gerenciar_ocorrencias(request):
+
+        raise PermissionDenied(
+            "Você não possui acesso a este relatório."
+        )
+
+    ocorrencias = filtrar_ocorrencias(
+        request,
+        Ocorrencia.objects.all(),
+    )
+
+    ocorrencias = ocorrencias.select_related(
+        "escola",
+        "viatura",
+        "viatura__equipe",
+        "cartao_programa__plantao",
+        "registrado_por",
+    )
+
+    formulario = FiltroRelatorioOcorrencias(request.GET)
+
+    if not formulario.is_valid():
+
+        return ocorrencias.none(), formulario
+
+    dados = formulario.cleaned_data
+
+    # PERÍODO
+
+    if dados.get("data_inicial"):
+
+        ocorrencias = ocorrencias.filter(
+            data__gte=dados["data_inicial"]
+        )
+
+    if dados.get("data_final"):
+
+        ocorrencias = ocorrencias.filter(
+            data__lte=dados["data_final"]
+        )
+
+    # CATEGORIA
+
+    if dados.get("categoria"):
+
+        ocorrencias = ocorrencias.filter(
+            categoria=dados["categoria"]
+        )
+
+    # TIPO DE OCORRÊNCIA
+
+    if dados.get("tipo_ocorrencia"):
+
+        ocorrencias = ocorrencias.filter(
+            tipo_ocorrencia=dados["tipo_ocorrencia"]
+        )
+
+    # NATUREZA DA ATUAÇÃO
+
+    if dados.get("natureza_atuacao"):
+
+        ocorrencias = ocorrencias.filter(
+            natureza_atuacao=dados["natureza_atuacao"]
+        )
+
+    # EQUIPE
+
+    if dados.get("equipe"):
+
+        ocorrencias = ocorrencias.filter(
+            viatura__equipe=dados["equipe"]
+        )
+
+    # ESCOLA
+
+    if dados.get("escola"):
+
+        ocorrencias = ocorrencias.filter(
+            escola=dados["escola"]
+        )
+
+    # BAIRRO
+
+    if dados.get("bairro"):
+
+        ocorrencias = ocorrencias.filter(
+            bairro__icontains=dados["bairro"]
+        )
+
+    # ACIONAMENTO DO CICC
+
+    if dados.get("acionamento_cicc"):
+
+        ocorrencias = ocorrencias.filter(
+            acionamento_cicc=(
+                dados["acionamento_cicc"] == "sim"
+            )
+        )
+
+    # VÍTIMAS
+
+    if dados.get("possui_vitima"):
+
+        ocorrencias = ocorrencias.filter(
+            possui_vitima=(
+                dados["possui_vitima"] == "sim"
+            )
+        )
+    # POLO
+
+    if dados.get("polo"):
+
+        ocorrencias = ocorrencias.filter(
+            escola__polo=dados["polo"]
+        )
+
+    # VIATURA
+
+    if dados.get("viatura"):
+
+        ocorrencias = ocorrencias.filter(
+            viatura__identificacao__icontains=dados["viatura"]
+        )
+
+    # TIPO DE SERVIÇO
+
+    if dados.get("tipo_servico"):
+
+        ocorrencias = ocorrencias.filter(
+            viatura__tipo_servico=dados["tipo_servico"]
+        )
+
+    return (
+        ocorrencias.order_by(
+            "-data",
+            "-horario",
+            "-pk",
+        ),
+        formulario,
+    )
+
+# =============================================================
+# RELATÓRIO DE OCORRÊNCIAS
+# =============================================================
+
+@login_required
+def relatorio_ocorrencias(request):
+
+    ocorrencias, formulario = _consultar_ocorrencias(
+        request
+    )
+
+    indicadores = _indicadores_ocorrencias(ocorrencias)
+
+    paginator = Paginator(
+        ocorrencias,
+        10,
+    )
+
+    page_obj = paginator.get_page(
+        request.GET.get("page")
+    )
+
+    contexto = {
+
+        "formulario": formulario,
+
+        "page_obj": page_obj,
+
+        **indicadores,
+
+        "query_filtros": _query_filtros(request),
+
+    }
+
+    return render(
+        request,
+        "relatorio/ocorrencias.html",
+        contexto,
+    )
+
+# =============================================================
+# EXPORTAÇÃO XLSX - OCORRÊNCIAS
+# =============================================================
+
+@login_required
+def exportar_ocorrencias_xlsx(request):
+
+    ocorrencias, formulario = _consultar_ocorrencias(
+        request
+    )
+
+    if not formulario.is_valid():
+
+        return HttpResponseBadRequest(
+            "Os filtros informados são inválidos."
+        )
+
+    workbook = Workbook()
+
+    aba = workbook.active
+    aba.title = "Ocorrências"
+
+    aba.append([
+        "ID",
+        "Data",
+        "Horário",
+        "Cartão Programa",
+        "Equipe",
+        "Viatura",
+        "Categoria",
+        "Tipo de ocorrência",
+        "Natureza da atuação",
+        "Equipe apoiada",
+        "Acionamento CICC",
+        "Houve vítima",
+        "Escola",
+        "Polo",
+        "Local",
+        "Bairro",
+        "Relato",
+        "Providências",
+        "Órgãos acionados",
+        "Registrado por",
+    ])
+
+    total = 0
+    total_cicc = 0
+    total_direto = 0
+    total_apoio = 0
+    total_vitimas = 0
+
+    classificacoes = Counter()
+
+    for ocorrencia in ocorrencias.iterator():
+
+        viatura = ocorrencia.viatura
+        escola = ocorrencia.escola
+
+        equipe = "Não informada"
+
+        if viatura:
+
+            if viatura.equipe_id:
+
+                equipe = viatura.equipe.nome
+
+            elif viatura.tipo_servico == "EXTRAORDINARIO":
+
+                equipe = "Extraordinário"
+
+        categoria = ocorrencia.get_categoria_display()
+
+        tipo = ocorrencia.get_tipo_ocorrencia_display()
+
+        natureza = ocorrencia.get_natureza_atuacao_display()
+
+        registrado_por = (
+            ocorrencia.registrado_por.get_full_name()
+            or ocorrencia.registrado_por.get_username()
+        )
+
+        valores = [
+
+            ocorrencia.pk,
+
+            ocorrencia.data,
+
+            ocorrencia.horario,
+
+            (
+                f"CP {ocorrencia.cartao_programa_id}"
+                if ocorrencia.cartao_programa_id
+                else "Não vinculado"
+            ),
+
+            equipe,
+
+            (
+                viatura.identificacao
+                if viatura
+                else "Não identificada"
+            ),
+
+            categoria,
+
+            tipo,
+
+            natureza,
+
+            ocorrencia.equipe_apoiada,
+
+            "Sim" if ocorrencia.acionamento_cicc else "Não",
+
+            "Sim" if ocorrencia.possui_vitima else "Não",
+
+            escola.nome if escola else "",
+
+            escola.get_polo_display() if escola else "",
+
+            ocorrencia.local,
+
+            ocorrencia.bairro,
+
+            ocorrencia.relato,
+
+            ocorrencia.providencias,
+
+            ocorrencia.orgaos_acionados,
+
+            registrado_por,
+
+        ]
+
+        aba.append([
+            _xlsx_seguro(valor)
+            for valor in valores
+        ])
+
+        linha = aba.max_row
+
+        aba.cell(linha, 2).number_format = "DD/MM/YYYY"
+
+        aba.cell(linha, 3).number_format = "HH:MM"
+
+        total += 1
+
+        total_cicc += int(ocorrencia.acionamento_cicc)
+
+        total_vitimas += int(ocorrencia.possui_vitima)
+
+        total_direto += int(
+            ocorrencia.natureza_atuacao
+            == Ocorrencia.NaturezaAtuacao.DIRETO
+        )
+
+        total_apoio += int(
+            ocorrencia.natureza_atuacao
+            == Ocorrencia.NaturezaAtuacao.APOIO
+        )
+
+        classificacoes[(categoria, tipo)] += 1
+
+    _estilizar_aba(
+        aba,
+        [
+            10, 15, 12, 22, 25,
+            20, 30, 30, 30, 30,
+            20, 18, 40, 15, 45,
+            30, 75, 75, 40, 35,
+        ],
+    )
+
+    aba.sheet_view.showGridLines = False
+
+    # =====================================================
+    # ABA RESUMO
+    # =====================================================
+
+    resumo = workbook.create_sheet("Resumo")
+
+    resumo.append([
+        "Indicador",
+        "Quantidade",
+    ])
+
+    resumo.append([
+        "Total de ocorrências",
+        total,
+    ])
+
+    resumo.append([
+        "Acionamentos do CICC",
+        total_cicc,
+    ])
+
+    resumo.append([
+        "Atendimentos diretos",
+        total_direto,
+    ])
+
+    resumo.append([
+        "Apoio a outras equipes",
+        total_apoio,
+    ])
+
+    resumo.append([
+        "Ocorrências com vítimas",
+        total_vitimas,
+    ])
+
+    resumo.append([
+        "Ocorrências sem vítimas",
+        total - total_vitimas,
+    ])
+
+    _estilizar_aba(
+        resumo,
+        [45, 20],
+    )
+
+    resumo.sheet_view.showGridLines = False
+
+    # =====================================================
+    # ABA ESTATÍSTICA
+    # =====================================================
+
+    estatistica = workbook.create_sheet(
+        "Por categoria e tipo"
+    )
+
+    estatistica.append([
+        "Categoria",
+        "Tipo de ocorrência",
+        "Quantidade",
+    ])
+
+    for (categoria, tipo), quantidade in sorted(
+        classificacoes.items(),
+        key=lambda item: (
+            -item[1],
+            item[0][0],
+            item[0][1],
+        ),
+    ):
+
+        estatistica.append([
+            categoria,
+            tipo,
+            quantidade,
+        ])
+
+    _estilizar_aba(
+        estatistica,
+        [40, 40, 20],
+    )
+
+    estatistica.sheet_view.showGridLines = False
+
+    return _resposta_xlsx(
+        workbook,
+        "relatorio_ocorrencias_recom.xlsx",
+    )
+

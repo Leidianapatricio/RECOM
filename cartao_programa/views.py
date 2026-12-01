@@ -4,26 +4,39 @@ from django import forms as django_forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import transaction
+from django.db import transaction, IntegrityError
 from django.db.models import Case, When, Value, IntegerField, Prefetch
 from django.db.models.deletion import ProtectedError
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.views.decorators.http import require_POST
-from visitas.models import RondaVisita
-from django.db.models.deletion import ProtectedError
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_POST, require_http_methods
 
+from visitas.models import RondaVisita
+from visitas.periodos import horario_compativel
 from usuarios.models import Usuario
+
 from .models import (
-    Equipe, IntegranteEquipe, Plantao, ViaturaPlantao,
-    EfetivoViatura, CartaoPrograma, MissaoCartao,
+    Equipe,
+    IntegranteEquipe,
+    Plantao,
+    ViaturaPlantao,
+    EfetivoViatura,
+    CartaoPrograma,
+    MissaoCartao,
+    OutraAtividade,
 )
+
 from .forms import (
-    EquipeForm, IntegranteEquipeForm, PlantaoForm,
-    ViaturaPlantaoForm, EfetivoViaturaForm,
-    CartaoProgramaForm, MissaoCartaoForm, MissoesEmLoteForm,
+    EquipeForm,
+    IntegranteEquipeForm,
+    PlantaoForm,
+    ViaturaPlantaoForm,
+    EfetivoViaturaForm,
+    CartaoProgramaForm,
+    MissaoCartaoForm,
+    MissoesEmLoteForm,
+    OutraAtividadeForm,
 )
 
 # =====================================================
@@ -2212,6 +2225,11 @@ def meu_cartao_programa(request):
             "pode_registrar_visita": (
                 escala.funcao in ["C", "P1", "P2"]
             ),
+            "pode_registrar_outra_atividade": (
+                escala.funcao in ["C", "P1", "P2"]
+            ),
+                
+           
             "pode_registrar_km": (
                 escala.funcao in ["C", "M"]
             ),
@@ -2487,6 +2505,18 @@ def registrar_missao_nao_realizada(request, missao_id):
             return redirect(
                 "cartao_programa:meu_cartao_programa"
             )
+        if OutraAtividade.objects.filter(
+            missao_id=missao.pk
+        ).exists():
+
+            messages.warning(
+                request,
+                "Esta missão já possui uma atividade registrada."
+            )
+
+            return redirect(
+                "cartao_programa:meu_cartao_programa"
+            )
 
         missao.status_execucao = "NAO_REALIZADA"
         missao.motivo_nao_realizacao = motivo
@@ -2510,4 +2540,582 @@ def registrar_missao_nao_realizada(request, missao_id):
 
     return redirect(
         "cartao_programa:meu_cartao_programa"
+    )
+# =========================================================
+# REGISTRAR OUTRAS ATIVIDADES - GCM
+# =========================================================
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def registrar_outra_atividade(request, missao_id):
+
+    usuario = obter_gcm_logado(request)
+
+    try:
+
+        with transaction.atomic():
+
+            # Bloqueia a missão durante o registro,
+            # evitando registros simultâneos conflitantes.
+
+            queryset = MissaoCartao.objects.all()
+
+            if request.method == "POST":
+                queryset = queryset.select_for_update()
+
+            missao = get_object_or_404(
+                queryset,
+                pk=missao_id,
+            )
+
+            # =============================================
+            # VALIDAR ESCALA DO GCM
+            # =============================================
+
+            escala = obter_escala_gcm(
+                request,
+                missao.viatura_id,
+            )
+
+            if escala.funcao not in ["C", "P1", "P2"]:
+
+                raise PermissionDenied(
+                    "Somente o Comandante e os Patrulheiros "
+                    "podem registrar outras atividades."
+                )
+
+            # =============================================
+            # VALIDAR PLANTÃO
+            # =============================================
+
+            if (
+                missao.cartao.plantao_id
+                != missao.viatura.plantao_id
+            ):
+
+                raise PermissionDenied(
+                    "A missão não pertence ao plantão "
+                    "da viatura."
+                )
+
+            # =============================================
+            # VALIDAR TIPO DE MISSÃO
+            # =============================================
+
+            if missao.escola_id:
+
+                messages.warning(
+                    request,
+                    "Esta missão está vinculada a uma escola "
+                    "e deve ser registrada como visita escolar."
+                )
+
+                return redirect(
+                    "cartao_programa:meu_cartao_programa"
+                )
+
+            # =============================================
+            # IMPEDIR REGISTROS DUPLICADOS
+            # =============================================
+
+            if OutraAtividade.objects.filter(
+                missao_id=missao.pk
+            ).exists():
+
+                messages.warning(
+                    request,
+                    "Esta missão já possui uma atividade "
+                    "registrada."
+                )
+
+                return redirect(
+                    "cartao_programa:meu_cartao_programa"
+                )
+
+            if RondaVisita.objects.filter(
+                missao_cartao_id=missao.pk
+            ).exists():
+
+                messages.warning(
+                    request,
+                    "Esta missão já possui uma visita "
+                    "registrada."
+                )
+
+                return redirect(
+                    "cartao_programa:meu_cartao_programa"
+                )
+
+            # =============================================
+            # VALIDAR STATUS DA MISSÃO
+            # =============================================
+
+            if missao.status_execucao != "PENDENTE":
+
+                messages.warning(
+                    request,
+                    "Esta missão já possui um registro "
+                    "de execução."
+                )
+
+                return redirect(
+                    "cartao_programa:meu_cartao_programa"
+                )
+
+            # =============================================
+            # FORMULÁRIO
+            # =============================================
+
+            form = OutraAtividadeForm(
+                request.POST
+                if request.method == "POST"
+                else None,
+                missao=missao,
+            )
+
+            # =============================================
+            # SALVAR ATIVIDADE
+            # =============================================
+
+            if request.method == "POST" and form.is_valid():
+
+                atividade = form.save(commit=False)
+
+                atividade.missao = missao
+
+                atividade.registrado_por = usuario
+
+                try:
+
+                    atividade.full_clean()
+
+                except ValidationError as erro:
+
+                    adicionar_erros_validacao(
+                        form,
+                        erro,
+                    )
+
+                else:
+
+                    atividade.save()
+
+                    # Atualizar a execução da missão.
+
+                    missao.status_execucao = "REALIZADA"
+
+                    missao.motivo_nao_realizacao = ""
+
+                    missao.registrado_por = usuario
+
+                    missao.atualizado_execucao_em = (
+                        timezone.now()
+                    )
+
+                    missao.save(
+                        update_fields=[
+                            "status_execucao",
+                            "motivo_nao_realizacao",
+                            "registrado_por",
+                            "atualizado_execucao_em",
+                        ]
+                    )
+
+                    messages.success(
+                        request,
+                        "Atividade registrada com sucesso!"
+                    )
+
+                    return redirect(
+                        "cartao_programa:meu_cartao_programa"
+                    )
+
+    except IntegrityError:
+
+        messages.error(
+            request,
+            "Não foi possível concluir o registro. "
+            "Verifique se a missão já foi registrada."
+        )
+
+        return redirect(
+            "cartao_programa:meu_cartao_programa"
+        )
+
+    # =====================================================
+    # RENDERIZAR FORMULÁRIO
+    # =====================================================
+
+    return render(
+        request,
+        "cartao_programa/gcm/outra_atividade.html",
+        {
+            "form": form,
+            "missao": missao,
+            "cartao": missao.cartao,
+            "viatura": missao.viatura,
+            "plantao": missao.cartao.plantao,
+            "escala": escala,
+            "usuario": usuario,
+            "titulo": "Registrar Outra Atividade",
+        },
+    )
+# =========================================================
+# OUTRAS ATIVIDADES - CONTROLE DE PERMISSÕES
+# =========================================================
+
+def pode_gerenciar_outra_atividade(request, atividade):
+
+    if not request.user.is_authenticated:
+        return False
+
+    if not request.user.is_active:
+        return False
+
+    # Superusuário do Django.
+
+    if request.user.is_superuser:
+        return True
+
+    usuario = Usuario.objects.filter(
+        user=request.user,
+        ativo=True,
+    ).first()
+
+    if usuario is None:
+        return False
+
+    # Administradores e coordenadores.
+
+    if usuario.perfil in ["ADMIN", "COORDENADOR"]:
+        return True
+
+    # Somente GCMs podem gerenciar registros operacionais.
+
+    if usuario.perfil != "GCM":
+        return False
+
+    # Verifica a função exercida na viatura
+    # no plantão correspondente à atividade.
+
+    return EfetivoViatura.objects.filter(
+        viatura_id=atividade.missao.viatura_id,
+        gcm=usuario,
+        funcao__in=["C", "P1", "P2"],
+    ).exists()
+
+
+# =========================================================
+# OUTRAS ATIVIDADES - EDITAR
+# =========================================================
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def editar_outra_atividade(request, pk):
+
+    with transaction.atomic():
+
+        # Identifica a missão vinculada.
+
+        referencia = get_object_or_404(
+            OutraAtividade,
+            pk=pk,
+        )
+
+        queryset = MissaoCartao.objects.all()
+
+        if request.method == "POST":
+            queryset = queryset.select_for_update()
+
+        missao = get_object_or_404(
+            queryset,
+            pk=referencia.missao_id,
+        )
+
+        atividades = OutraAtividade.objects.filter(
+            missao=missao,
+        )
+
+        if request.method == "POST":
+            atividades = atividades.select_for_update()
+
+        atividade = get_object_or_404(
+            atividades,
+            pk=pk,
+        )
+
+        # =============================================
+        # VALIDAR PERMISSÃO
+        # =============================================
+
+        if not pode_gerenciar_outra_atividade(
+            request,
+            atividade,
+        ):
+
+            raise PermissionDenied(
+                "Você não possui autorização "
+                "para editar esta atividade."
+            )
+
+        # =============================================
+        # VALIDAR MISSÃO
+        # =============================================
+
+        if (
+            missao.escola_id
+            or missao.cartao.plantao_id
+            != missao.viatura.plantao_id
+            or missao.status_execucao != "REALIZADA"
+        ):
+
+            messages.error(
+                request,
+                "A atividade possui uma missão "
+                "com informações inconsistentes."
+            )
+
+            return redirect(
+                "core:historico_atividades"
+            )
+
+        # =============================================
+        # IDENTIFICAR USUÁRIO E ESCALA
+        # =============================================
+
+        usuario = Usuario.objects.filter(
+            user=request.user,
+            ativo=True,
+        ).first()
+
+        escala = None
+
+        if usuario and usuario.perfil == "GCM":
+
+            escala = EfetivoViatura.objects.filter(
+                viatura_id=missao.viatura_id,
+                gcm=usuario,
+            ).first()
+
+        # Preserva o responsável pelo registro original.
+
+        responsavel_original = atividade.registrado_por
+
+        # =============================================
+        # FORMULÁRIO DE EDIÇÃO
+        # =============================================
+
+        form = OutraAtividadeForm(
+            request.POST
+            if request.method == "POST"
+            else None,
+            instance=atividade,
+            missao=missao,
+        )
+
+        # =============================================
+        # SALVAR ALTERAÇÕES
+        # =============================================
+
+        if request.method == "POST" and form.is_valid():
+
+            atualizada = form.save(commit=False)
+
+            # Impede alteração da missão vinculada.
+
+            atualizada.missao = missao
+
+            # Preserva a autoria do registro.
+
+            atualizada.registrado_por = (
+                responsavel_original
+            )
+
+            try:
+
+                atualizada.full_clean()
+
+            except ValidationError as erro:
+
+                adicionar_erros_validacao(
+                    form,
+                    erro,
+                )
+
+            else:
+
+                atualizada.save()
+
+                # A missão continua realizada.
+
+                missao.atualizado_execucao_em = (
+                    timezone.now()
+                )
+
+                missao.save(
+                    update_fields=[
+                        "atualizado_execucao_em",
+                    ]
+                )
+
+                messages.success(
+                    request,
+                    "Atividade atualizada com sucesso!"
+                )
+
+                return redirect(
+                    "core:historico_atividades"
+                )
+
+    # =================================================
+    # RENDERIZAR FORMULÁRIO
+    # =================================================
+
+    return render(
+        request,
+        "cartao_programa/gcm/outra_atividade.html",
+        {
+            "form": form,
+            "atividade": atividade,
+            "missao": missao,
+            "cartao": missao.cartao,
+            "viatura": missao.viatura,
+            "plantao": missao.cartao.plantao,
+            "escala": escala,
+            "usuario": usuario,
+            "responsavel_original": responsavel_original,
+            "titulo": "Editar Outra Atividade",
+            "edicao": True,
+        },
+    )
+
+
+# =========================================================
+# OUTRAS ATIVIDADES - EXCLUIR
+# =========================================================
+
+@login_required
+@require_POST
+def excluir_outra_atividade(request, pk):
+
+    try:
+
+        with transaction.atomic():
+
+            referencia = get_object_or_404(
+                OutraAtividade,
+                pk=pk,
+            )
+
+            # Bloqueia primeiro a missão,
+            # seguindo a ordem utilizada no registro.
+
+            missao = get_object_or_404(
+                MissaoCartao.objects.select_for_update(),
+                pk=referencia.missao_id,
+            )
+
+            atividade = get_object_or_404(
+                OutraAtividade.objects.select_for_update(),
+                pk=pk,
+                missao=missao,
+            )
+
+            # =========================================
+            # VALIDAR PERMISSÃO
+            # =========================================
+
+            if not pode_gerenciar_outra_atividade(
+                request,
+                atividade,
+            ):
+
+                raise PermissionDenied(
+                    "Você não possui autorização "
+                    "para excluir esta atividade."
+                )
+
+            # =========================================
+            # VALIDAR CONSISTÊNCIA DO REGISTRO
+            # =========================================
+
+            if (
+                missao.escola_id
+                or missao.cartao.plantao_id
+                != missao.viatura.plantao_id
+                or missao.status_execucao != "REALIZADA"
+            ):
+
+                messages.error(
+                    request,
+                    "Não foi possível excluir a atividade "
+                    "porque a missão possui informações "
+                    "inconsistentes."
+                )
+
+                return redirect(
+                    "core:historico_atividades"
+                )
+
+            # Proteção contra registros conflitantes.
+
+            if RondaVisita.objects.filter(
+                missao_cartao_id=missao.pk,
+            ).exists():
+
+                messages.error(
+                    request,
+                    "Esta missão possui uma visita vinculada. "
+                    "Verifique os registros antes da exclusão."
+                )
+
+                return redirect(
+                    "core:historico_atividades"
+                )
+
+            # =========================================
+            # EXCLUIR ATIVIDADE
+            # =========================================
+
+            atividade.delete()
+
+            # =========================================
+            # RESTAURAR STATUS DA MISSÃO
+            # =========================================
+
+            missao.status_execucao = "PENDENTE"
+
+            missao.motivo_nao_realizacao = ""
+
+            missao.registrado_por = None
+
+            missao.atualizado_execucao_em = None
+
+            missao.save(
+                update_fields=[
+                    "status_execucao",
+                    "motivo_nao_realizacao",
+                    "registrado_por",
+                    "atualizado_execucao_em",
+                ]
+            )
+
+    except ProtectedError:
+
+        messages.error(
+            request,
+            "Não foi possível excluir a atividade "
+            "porque existem registros protegidos vinculados."
+        )
+
+    else:
+
+        messages.success(
+            request,
+            "Atividade excluída com sucesso! "
+            "A missão retornou ao status pendente."
+        )
+
+    return redirect(
+        "core:historico_atividades"
     )

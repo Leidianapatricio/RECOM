@@ -1,7 +1,7 @@
 
 
 from django import forms
-
+from django.utils import timezone
 
 from .models import (
 
@@ -18,6 +18,8 @@ from .models import (
     CartaoPrograma,
 
     MissaoCartao,
+    
+    OutraAtividade,
 
 )
 
@@ -326,9 +328,14 @@ class ViaturaPlantaoForm(forms.ModelForm):
         self.fields["km_final"].widget.attrs.pop("required", None)
 
     def clean(self):
+
         dados = super().clean()
+
         if self.plantao is None:
-            raise forms.ValidationError("Não foi possível identificar o plantão.")
+
+            raise forms.ValidationError(
+                "Não foi possível identificar o plantão."
+            )
 
         identificacao = dados.get("identificacao")
         tipo = dados.get("tipo_servico")
@@ -336,13 +343,24 @@ class ViaturaPlantaoForm(forms.ModelForm):
         inicial = dados.get("km_inicial")
         final = dados.get("km_final")
 
+        # -------------------------------------------------
+        # VALIDAR IDENTIFICAÇÃO DA VIATURA
+        # -------------------------------------------------
+
         if identificacao and ViaturaPlantao.objects.filter(
-            plantao=self.plantao, identificacao=identificacao,
+            plantao=self.plantao,
+            identificacao=identificacao,
         ).exclude(pk=self.instance.pk).exists():
+
             self.add_error(
                 "identificacao",
-                "Já existe uma viatura com essa identificação neste plantão.",
+                "Já existe uma viatura com essa "
+                "identificação neste plantão.",
             )
+
+        # -------------------------------------------------
+        # IDENTIFICAR EQUIPES DO SERVIÇO ORDINÁRIO
+        # -------------------------------------------------
 
         ordinarias = ViaturaPlantao.objects.filter(
             plantao__data=self.plantao.data,
@@ -350,11 +368,18 @@ class ViaturaPlantaoForm(forms.ModelForm):
             equipe__isnull=False,
         ).exclude(pk=self.instance.pk)
 
+        # -------------------------------------------------
+        # VALIDAR SERVIÇO ORDINÁRIO
+        # -------------------------------------------------
+
         if tipo == "ORDINARIO":
+
             if not equipe:
+
                 self.add_error(
                     "equipe",
-                    "Selecione a equipe responsável pelo serviço ordinário."
+                    "Selecione a equipe responsável "
+                    "pelo serviço ordinário.",
                 )
 
             elif ViaturaPlantao.objects.filter(
@@ -362,26 +387,47 @@ class ViaturaPlantaoForm(forms.ModelForm):
                 tipo_servico="EXTRAORDINARIO",
                 equipe=equipe,
             ).exclude(pk=self.instance.pk).exists():
+
                 self.add_error(
                     "equipe",
-                    "Esta equipe já está vinculada a uma viatura extraordinária "
-                    "nesta data. Não pode assumir também o serviço ordinário."
+                    "Esta equipe já está vinculada a uma "
+                    "viatura extraordinária nesta data. "
+                    "Não pode assumir também o serviço "
+                    "ordinário.",
                 )
-                if tipo == "EXTRAORDINARIO" and equipe:
-                    # O extraordinário aceita várias equipes, mas não a equipe
-                    # que está cumprindo o serviço ordinário na mesma data.
-                    if ordinarias.filter(equipe=equipe).exists():
-                        self.add_error(
-                            "equipe",
-                            "Esta equipe já está no serviço ordinário nesta data. "
-                            "Selecione outra equipe para o extraordinário.",
-                        )
 
-                if inicial is not None and final is not None and final < inicial:
-                    self.add_error(
-                        "km_final", "A quilometragem final não pode ser menor que a inicial."
-                    )
-                return dados
+        # -------------------------------------------------
+        # VALIDAR SERVIÇO EXTRAORDINÁRIO
+        # -------------------------------------------------
+
+        elif tipo == "EXTRAORDINARIO" and equipe:
+
+            if ordinarias.filter(equipe=equipe).exists():
+
+                self.add_error(
+                    "equipe",
+                    "Esta equipe já está no serviço "
+                    "ordinário nesta data. Selecione outra "
+                    "equipe para o extraordinário.",
+                )
+
+        # -------------------------------------------------
+        # VALIDAR QUILOMETRAGEM
+        # -------------------------------------------------
+
+        if (
+            inicial is not None
+            and final is not None
+            and final < inicial
+        ):
+
+            self.add_error(
+                "km_final",
+                "A quilometragem final não pode ser "
+                "menor que a inicial.",
+            )
+
+        return dados
 
 
 # =====================================================
@@ -980,3 +1026,114 @@ class MissoesEmLoteForm(forms.Form):
             )
 
         return cleaned_data
+# =====================================================
+# REGISTRO DE OUTRAS ATIVIDADES
+# =====================================================
+
+class OutraAtividadeForm(forms.ModelForm):
+
+    class Meta:
+
+        model = OutraAtividade
+
+        fields = [
+            "data_atividade",
+            "horario",
+            "situacao",
+            "relato",
+            "orientacoes",
+        ]
+
+        labels = {
+            "data_atividade": "Data da realização",
+            "horario": "Horário da realização",
+            "situacao": "Situação",
+            "relato": "Relato da atividade",
+            "orientacoes": "Orientações / Providências",
+        }
+
+        widgets = {
+
+            "data_atividade": forms.DateInput(
+                format="%Y-%m-%d",
+                attrs={
+                    "class": "form-control",
+                    "type": "date",
+                }
+            ),
+
+            "horario": forms.TimeInput(
+                format="%H:%M",
+                attrs={
+                    "class": "form-control",
+                    "type": "time",
+                }
+            ),
+
+            "situacao": forms.Select(
+                attrs={
+                    "class": "form-select",
+                }
+            ),
+
+            "relato": forms.Textarea(
+                attrs={
+                    "class": "form-control",
+                    "rows": 5,
+                    "placeholder": (
+                        "Descreva a atividade realizada."
+                    ),
+                }
+            ),
+
+            "orientacoes": forms.Textarea(
+                attrs={
+                    "class": "form-control",
+                    "rows": 4,
+                    "placeholder": (
+                        "Informe as orientações ou "
+                        "providências adotadas, se houver."
+                    ),
+                }
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+
+        self.missao = kwargs.pop("missao", None)
+
+        super().__init__(*args, **kwargs)
+
+        self.fields["data_atividade"].input_formats = [
+            "%Y-%m-%d",
+        ]
+
+        self.fields["horario"].input_formats = [
+            "%H:%M",
+            "%H:%M:%S",
+        ]
+
+        self.fields["orientacoes"].required = False
+
+        if self.missao is not None:
+
+            self.instance.missao = self.missao
+
+        if not self.instance.pk and not self.is_bound:
+
+            agora = timezone.localtime()
+
+            self.fields["data_atividade"].initial = (
+                agora.date()
+            )
+
+            self.fields["horario"].initial = (
+                agora.time().replace(
+                    second=0,
+                    microsecond=0,
+                )
+            )
+
+        self.fields["data_atividade"].widget.attrs["max"] = (
+            timezone.localdate().isoformat()
+        )

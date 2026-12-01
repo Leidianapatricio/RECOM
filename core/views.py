@@ -1,8 +1,16 @@
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
-from django.db.models import Count
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
+
+from datetime import timedelta
+
+from django.db.models import Count, Sum, F
+from django.db.models.functions import Lower, Trim
+from django.utils import timezone
+from django.utils.dateparse import parse_date
+
+from cartao_programa.models import ViaturaPlantao
 
 from escolas.models import (
     Escola,
@@ -327,31 +335,144 @@ def dashboard_admin(request):
     )
 
 
+
 def dashboard_coordenador(request):
-    acesso = verificar_acesso_dashboard(request, "COORDENADOR")
+
+    acesso = verificar_acesso_dashboard(
+        request, "COORDENADOR"
+    )
+
     if acesso:
         return acesso
 
-    total_escolas = Escola.objects.count()
+    # ==========================================
+    # FILTRO DE PERÍODO
+    # ==========================================
 
-    escolas_ativas = Escola.objects.filter(
+    hoje = timezone.localdate()
+
+    periodo = request.GET.get("periodo", "mes_atual")
+
+    periodos_validos = [
+        "hoje",
+        "ultimos_7_dias",
+        "mes_atual",
+        "mes_anterior",
+        "ano_atual",
+        "todos",
+        "personalizado",
+    ]
+
+    if periodo not in periodos_validos:
+        periodo = "mes_atual"
+
+    data_inicio = None
+    data_fim = None
+    erro_periodo = None
+
+    if periodo == "hoje":
+
+        data_inicio = hoje
+        data_fim = hoje
+
+    elif periodo == "ultimos_7_dias":
+
+        data_inicio = hoje - timedelta(days=6)
+        data_fim = hoje
+
+    elif periodo == "mes_atual":
+
+        data_inicio = hoje.replace(day=1)
+        data_fim = hoje
+
+    elif periodo == "mes_anterior":
+
+        data_fim = (
+            hoje.replace(day=1) - timedelta(days=1)
+        )
+
+        data_inicio = data_fim.replace(day=1)
+
+    elif periodo == "ano_atual":
+
+        data_inicio = hoje.replace(month=1, day=1)
+        data_fim = hoje
+
+    elif periodo == "personalizado":
+
+        try:
+            data_inicio = parse_date(
+                request.GET.get("data_inicio", "")
+            )
+
+            data_fim = parse_date(
+                request.GET.get("data_fim", "")
+            )
+
+        except ValueError:
+            data_inicio = None
+            data_fim = None
+
+        if (
+            not data_inicio
+            or not data_fim
+            or data_inicio > data_fim
+        ):
+
+            erro_periodo = (
+                "Informe um período válido."
+            )
+
+            periodo = "mes_atual"
+            data_inicio = hoje.replace(day=1)
+            data_fim = hoje
+
+    # ==========================================
+    # QUERYSETS BASE
+    # ==========================================
+
+    escolas = Escola.objects.all()
+
+    escolas_ativas_qs = escolas.filter(
         ativa=True
-    ).count()
+    )
 
-    escolas_inativas = Escola.objects.filter(
+    visitas = RondaVisita.objects.all()
+
+    viaturas = ViaturaPlantao.objects.all()
+
+    # Aplicar período às visitas e viaturas.
+
+    if data_inicio:
+
+        visitas = visitas.filter(
+            data_visita__gte=data_inicio
+        )
+
+        viaturas = viaturas.filter(
+            plantao__data__gte=data_inicio
+        )
+
+    if data_fim:
+
+        visitas = visitas.filter(
+            data_visita__lte=data_fim
+        )
+
+        viaturas = viaturas.filter(
+            plantao__data__lte=data_fim
+        )
+
+    # ==========================================
+    # INDICADORES ADMINISTRATIVOS
+    # ==========================================
+
+    total_escolas = escolas.count()
+
+    escolas_ativas = escolas_ativas_qs.count()
+
+    escolas_inativas = escolas.filter(
         ativa=False
-    ).count()
-
-    total_problematicas = EscolaProblematica.objects.count()
-
-    total_visitas = RondaVisita.objects.count()
-
-    visitas_sem_alteracao = RondaVisita.objects.filter(
-        situacao="SEM_ALTERACAO"
-    ).count()
-
-    visitas_com_alteracao = RondaVisita.objects.filter(
-        situacao="COM_ALTERACAO"
     ).count()
 
     total_gcms = Usuario.objects.filter(
@@ -364,52 +485,374 @@ def dashboard_coordenador(request):
         ativo=True
     ).count()
 
-    escolas_por_polo = (
-        Escola.objects
-        .filter(
-            ativa=True
-        )
-        .values(
-            "polo"
-        )
-        .annotate(
-            total=Count("id")
-        )
-        .order_by(
-            "polo"
+    # ==========================================
+    # ESCOLAS PROBLEMÁTICAS
+    # ==========================================
+
+    problematicas_atuais = (
+        EscolaProblematica.objects.filter(
+            escola__ativa=True,
+            situacao__in=[
+                "ATIVA",
+                "EM_ACOMPANHAMENTO",
+            ]
         )
     )
 
-    problematicas_por_tipo = (
-        EscolaProblematica.objects
-        .values(
-            "tipo_problematica__nome"
+    total_problematicas = (
+        EscolaProblematica.objects.count()
+    )
+
+    escolas_problematicas = (
+        problematicas_atuais
+        .order_by()
+        .values("escola_id")
+        .distinct()
+        .count()
+    )
+
+    # ==========================================
+    # INDICADORES DE VISITAS
+    # ==========================================
+
+    total_visitas = visitas.count()
+
+    visitas_sem_alteracao = visitas.filter(
+        situacao="SEM_ALTERACAO"
+    ).count()
+
+    visitas_com_alteracao = visitas.filter(
+        situacao="COM_ALTERACAO"
+    ).count()
+
+    visitas_programadas = visitas.filter(
+        missao_cartao__isnull=False
+    ).count()
+
+    visitas_nao_programadas = visitas.filter(
+        missao_cartao__isnull=True
+    ).count()
+
+    # ==========================================
+    # QUILOMETRAGEM PERCORRIDA
+    # ==========================================
+
+    viaturas_com_km = viaturas.filter(
+        km_inicial__isnull=False,
+        km_final__isnull=False,
+        km_final__gte=F("km_inicial")
+    )
+
+    total_km_percorridos = (
+        viaturas_com_km.aggregate(
+            total=Sum(
+                F("km_final") - F("km_inicial")
+            )
+        )["total"] or 0
+    )
+
+    total_viaturas_com_km = (
+        viaturas_com_km.count()
+    )
+
+    # ==========================================
+    # COBERTURA ESCOLAR
+    # ==========================================
+
+    escolas_visitadas = (
+        visitas
+        .filter(escola__ativa=True)
+        .order_by()
+        .values("escola_id")
+        .distinct()
+        .count()
+    )
+
+    escolas_nao_visitadas = (
+        escolas_ativas - escolas_visitadas
+    )
+
+    percentual_cobertura = (
+        round(
+            escolas_visitadas
+            / escolas_ativas * 100,
+            1
         )
+        if escolas_ativas > 0
+        else 0
+    )
+
+    # ==========================================
+    # VISITAS POR EQUIPE
+    # ==========================================
+
+    equipes_choices = dict(
+        RondaVisita.EQUIPE_CHOICES
+    )
+
+    ranking_equipes = list(
+        visitas
+        .order_by()
+        .values("equipe")
+        .annotate(total=Count("id"))
+        .order_by("-total", "equipe")
+    )
+
+    equipe_mais_visitas = "Sem registros"
+    total_equipe_mais_visitas = 0
+
+    if ranking_equipes:
+
+        total_equipe_mais_visitas = (
+            ranking_equipes[0]["total"]
+        )
+
+        equipes_lideres = [
+            equipes_choices.get(
+                item["equipe"],
+                item["equipe"]
+            )
+            for item in ranking_equipes
+            if item["total"] == total_equipe_mais_visitas
+        ]
+
+        equipe_mais_visitas = ", ".join(
+            equipes_lideres
+        )
+
+    # Inclui equipes que não realizaram visitas.
+
+    totais_equipes = {
+        item["equipe"]: item["total"]
+        for item in ranking_equipes
+    }
+
+    visitas_por_equipe = [
+        {
+            "equipe": nome,
+            "total": totais_equipes.get(codigo, 0),
+        }
+        for codigo, nome in
+        RondaVisita.EQUIPE_CHOICES
+    ]
+
+    # ==========================================
+    # VISITAS POR BAIRRO
+    # ==========================================
+
+    ranking_bairros = list(
+        visitas
+        .order_by()
         .annotate(
-            total=Count("id")
+            bairro_normalizado=Lower(
+                Trim("escola__bairro")
+            )
         )
+        .exclude(bairro_normalizado="")
+        .values("bairro_normalizado")
+        .annotate(total=Count("id"))
+        .order_by(
+            "-total",
+            "bairro_normalizado"
+        )
+    )
+
+    bairro_mais_visitado = "Sem registros"
+    total_bairro_mais_visitado = 0
+
+    if ranking_bairros:
+
+        total_bairro_mais_visitado = (
+            ranking_bairros[0]["total"]
+        )
+
+        bairros_lideres = [
+            item["bairro_normalizado"].title()
+            for item in ranking_bairros
+            if item["total"] == total_bairro_mais_visitado
+        ]
+
+        bairro_mais_visitado = ", ".join(
+            bairros_lideres
+        )
+
+    visitas_por_bairro = [
+        {
+            "bairro": item[
+                "bairro_normalizado"
+            ].title(),
+
+            "total": item["total"],
+        }
+        for item in ranking_bairros[:5]
+    ]
+
+    # ==========================================
+    # ESCOLAS ATIVAS POR POLO
+    # ==========================================
+
+    polos_registrados = (
+        escolas_ativas_qs
+        .order_by()
+        .values("polo")
+        .annotate(total=Count("id"))
+    )
+
+    totais_polos = {
+        item["polo"]: item["total"]
+        for item in polos_registrados
+    }
+
+    escolas_por_polo = [
+        {
+            "polo": codigo,
+            "nome": nome,
+            "total": totais_polos.get(codigo, 0),
+        }
+        for codigo, nome in Escola.POLO_CHOICES
+    ]
+
+    # ==========================================
+    # PRINCIPAIS PROBLEMÁTICAS
+    # ==========================================
+
+    problematicas_por_tipo = list(
+        problematicas_atuais
+        .order_by()
+        .values("tipo_problematica__nome")
+        .annotate(total=Count("id"))
         .order_by(
             "-total",
             "tipo_problematica__nome"
-        )
+        )[:5]
     )
 
+    # ==========================================
+    # DADOS PARA OS GRÁFICOS
+    # ==========================================
+
+    dados_graficos = {
+
+        "escolas_por_polo": {
+            "labels": [
+                item["nome"]
+                for item in escolas_por_polo
+            ],
+            "valores": [
+                item["total"]
+                for item in escolas_por_polo
+            ],
+        },
+
+        "problematicas_por_tipo": {
+            "labels": [
+                item["tipo_problematica__nome"]
+                for item in problematicas_por_tipo
+            ],
+            "valores": [
+                item["total"]
+                for item in problematicas_por_tipo
+            ],
+        },
+
+        "visitas_por_equipe": {
+            "labels": [
+                item["equipe"]
+                for item in visitas_por_equipe
+            ],
+            "valores": [
+                item["total"]
+                for item in visitas_por_equipe
+            ],
+        },
+
+        "visitas_por_bairro": {
+            "labels": [
+                item["bairro"]
+                for item in visitas_por_bairro
+            ],
+            "valores": [
+                item["total"]
+                for item in visitas_por_bairro
+            ],
+        },
+
+        "cobertura_escolar": {
+            "labels": [
+                "Escolas visitadas",
+                "Escolas não visitadas",
+            ],
+            "valores": [
+                escolas_visitadas,
+                escolas_nao_visitadas,
+            ],
+        },
+    }
+
+    # ==========================================
+    # CONTEXTO DO DASHBOARD
+    # ==========================================
+
     contexto = {
+
+        # Filtros
+
+        "periodo": periodo,
+        "data_inicio": data_inicio,
+        "data_fim": data_fim,
+        "erro_periodo": erro_periodo,
+
+        # Indicadores administrativos
+
         "total_escolas": total_escolas,
         "escolas_ativas": escolas_ativas,
         "escolas_inativas": escolas_inativas,
+        "total_gcms": total_gcms,
+        "total_mediadores": total_mediadores,
+
+        # Problemáticas
 
         "total_problematicas": total_problematicas,
+        "escolas_problematicas": escolas_problematicas,
+
+        # Indicadores operacionais
 
         "total_visitas": total_visitas,
         "visitas_sem_alteracao": visitas_sem_alteracao,
         "visitas_com_alteracao": visitas_com_alteracao,
+        "visitas_programadas": visitas_programadas,
+        "visitas_nao_programadas": visitas_nao_programadas,
+        "total_km_percorridos": total_km_percorridos,
+        "total_viaturas_com_km": total_viaturas_com_km,
 
-        "total_gcms": total_gcms,
-        "total_mediadores": total_mediadores,
+        # Cobertura escolar
+
+        "escolas_visitadas": escolas_visitadas,
+        "escolas_nao_visitadas": escolas_nao_visitadas,
+        "percentual_cobertura": percentual_cobertura,
+
+        # Produtividade
+
+        "bairro_mais_visitado": bairro_mais_visitado,
+
+        "total_bairro_mais_visitado":
+            total_bairro_mais_visitado,
+
+        "equipe_mais_visitas": equipe_mais_visitas,
+
+        "total_equipe_mais_visitas":
+            total_equipe_mais_visitas,
+
+        # Estatísticas
 
         "escolas_por_polo": escolas_por_polo,
         "problematicas_por_tipo": problematicas_por_tipo,
+        "visitas_por_equipe": visitas_por_equipe,
+        "visitas_por_bairro": visitas_por_bairro,
+
+        # Gráficos
+
+        "dados_graficos": dados_graficos,
     }
 
     return render(
@@ -417,6 +860,7 @@ def dashboard_coordenador(request):
         "dashboard/coordenador.html",
         contexto
     )
+
 
 def dashboard_gcm(request):
     acesso = verificar_acesso_dashboard(

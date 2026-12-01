@@ -1,0 +1,549 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    {{ titulo|default:"Registrar Outra Atividade" }}
+{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{% static 'css/outra_atividade.css' %}">
+
+<div class="container outra-atividade-container py-4">
+
+    <!-- =========================================
+         CABEÇALHO
+    ========================================== -->
+
+    <div class="atividade-cabecalho mb-4">
+
+        <div>
+            <h4 class="mb-1">
+
+                {% if edicao %}
+
+                    <i class="bi bi-pencil-square me-2"></i>
+                    Editar Outra Atividade
+
+                {% else %}
+
+                    <i class="bi bi-clipboard-check me-2"></i>
+                    Registrar Outra Atividade
+
+                {% endif %}
+
+            </h4>
+
+            <p class="mb-0">
+
+                {% if edicao %}
+                    Atualize as informações da atividade realizada.
+                {% else %}
+                    Registre a execução de uma missão
+                    realizada fora das unidades escolares.
+                {% endif %}
+
+            </p>
+        </div>
+
+        {% if edicao %}
+
+            <a href="{% url 'core:historico_atividades' %}"
+               class="btn btn-light">
+
+                <i class="bi bi-arrow-left me-1"></i>
+                Voltar ao Histórico
+
+            </a>
+
+        {% else %}
+
+            <a href="{% url 'cartao_programa:meu_cartao_programa' %}"
+               class="btn btn-light">
+
+                <i class="bi bi-arrow-left me-1"></i>
+                Voltar ao Cartão Programa
+
+            </a>
+
+        {% endif %}
+
+    </div>
+
+    <!-- =========================================
+         INFORMAÇÕES DA MISSÃO
+    ========================================== -->
+
+    <div class="card atividade-card mb-4">
+
+        <div class="card-header atividade-card-header">
+
+            <h5 class="mb-0">
+
+                <i class="bi bi-info-circle me-2"></i>
+                Informações da Missão
+
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-4">
+
+                <!-- NÚMERO DA MISSÃO -->
+
+                <div class="col-md-3 col-sm-6">
+
+                    <span class="atividade-label">
+                        Missão
+                    </span>
+
+                    <div class="atividade-valor">
+                        Nº {{ missao.numero }}
+                    </div>
+
+                </div>
+
+                <!-- DATA DO PLANTÃO -->
+
+                <div class="col-md-3 col-sm-6">
+
+                    <span class="atividade-label">
+                        Data do plantão
+                    </span>
+
+                    <div class="atividade-valor">
+                        {{ plantao.data|date:"d/m/Y" }}
+                    </div>
+
+                </div>
+
+                <!-- TIPO DE SERVIÇO -->
+
+                <div class="col-md-3 col-sm-6">
+
+                    <span class="atividade-label">
+                        Tipo de serviço
+                    </span>
+
+                    <div class="atividade-valor">
+                        {{ plantao.get_tipo_servico_display }}
+                    </div>
+
+                </div>
+
+                <!-- VIATURA -->
+
+                <div class="col-md-3 col-sm-6">
+
+                    <span class="atividade-label">
+                        Viatura
+                    </span>
+
+                    <div class="atividade-valor">
+                        {{ viatura.identificacao }}
+                    </div>
+
+                </div>
+
+                <!-- EQUIPE -->
+
+                <div class="col-md-3 col-sm-6">
+
+                    <span class="atividade-label">
+                        Equipe
+                    </span>
+
+                    <div class="atividade-valor">
+
+                        {% if viatura.equipe %}
+                            {{ viatura.equipe.nome }}
+                        {% elif plantao.tipo_servico == "EXTRAORDINARIO" %}
+                            Extraordinária
+                        {% else %}
+                            Não informada
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                <!-- TIPO DE MISSÃO -->
+
+                <div class="col-md-3 col-sm-6">
+
+                    <span class="atividade-label">
+                        Tipo de missão
+                    </span>
+
+                    <div class="atividade-valor">
+                        {{ missao.get_tipo_missao_display }}
+                    </div>
+
+                </div>
+
+                <!-- LOCAL -->
+
+                <div class="col-md-6">
+
+                    <span class="atividade-label">
+                        Local da atividade
+                    </span>
+
+                    <div class="atividade-valor">
+                        {{ missao.local|default:"Não informado" }}
+                    </div>
+
+                </div>
+
+                <!-- ENDEREÇO -->
+
+                <div class="col-12">
+
+                    <span class="atividade-label">
+                        Endereço
+                    </span>
+
+                    <div class="atividade-valor">
+                        {{ missao.endereco|default:"Não informado" }}
+                    </div>
+
+                </div>
+
+                <!-- RESPONSÁVEL PELO REGISTRO -->
+
+                <div class="col-md-6">
+
+                    <span class="atividade-label">
+                        Responsável pelo registro
+                    </span>
+
+                    <div class="atividade-valor">
+
+                        {% if edicao %}
+
+                            {{ responsavel_original.nome }}
+
+                        {% else %}
+
+                            {{ usuario.nome }}
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                <!-- FUNÇÃO NA VIATURA -->
+
+                {% if escala %}
+
+                    <div class="col-md-6">
+
+                        <span class="atividade-label">
+                            Sua função na viatura
+                        </span>
+
+                        <div class="atividade-valor">
+                            {{ escala.get_funcao_display }}
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+                <!-- OBSERVAÇÕES DA MISSÃO -->
+
+                {% if missao.observacoes %}
+
+                    <div class="col-12">
+
+                        <span class="atividade-label">
+                            Observações da missão
+                        </span>
+
+                        <div class="atividade-observacoes">
+                            {{ missao.observacoes|linebreaksbr }}
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- =========================================
+         FORMULÁRIO
+    ========================================== -->
+
+    <div class="card atividade-card">
+
+        <div class="card-header atividade-card-header">
+
+            <h5 class="mb-0">
+
+                <i class="bi bi-journal-text me-2"></i>
+                Dados da Atividade Realizada
+
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <!-- ORIENTAÇÃO SOBRE DATA E HORÁRIO -->
+
+            <div class="alert atividade-alerta mb-4">
+
+                <i class="bi bi-info-circle me-2"></i>
+
+                Informe a data e o horário em que a atividade
+                foi efetivamente realizada, mesmo que o registro
+                esteja sendo efetuado posteriormente.
+
+            </div>
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                <!-- ERROS GERAIS -->
+
+                {% if form.non_field_errors %}
+
+                    <div class="alert alert-danger">
+
+                        {% for erro in form.non_field_errors %}
+
+                            <div>{{ erro }}</div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+                <div class="row g-3">
+
+                    <!-- DATA DA ATIVIDADE -->
+
+                    <div class="col-md-4">
+
+                        <label for="{{ form.data_atividade.id_for_label }}"
+                               class="form-label">
+
+                            Data da realização
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        {{ form.data_atividade }}
+
+                        {% for erro in form.data_atividade.errors %}
+
+                            <div class="text-danger small mt-1">
+                                {{ erro }}
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- HORÁRIO -->
+
+                    <div class="col-md-4">
+
+                        <label for="{{ form.horario.id_for_label }}"
+                               class="form-label">
+
+                            Horário da realização
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        {{ form.horario }}
+
+                        {% for erro in form.horario.errors %}
+
+                            <div class="text-danger small mt-1">
+                                {{ erro }}
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- SITUAÇÃO -->
+
+                    <div class="col-md-4">
+
+                        <label for="{{ form.situacao.id_for_label }}"
+                               class="form-label">
+
+                            Situação
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        {{ form.situacao }}
+
+                        {% for erro in form.situacao.errors %}
+
+                            <div class="text-danger small mt-1">
+                                {{ erro }}
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- RELATO -->
+
+                    <div class="col-12">
+
+                        <label for="{{ form.relato.id_for_label }}"
+                               class="form-label">
+
+                            Relato da atividade
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        {{ form.relato }}
+
+                        {% for erro in form.relato.errors %}
+
+                            <div class="text-danger small mt-1">
+                                {{ erro }}
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- ORIENTAÇÕES E PROVIDÊNCIAS -->
+
+                    <div class="col-12">
+
+                        <label for="{{ form.orientacoes.id_for_label }}"
+                               class="form-label">
+
+                            Orientações / Providências
+
+                        </label>
+
+                        {{ form.orientacoes }}
+
+                        {% for erro in form.orientacoes.errors %}
+
+                            <div class="text-danger small mt-1">
+                                {{ erro }}
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+                <!-- INFORMAÇÕES DE AUDITORIA -->
+
+                {% if edicao and atividade %}
+
+                    <div class="atividade-auditoria mt-4">
+
+                        <div>
+
+                            <i class="bi bi-calendar-check me-1"></i>
+
+                            Registro original:
+
+                            {{ atividade.criado_em|date:"d/m/Y H:i" }}
+
+                        </div>
+
+                        <div>
+
+                            <i class="bi bi-clock-history me-1"></i>
+
+                            Última atualização:
+
+                            {{ atividade.atualizado_em|date:"d/m/Y H:i" }}
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+                <!-- CAMPOS OBRIGATÓRIOS -->
+
+                <div class="small text-muted mt-3">
+
+                    <span class="text-danger">*</span>
+                    Campos de preenchimento obrigatório.
+
+                </div>
+
+                <!-- =================================
+                     BOTÕES
+                ================================== -->
+
+                <div class="atividade-acoes mt-4 pt-3">
+
+                    {% if edicao %}
+
+                        <a href="{% url 'core:historico_atividades' %}"
+                           class="btn btn-cancelar-atividade">
+
+                            <i class="bi bi-x-lg me-1"></i>
+                            Cancelar
+
+                        </a>
+
+                    {% else %}
+
+                        <a href="{% url 'cartao_programa:meu_cartao_programa' %}"
+                           class="btn btn-cancelar-atividade">
+
+                            <i class="bi bi-x-lg me-1"></i>
+                            Cancelar
+
+                        </a>
+
+                    {% endif %}
+
+                    <button type="submit"
+                            class="btn btn-salvar-atividade">
+
+                        <i class="bi bi-check-lg me-1"></i>
+
+                        {% if edicao %}
+
+                            Salvar Alterações
+
+                        {% else %}
+
+                            Salvar Atividade
+
+                        {% endif %}
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
