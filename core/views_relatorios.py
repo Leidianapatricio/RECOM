@@ -1251,6 +1251,11 @@ def relatorio_ocorrencias(request):
 
         "query_filtros": _query_filtros(request),
 
+        # Permissão de edição e exclusão de ocorrências
+        "pode_gerenciar_ocorrencias": (
+            pode_gerenciar_ocorrencias(request)
+        ),
+
     }
 
     return render(

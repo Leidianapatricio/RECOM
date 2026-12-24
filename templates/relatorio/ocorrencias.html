@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 {% load static %}
 
@@ -13,7 +12,9 @@
 
 <div class="container relatorios-container mt-4 mb-5">
 
+    <!-- ========================================= -->
     <!-- CABEÇALHO -->
+    <!-- ========================================= -->
 
     <div class="relatorio-cabecalho mb-4">
 
@@ -57,7 +58,10 @@
 
     </div>
 
+
+    <!-- ========================================= -->
     <!-- INDICADORES -->
+    <!-- ========================================= -->
 
     <div class="relatorio-indicadores mb-4">
 
@@ -133,7 +137,10 @@
 
     </div>
 
+
+    <!-- ========================================= -->
     <!-- FILTROS -->
+    <!-- ========================================= -->
 
     <div class="card relatorio-card mb-4">
 
@@ -216,7 +223,10 @@
 
     </div>
 
+
+    <!-- ========================================= -->
     <!-- RESULTADOS -->
+    <!-- ========================================= -->
 
     <div class="card relatorio-card mb-4">
 
@@ -266,7 +276,7 @@
                             <th>Local</th>
                             <th>Equipe / Viatura</th>
                             <th>CICC</th>
-                            <th class="text-center">Detalhes</th>
+                            <th class="text-center">Ações</th>
 
                         </tr>
 
@@ -277,6 +287,8 @@
                         {% for ocorrencia in page_obj %}
 
                             <tr>
+
+                                <!-- DATA E HORÁRIO -->
 
                                 <td class="text-nowrap">
 
@@ -289,6 +301,9 @@
                                     </div>
 
                                 </td>
+
+
+                                <!-- TIPO DE OCORRÊNCIA -->
 
                                 <td>
 
@@ -305,6 +320,9 @@
                                     </div>
 
                                 </td>
+
+
+                                <!-- LOCAL -->
 
                                 <td>
 
@@ -325,6 +343,9 @@
                                     </div>
 
                                 </td>
+
+
+                                <!-- EQUIPE E VIATURA -->
 
                                 <td>
 
@@ -350,6 +371,9 @@
 
                                 </td>
 
+
+                                <!-- ACIONAMENTO CICC -->
+
                                 <td>
 
                                     {% if ocorrencia.acionamento_cicc %}
@@ -368,17 +392,60 @@
 
                                 </td>
 
+
+                                <!-- ============================= -->
+                                <!-- AÇÕES -->
+                                <!-- ============================= -->
+
                                 <td class="text-center">
 
-                                    <button type="button"
-                                            class="btn btn-sm btn-relatorio-outline"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#ocorrencia{{ ocorrencia.pk }}"
-                                            aria-label="Visualizar ocorrência {{ ocorrencia.pk }}">
+                                    <div class="d-flex justify-content-center
+                                                align-items-center gap-2 flex-nowrap">
 
-                                        <i class="bi bi-eye"></i>
+                                        <!-- VISUALIZAR -->
 
-                                    </button>
+                                        <button type="button"
+                                                class="btn btn-sm btn-relatorio-outline"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#ocorrencia{{ ocorrencia.pk }}"
+                                                title="Visualizar ocorrência"
+                                                aria-label="Visualizar ocorrência {{ ocorrencia.pk }}">
+
+                                            <i class="bi bi-eye"></i>
+
+                                        </button>
+
+
+                                        <!-- PERMISSÃO ADMIN E COORDENADOR -->
+
+                                        {% if pode_gerenciar_ocorrencias %}
+
+                                            <!-- EDITAR -->
+
+                                            <a href="{% url 'ocorrencias:editar_ocorrencia' ocorrencia.pk %}"
+                                               class="btn btn-sm btn-relatorio-outline"
+                                               title="Editar ocorrência"
+                                               aria-label="Editar ocorrência {{ ocorrencia.pk }}">
+
+                                                <i class="bi bi-pencil-square"></i>
+
+                                            </a>
+
+
+                                            <!-- EXCLUIR -->
+
+                                            <a href="{% url 'ocorrencias:excluir_ocorrencia' ocorrencia.pk %}"
+                                               class="btn btn-sm btn-outline-danger"
+                                               title="Excluir ocorrência"
+                                               aria-label="Excluir ocorrência {{ ocorrencia.pk }}">
+
+                                                <i class="bi bi-trash"></i>
+
+                                            </a>
+
+                                        {% endif %}
+
+                                    </div>
 
                                 </td>
 
@@ -411,7 +478,10 @@
 
         {% endif %}
 
+
+        <!-- ========================================= -->
         <!-- PAGINAÇÃO -->
+        <!-- ========================================= -->
 
         {% if page_obj.has_other_pages %}
 
@@ -496,7 +566,10 @@
 
     </div>
 
-    <!-- MODAIS DE DETALHES -->
+
+    <!-- ============================================= -->
+    <!-- MODAIS DE DETALHES DAS OCORRÊNCIAS -->
+    <!-- ============================================= -->
 
     {% for ocorrencia in page_obj %}
 
@@ -509,6 +582,9 @@
             <div class="modal-dialog modal-lg modal-dialog-scrollable">
 
                 <div class="modal-content relatorio-modal">
+
+
+                    <!-- CABEÇALHO DO MODAL -->
 
                     <div class="modal-header">
 
@@ -528,6 +604,9 @@
 
                     </div>
 
+
+                    <!-- CORPO DO MODAL -->
+
                     <div class="modal-body">
 
                         <h6 class="relatorio-detalhe-titulo">
@@ -535,6 +614,9 @@
                         </h6>
 
                         <div class="row g-3 mb-4">
+
+
+                            <!-- DATA E HORÁRIO -->
 
                             <div class="col-md-6">
 
@@ -549,6 +631,9 @@
                                 </div>
 
                             </div>
+
+
+                            <!-- CARTÃO PROGRAMA -->
 
                             <div class="col-md-6">
 
@@ -570,6 +655,9 @@
 
                             </div>
 
+
+                            <!-- CATEGORIA -->
+
                             <div class="col-md-6">
 
                                 <strong>Categoria:</strong>
@@ -581,6 +669,9 @@
                                 </div>
 
                             </div>
+
+
+                            <!-- TIPO -->
 
                             <div class="col-md-6">
 
@@ -594,6 +685,9 @@
 
                             </div>
 
+
+                            <!-- NATUREZA DA ATUAÇÃO -->
+
                             <div class="col-md-6">
 
                                 <strong>Natureza da atuação:</strong>
@@ -605,6 +699,9 @@
                                 </div>
 
                             </div>
+
+
+                            <!-- EQUIPE APOIADA -->
 
                             <div class="col-md-6">
 
@@ -618,6 +715,9 @@
 
                             </div>
 
+
+                            <!-- ACIONAMENTO CICC -->
+
                             <div class="col-md-6">
 
                                 <strong>Acionamento CICC:</strong>
@@ -629,6 +729,9 @@
                                 </div>
 
                             </div>
+
+
+                            <!-- VÍTIMAS -->
 
                             <div class="col-md-6">
 
@@ -642,6 +745,9 @@
 
                             </div>
 
+
+                            <!-- ESCOLA -->
+
                             <div class="col-md-6">
 
                                 <strong>Escola:</strong>
@@ -653,6 +759,9 @@
                                 </div>
 
                             </div>
+
+
+                            <!-- BAIRRO -->
 
                             <div class="col-md-6">
 
@@ -666,6 +775,9 @@
 
                             </div>
 
+
+                            <!-- LOCAL -->
+
                             <div class="col-12">
 
                                 <strong>Local:</strong>
@@ -677,6 +789,9 @@
                                 </div>
 
                             </div>
+
+
+                            <!-- RESPONSÁVEL PELO REGISTRO -->
 
                             <div class="col-12">
 
@@ -692,6 +807,9 @@
 
                         </div>
 
+
+                        <!-- RELATO DA OCORRÊNCIA -->
+
                         <h6 class="relatorio-detalhe-titulo">
                             Relato da ocorrência
                         </h6>
@@ -702,6 +820,9 @@
 
                         </div>
 
+
+                        <!-- PROVIDÊNCIAS ADOTADAS -->
+
                         <h6 class="relatorio-detalhe-titulo">
                             Providências adotadas
                         </h6>
@@ -711,6 +832,9 @@
                             {{ ocorrencia.providencias|default:"Não informado"|linebreaksbr }}
 
                         </div>
+
+
+                        <!-- ÓRGÃOS ACIONADOS -->
 
                         <h6 class="relatorio-detalhe-titulo">
                             Órgãos acionados
@@ -723,6 +847,9 @@
                         </div>
 
                     </div>
+
+
+                    <!-- RODAPÉ DO MODAL -->
 
                     <div class="modal-footer">
 
