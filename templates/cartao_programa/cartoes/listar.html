@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 {% load static %}
 
@@ -13,7 +12,10 @@ Cartões Programa e Missões - RECOM
 
 <div class="container mt-4 mb-5">
 
+    <!-- ========================================= -->
     <!-- CABEÇALHO -->
+    <!-- ========================================= -->
+
     <div class="recom-header mb-4">
 
         <div class="d-flex flex-column flex-md-row
@@ -21,6 +23,7 @@ Cartões Programa e Missões - RECOM
                     align-items-md-center gap-3">
 
             <!-- TÍTULO E DESCRIÇÃO -->
+
             <div>
 
                 <h3 class="mb-1">
@@ -36,6 +39,7 @@ Cartões Programa e Missões - RECOM
             </div>
 
             <!-- INICIAR FLUXO GUIADO -->
+
             <div>
 
                 <a href="{% url 'cartao_programa:criar_plantao' %}?fluxo=cartao"
@@ -52,7 +56,11 @@ Cartões Programa e Missões - RECOM
 
     </div>
 
+
+    <!-- ========================================= -->
     <!-- ORIENTAÇÃO DO FLUXO -->
+    <!-- ========================================= -->
+
     <div class="card border-0 shadow-sm mb-4">
 
         <div class="card-body">
@@ -101,7 +109,11 @@ Cartões Programa e Missões - RECOM
 
     </div>
 
+
+    <!-- ========================================= -->
     <!-- LISTAGEM DOS CARTÕES -->
+    <!-- ========================================= -->
+
     <div class="card border-0 recom-cartoes-card">
 
         <div class="card-body">
@@ -111,11 +123,17 @@ Cartões Programa e Missões - RECOM
                 <table class="table table-hover align-middle recom-table">
 
                     <thead>
+
                         <tr>
+
                             <th>Plantão</th>
+
                             <th>Coordenador</th>
+
                             <th class="text-center">Ações</th>
+
                         </tr>
+
                     </thead>
 
                     <tbody>
@@ -125,19 +143,29 @@ Cartões Programa e Missões - RECOM
                         <tr>
 
                             <!-- PLANTÃO -->
+
                             <td>
+
                                 {{ cartao.plantao }}
+
                             </td>
+
 
                             <!-- COORDENADOR -->
+
                             <td>
+
                                 {{ cartao.coordenador }}
+
                             </td>
 
+
                             <!-- AÇÕES -->
+
                             <td class="text-center">
 
                                 <!-- VISUALIZAR CARTÃO -->
+
                                 <a href="{% url 'cartao_programa:visualizar_cartao' cartao.plantao_id %}"
                                    class="btn btn-sm recom-btn mb-1">
 
@@ -146,21 +174,26 @@ Cartões Programa e Missões - RECOM
 
                                 </a>
 
+
+                                <!-- EXCLUIR CARTÃO -->
+
                                 <form
                                     method="post"
                                     action="{% url 'cartao_programa:excluir_cartao' cartao.pk %}"
                                     class="d-inline"
-                                    onsubmit="return confirm('Deseja realmente excluir este Cartão Programa?');"
-                                        >
+                                    onsubmit="return confirm('Deseja realmente excluir este Cartão Programa?');">
+
                                     {% csrf_token %}
 
                                     <button
                                         type="submit"
-                                        class="btn btn-outline-danger btn-sm"
-                                    >
+                                        class="btn btn-outline-danger btn-sm">
+
                                         <i class="bi bi-trash me-1"></i>
                                         Excluir
+
                                     </button>
+
                                 </form>
 
                             </td>
@@ -202,6 +235,248 @@ Cartões Programa e Missões - RECOM
 
             </div>
 
+
+            <!-- ========================================= -->
+            <!-- PAGINAÇÃO -->
+            <!-- ========================================= -->
+
+            {% if page_obj.has_other_pages %}
+
+                <div class="recom-paginacao mt-4">
+
+                    <nav aria-label="Paginação dos Cartões Programa">
+
+                        <ul class="pagination justify-content-center
+                                   flex-wrap mb-3">
+
+
+                            <!-- PRIMEIRA PÁGINA -->
+
+                            {% if page_obj.has_previous %}
+
+                                <li class="page-item">
+
+                                    <a class="page-link"
+                                       href="?page=1"
+                                       title="Primeira página"
+                                       aria-label="Primeira página">
+
+                                        &laquo;
+
+                                    </a>
+
+                                </li>
+
+                            {% else %}
+
+                                <li class="page-item disabled">
+
+                                    <span class="page-link"
+                                          title="Primeira página"
+                                          aria-label="Primeira página"
+                                          aria-disabled="true">
+
+                                        &laquo;
+
+                                    </span>
+
+                                </li>
+
+                            {% endif %}
+
+
+                            <!-- PÁGINA ANTERIOR -->
+
+                            {% if page_obj.has_previous %}
+
+                                <li class="page-item">
+
+                                    <a class="page-link"
+                                       href="?page={{ page_obj.previous_page_number }}"
+                                       title="Página anterior"
+                                       aria-label="Página anterior">
+
+                                        &lsaquo;
+
+                                    </a>
+
+                                </li>
+
+                            {% else %}
+
+                                <li class="page-item disabled">
+
+                                    <span class="page-link"
+                                          title="Página anterior"
+                                          aria-label="Página anterior"
+                                          aria-disabled="true">
+
+                                        &lsaquo;
+
+                                    </span>
+
+                                </li>
+
+                            {% endif %}
+
+
+                            <!-- NUMERAÇÃO DAS PÁGINAS -->
+
+                            {% for pagina in paginas %}
+
+                                {% if pagina == page_obj.paginator.ELLIPSIS %}
+
+                                    <li class="page-item disabled">
+
+                                        <span class="page-link">
+
+                                            {{ pagina }}
+
+                                        </span>
+
+                                    </li>
+
+                                {% elif pagina == page_obj.number %}
+
+                                    <li class="page-item active"
+                                        aria-current="page">
+
+                                        <span class="page-link">
+
+                                            {{ pagina }}
+
+                                        </span>
+
+                                    </li>
+
+                                {% else %}
+
+                                    <li class="page-item">
+
+                                        <a class="page-link"
+                                           href="?page={{ pagina }}"
+                                           title="Página {{ pagina }}"
+                                           aria-label="Página {{ pagina }}">
+
+                                            {{ pagina }}
+
+                                        </a>
+
+                                    </li>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+
+                            <!-- PRÓXIMA PÁGINA -->
+
+                            {% if page_obj.has_next %}
+
+                                <li class="page-item">
+
+                                    <a class="page-link"
+                                       href="?page={{ page_obj.next_page_number }}"
+                                       title="Próxima página"
+                                       aria-label="Próxima página">
+
+                                        &rsaquo;
+
+                                    </a>
+
+                                </li>
+
+                            {% else %}
+
+                                <li class="page-item disabled">
+
+                                    <span class="page-link"
+                                          title="Próxima página"
+                                          aria-label="Próxima página"
+                                          aria-disabled="true">
+
+                                        &rsaquo;
+
+                                    </span>
+
+                                </li>
+
+                            {% endif %}
+
+
+                            <!-- ÚLTIMA PÁGINA -->
+
+                            {% if page_obj.has_next %}
+
+                                <li class="page-item">
+
+                                    <a class="page-link"
+                                       href="?page={{ page_obj.paginator.num_pages }}"
+                                       title="Última página"
+                                       aria-label="Última página">
+
+                                        &raquo;
+
+                                    </a>
+
+                                </li>
+
+                            {% else %}
+
+                                <li class="page-item disabled">
+
+                                    <span class="page-link"
+                                          title="Última página"
+                                          aria-label="Última página"
+                                          aria-disabled="true">
+
+                                        &raquo;
+
+                                    </span>
+
+                                </li>
+
+                            {% endif %}
+
+                        </ul>
+
+                    </nav>
+
+                </div>
+
+            {% endif %}
+
+
+           <!-- CONTADOR DE REGISTROS -->
+            {% if total_cartoes %}
+
+                <div class="text-center text-muted small mt-3">
+
+                Exibindo
+
+                {% if page_obj.start_index == page_obj.end_index %}
+
+                    <strong>{{ page_obj.start_index }}</strong>
+
+                {% else %}
+
+                    <strong>{{ page_obj.start_index }}</strong>
+                    a
+                    <strong>{{ page_obj.end_index }}</strong>
+
+                {% endif %}
+
+                de <strong>{{ total_cartoes }}</strong>
+
+                {% if total_cartoes == 1 %}
+                    Cartão Programa cadastrado
+                {% else %}
+                    Cartões Programa cadastrados
+                {% endif %}
+
+                </div>
+
+            {% endif %}
         </div>
 
     </div>

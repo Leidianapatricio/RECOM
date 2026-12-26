@@ -1,31 +1,32 @@
-
 {% extends "base.html" %}
 {% load static %}
 
 {% block content %}
 
-
 <style>
+
     /* ==========================================
        PADRÃO VISUAL RECOM
        ========================================== */
 
     .cartao-programa .card {
         border-radius: 10px;
+        box-shadow: none !important;
     }
 
     .cartao-programa .card-header {
         background-color: #092B49;
-        color: #ffffff;
+        color: #ffffff !important;
     }
 
-    .cartao-programa .card-header h5 {
-        color: #ffffff;
+    .cartao-programa .card-header h5,
+    .cartao-programa .card-header h5 i {
+        color: #ffffff !important;
     }
 
     .cartao-programa .table thead th {
-        background-color: #092B49;
-        color: #ffffff;
+        background-color: #092B49 !important;
+        color: #ffffff !important;
         border-color: #092B49;
         vertical-align: middle;
         white-space: nowrap;
@@ -34,6 +35,13 @@
     .cartao-programa .table tbody td {
         vertical-align: middle;
     }
+
+    .cartao-programa .btn-light:hover {
+        background-color: #B78B32;
+        border-color: #B78B32;
+        color: #ffffff;
+    }
+
 
     /* ==========================================
        EFETIVO DA VIATURA
@@ -74,18 +82,192 @@
         overflow-wrap: anywhere;
     }
 
-    .cartao-programa .btn-light:hover {
-        background-color: #B78B32;
-        border-color: #B78B32;
-        color: #ffffff;
+
+    /* ==========================================
+       AGRUPAMENTO POR VIATURA
+       ========================================== */
+
+    .cartao-programa .linha-viatura > td {
+        background-color: #173e5b !important;
+        color: #ffffff !important;
+        padding: 12px 16px;
+        border: 0;
+        box-shadow: none !important;
+
+        --bs-table-bg: #173e5b;
+        --bs-table-hover-bg: #173e5b;
+        --bs-table-hover-color: #ffffff;
     }
 
+    .titulo-viatura {
+        font-size: 15px;
+        font-weight: 700;
+        color: #ffffff !important;
+    }
+
+    .contador-viatura {
+        font-size: 12px;
+        font-weight: 500;
+        color: #ffffff !important;
+    }
+
+
+    /* ==========================================
+       AGRUPAMENTO POR BAIRRO
+       ========================================== */
+
+    .cartao-programa .linha-bairro > td {
+        background-color: #e7eef4 !important;
+        color: #092B49 !important;
+        padding: 10px 16px;
+        border-top: 1px solid #d5dfe8;
+        border-bottom: 1px solid #d5dfe8;
+        box-shadow: none !important;
+
+        --bs-table-bg: #e7eef4;
+        --bs-table-hover-bg: #e7eef4;
+        --bs-table-hover-color: #092B49;
+    }
+
+    .titulo-bairro {
+        font-size: 14px;
+        font-weight: 700;
+        color: #092B49 !important;
+    }
+
+    .contador-bairro {
+        font-size: 12px;
+        font-weight: 500;
+        color: #526779;
+    }
+
+
+    /* ==========================================
+       MISSÕES
+       ========================================== */
+
+    .linha-missao td {
+        padding: 12px;
+        vertical-align: middle;
+    }
+
+    .missao-escola {
+        font-weight: 600;
+        color: #212529;
+    }
+
+    .missao-endereco {
+        font-size: 12px;
+        color: #6c757d;
+        margin-top: 3px;
+    }
+
+    .missao-horario {
+        white-space: nowrap;
+    }
+
+    .total-missoes {
+        color: #ffffff !important;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+
+    /* ==========================================
+       RESPONSIVIDADE
+       ========================================== */
+
     @media (max-width: 767px) {
+
         .efetivo-lista {
             min-width: 170px;
         }
+
+        .titulo-viatura {
+            font-size: 14px;
+        }
+
+        .titulo-bairro {
+            font-size: 13px;
+        }
+
+        .contador-viatura,
+        .contador-bairro {
+            font-size: 11px;
+        }
+
+        .linha-missao td {
+            padding: 10px;
+        }
+
     }
+
+
+    /* ==========================================
+       IMPRESSÃO E PDF
+       ========================================== */
+
+    @media print {
+
+        .cartao-programa {
+            width: 100% !important;
+            max-width: 100% !important;
+            padding: 0 !important;
+        }
+
+        .cartao-programa .card-header,
+        .cartao-programa .linha-viatura td,
+        .cartao-programa .linha-bairro td,
+        .cartao-programa .table thead th,
+        .cartao-programa .efetivo-funcao {
+
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+
+        }
+
+        .cartao-programa .linha-viatura,
+        .cartao-programa .linha-bairro {
+
+            break-after: avoid;
+            page-break-after: avoid;
+
+        }
+
+        .cartao-programa .linha-missao {
+
+            break-inside: avoid;
+            page-break-inside: avoid;
+
+        }
+
+        .cartao-programa .table-responsive {
+            overflow: visible !important;
+        }
+
+        .cartao-programa .table thead {
+            display: table-header-group;
+        }
+
+        .cartao-programa .btn,
+        .cartao-programa .alert-dismissible {
+
+            display: none !important;
+
+        }
+
+        .cartao-programa .table {
+            font-size: 11px;
+        }
+
+        .cartao-programa .linha-missao td {
+            padding: 6px;
+        }
+
+    }
+
 </style>
+
 
 <div class="container py-4 cartao-programa">
 
@@ -93,161 +275,211 @@
     <!-- CABEÇALHO DO CARTÃO PROGRAMA -->
     <!-- ============================================== -->
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div class="d-flex flex-wrap justify-content-between
+                align-items-center gap-3 mb-4">
 
         <div>
-            <h3 class="fw-bold mb-1" style="color: #092B49;">
+
+            <h3 class="fw-bold mb-1"
+                style="color: #092B49;">
+
                 <i class="bi bi-journal-check me-2"></i>
+
                 Cartão Programa
+
             </h3>
 
             <p class="text-muted mb-0">
+
                 <i class="bi bi-calendar-event me-1"></i>
+
                 Plantão de {{ plantao.data|date:"d/m/Y" }}
+
             </p>
+
         </div>
+
+
+        <!-- BOTÕES SUPERIORES -->
 
         <div class="d-flex flex-wrap gap-2">
 
-            <a
-                href="{% url 'cartao_programa:listar_cartoes' %}"
-                class="btn btn-outline-secondary"
-            >
-                <i class="bi bi-arrow-left me-1"></i>
-                Voltar
-            </a>
-            <a
-                href="{% url 'cartao_programa:editar_cartao' plantao.pk %}"
-                class="btn btn-outline-primary"
-            >
-                <i class="bi bi-pencil-square me-1"></i>
-                Editar Cartão
-            </a>
-            
-            <button
-                type="button"
-                class="btn btn-outline-primary btn-imprimir-cartao"
-                onclick="window.print()"
-            >
-                <i class="bi bi-printer me-1"></i>
-                Imprimir / Salvar PDF
-            </button>
+            <a href="{% url 'cartao_programa:listar_cartoes' %}"
+               class="btn btn-outline-secondary">
 
+                <i class="bi bi-arrow-left me-1"></i>
+
+                Voltar
+
+            </a>
+
+            <a href="{% url 'cartao_programa:editar_cartao' plantao.pk %}"
+               class="btn btn-outline-primary">
+
+                <i class="bi bi-pencil-square me-1"></i>
+
+                Editar Cartão
+
+            </a>
+
+            <button type="button"
+                    class="btn btn-outline-primary btn-imprimir-cartao"
+                    onclick="window.print()">
+
+                <i class="bi bi-printer me-1"></i>
+
+                Imprimir / Salvar PDF
+
+            </button>
 
         </div>
 
     </div>
+
 
     <!-- ============================================== -->
     <!-- MENSAGENS DO SISTEMA -->
     <!-- ============================================== -->
 
     {% if messages %}
+
         {% for message in messages %}
 
-            <div
-                class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
-                role="alert"
-            >
+            <div class="alert alert-{{ message.tags|default:'info' }}
+                        alert-dismissible fade show"
+                 role="alert">
+
                 {{ message }}
 
-                <button
-                    type="button"
-                    class="btn-close"
-                    data-bs-dismiss="alert"
-                    aria-label="Fechar"
-                ></button>
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Fechar">
+                </button>
+
             </div>
 
         {% endfor %}
+
     {% endif %}
+
 
     <!-- ============================================== -->
     <!-- INFORMAÇÕES GERAIS -->
     <!-- ============================================== -->
 
-    <div class="card border-0 shadow-sm mb-4">
+    <div class="card border-0 mb-4">
 
         <div class="card-header text-white py-3">
 
-            <h5 class="mb-0">
+            <h5 class="mb-0 text-white">
+
                 <i class="bi bi-info-circle me-2"></i>
+
                 Informações Gerais
+
             </h5>
 
         </div>
 
+
         <div class="card-body">
 
             <div class="row g-3">
+
 
                 <!-- DATA DO PLANTÃO -->
 
                 <div class="col-md-4">
 
                     <div class="text-muted small">
+
                         Data do plantão
+
                     </div>
 
                     <div class="fw-semibold">
+
                         {{ plantao.data|date:"d/m/Y" }}
+
                     </div>
 
                 </div>
+
 
                 <!-- COORDENADOR RESPONSÁVEL -->
 
                 <div class="col-md-4">
 
                     <div class="text-muted small">
+
                         Coordenador responsável
+
                     </div>
 
                     <div class="fw-semibold">
+
                         {{ cartao.coordenador.nome|default:"Não informado" }}
+
                     </div>
 
                 </div>
+
 
                 <!-- NÚMERO DO PLANTÃO -->
 
                 <div class="col-md-4">
 
                     <div class="text-muted small">
+
                         Número do plantão
+
                     </div>
 
                     <div class="fw-semibold">
+
                         {{ plantao.pk }}
+
                     </div>
 
                 </div>
+
 
                 <!-- LOCAL DE DESCANSO -->
 
                 <div class="col-md-4">
 
                     <div class="text-muted small">
+
                         Local de descanso
+
                     </div>
 
                     <div class="fw-semibold">
+
                         <i class="bi bi-geo-alt me-1"></i>
+
                         {{ plantao.local_descanso|default:"Não informado" }}
+
                     </div>
 
                 </div>
+
 
                 <!-- OBSERVAÇÕES GERAIS -->
 
                 <div class="col-12">
 
                     <div class="text-muted small">
+
                         Observações gerais
+
                     </div>
 
                     <div>
+
                         {{ cartao.observacoes|default:"Nenhuma observação cadastrada."|linebreaksbr }}
+
                     </div>
 
                 </div>
@@ -258,43 +490,51 @@
 
     </div>
 
+
     <!-- ============================================== -->
     <!-- VIATURAS DO PLANTÃO -->
     <!-- ============================================== -->
 
-    <div class="card border-0 shadow-sm mb-4">
-
-        <!-- CABEÇALHO -->
+    <div class="card border-0 mb-4">
 
         <div class="card-header text-white py-3">
 
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex flex-wrap
+                        justify-content-between
+                        align-items-center gap-2">
 
-                <h5 class="mb-0">
+                <h5 class="mb-0 text-white">
+
                     <i class="bi bi-truck me-2"></i>
+
                     Viaturas do Plantão
+
                 </h5>
 
                 <div class="d-flex flex-wrap gap-2">
 
+
                     <!-- EDITAR EFETIVO -->
 
-                    <a
-                        href="{% url 'cartao_programa:listar_viaturas' plantao.pk %}"
-                        class="btn btn-light btn-sm"
-                    >
+                    <a href="{% url 'cartao_programa:listar_viaturas' plantao.pk %}"
+                       class="btn btn-light btn-sm">
+
                         <i class="bi bi-people me-1"></i>
+
                         Editar Efetivo
+
                     </a>
+
 
                     <!-- GERENCIAR VIATURAS -->
 
-                    <a
-                        href="{% url 'cartao_programa:listar_viaturas' plantao.pk %}"
-                        class="btn btn-light btn-sm"
-                    >
+                    <a href="{% url 'cartao_programa:listar_viaturas' plantao.pk %}"
+                       class="btn btn-light btn-sm">
+
                         <i class="bi bi-truck me-1"></i>
+
                         Gerenciar Viaturas
+
                     </a>
 
                 </div>
@@ -303,23 +543,34 @@
 
         </div>
 
-        <!-- TABELA -->
+
+        <!-- TABELA DE VIATURAS -->
 
         <div class="card-body p-0">
 
             <div class="table-responsive">
 
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover
+                              align-middle mb-0">
 
                     <thead>
+
                         <tr>
+
                             <th class="ps-3">Viatura</th>
+
                             <th>Modelo</th>
+
                             <th>Tipo de serviço</th>
+
                             <th>Equipe</th>
+
                             <th>Efetivo</th>
+
                         </tr>
+
                     </thead>
+
 
                     <tbody>
 
@@ -327,39 +578,51 @@
 
                             <tr>
 
+
                                 <!-- VIATURA -->
 
                                 <td class="ps-3 fw-semibold">
+
                                     {{ viatura.identificacao }}
+
                                 </td>
+
 
                                 <!-- MODELO -->
 
                                 <td>
+
                                     {{ viatura.modelo|default:"—" }}
+
                                 </td>
+
 
                                 <!-- TIPO DE SERVIÇO -->
 
                                 <td>
+
                                     {{ viatura.get_tipo_servico_display }}
+
                                 </td>
+
 
                                 <!-- EQUIPE -->
 
                                 <td>
+
                                     {{ viatura.equipe.nome|default:"Sem equipe fixa" }}
+
                                 </td>
 
-                                <!-- ================================== -->
-                                <!-- EFETIVO ORDENADO: C, M, P1, P2 -->
-                                <!-- ================================== -->
+
+                                <!-- EFETIVO -->
 
                                 <td>
 
                                     <div class="efetivo-lista">
 
                                         {% with integrantes=viatura.efetivo.all %}
+
 
                                             <!-- COMANDANTE -->
 
@@ -369,15 +632,17 @@
 
                                                     <div class="efetivo-integrante">
 
-                                                        <span
-                                                            class="efetivo-funcao"
-                                                            title="{{ integrante.get_funcao_display }}"
-                                                        >
+                                                        <span class="efetivo-funcao"
+                                                              title="{{ integrante.get_funcao_display }}">
+
                                                             C
+
                                                         </span>
 
                                                         <span class="efetivo-nome">
+
                                                             {{ integrante.gcm.nome }}
+
                                                         </span>
 
                                                     </div>
@@ -385,6 +650,7 @@
                                                 {% endif %}
 
                                             {% endfor %}
+
 
                                             <!-- MOTORISTA -->
 
@@ -394,15 +660,17 @@
 
                                                     <div class="efetivo-integrante">
 
-                                                        <span
-                                                            class="efetivo-funcao"
-                                                            title="{{ integrante.get_funcao_display }}"
-                                                        >
+                                                        <span class="efetivo-funcao"
+                                                              title="{{ integrante.get_funcao_display }}">
+
                                                             M
+
                                                         </span>
 
                                                         <span class="efetivo-nome">
+
                                                             {{ integrante.gcm.nome }}
+
                                                         </span>
 
                                                     </div>
@@ -410,6 +678,7 @@
                                                 {% endif %}
 
                                             {% endfor %}
+
 
                                             <!-- PATRULHEIRO 1 -->
 
@@ -419,15 +688,17 @@
 
                                                     <div class="efetivo-integrante">
 
-                                                        <span
-                                                            class="efetivo-funcao"
-                                                            title="{{ integrante.get_funcao_display }}"
-                                                        >
+                                                        <span class="efetivo-funcao"
+                                                              title="{{ integrante.get_funcao_display }}">
+
                                                             P1
+
                                                         </span>
 
                                                         <span class="efetivo-nome">
+
                                                             {{ integrante.gcm.nome }}
+
                                                         </span>
 
                                                     </div>
@@ -435,6 +706,7 @@
                                                 {% endif %}
 
                                             {% endfor %}
+
 
                                             <!-- PATRULHEIRO 2 -->
 
@@ -444,15 +716,17 @@
 
                                                     <div class="efetivo-integrante">
 
-                                                        <span
-                                                            class="efetivo-funcao"
-                                                            title="{{ integrante.get_funcao_display }}"
-                                                        >
+                                                        <span class="efetivo-funcao"
+                                                              title="{{ integrante.get_funcao_display }}">
+
                                                             P2
+
                                                         </span>
 
                                                         <span class="efetivo-nome">
+
                                                             {{ integrante.gcm.nome }}
+
                                                         </span>
 
                                                     </div>
@@ -461,18 +735,24 @@
 
                                             {% endfor %}
 
+
+                                            <!-- SEM EFETIVO -->
+
+                                            {% if not integrantes %}
+
+                                                <span class="text-muted small">
+
+                                                    <i class="bi bi-person-x me-1"></i>
+
+                                                    Nenhum GCM escalado.
+
+                                                </span>
+
+                                            {% endif %}
+
                                         {% endwith %}
 
                                     </div>
-
-                                    {% if not viatura.efetivo.all %}
-
-                                        <span class="text-muted small">
-                                            <i class="bi bi-person-x me-1"></i>
-                                            Nenhum GCM escalado.
-                                        </span>
-
-                                    {% endif %}
 
                                 </td>
 
@@ -481,12 +761,15 @@
                         {% empty %}
 
                             <tr>
-                                <td
-                                    colspan="5"
-                                    class="text-center text-muted py-4"
-                                >
-                                    Nenhuma viatura cadastrada neste plantão.
+
+                                <td colspan="5"
+                                    class="text-center text-muted py-4">
+
+                                    Nenhuma viatura cadastrada
+                                    neste plantão.
+
                                 </td>
+
                             </tr>
 
                         {% endfor %}
@@ -501,148 +784,392 @@
 
     </div>
 
+
     <!-- ============================================== -->
     <!-- MISSÕES DO CARTÃO PROGRAMA -->
     <!-- ============================================== -->
 
-    <div class="card border-0 shadow-sm mb-4">
+    <div class="card border-0 mb-4"
+         id="missoesAgrupadasPorBairro">
+
 
         <!-- CABEÇALHO -->
 
         <div class="card-header text-white py-3">
 
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex flex-wrap
+                        justify-content-between
+                        align-items-center gap-2">
 
-                <h5 class="mb-0">
+                <h5 class="mb-0 text-white">
+
                     <i class="bi bi-clipboard-check me-2"></i>
+
                     Missões do Cartão Programa
+
                 </h5>
 
-                <a
-                    href="{% url 'cartao_programa:listar_missoes' plantao.pk %}"
-                    class="btn btn-light btn-sm"
-                >
-                    <i class="bi bi-list-task me-1"></i>
-                    Gerenciar Missões
-                </a>
+                <div class="d-flex flex-wrap
+                            align-items-center gap-3">
+
+
+                    <!-- TOTAL GERAL -->
+
+                    <span class="total-missoes">
+
+                        {{ missoes|length }}
+
+                        {% if missoes|length == 1 %}
+
+                            missão
+
+                        {% else %}
+
+                            missões
+
+                        {% endif %}
+
+                    </span>
+
+
+                    <!-- GERENCIAR MISSÕES -->
+
+                    <a href="{% url 'cartao_programa:listar_missoes' plantao.pk %}"
+                       class="btn btn-light btn-sm">
+
+                        <i class="bi bi-list-task me-1"></i>
+
+                        Gerenciar Missões
+
+                    </a>
+
+                </div>
 
             </div>
 
         </div>
 
-        <!-- TABELA DE MISSÕES -->
+
+        <!-- ========================================== -->
+        <!-- TABELA AGRUPADA POR VIATURA E BAIRRO -->
+        <!-- ========================================== -->
 
         <div class="card-body p-0">
 
             <div class="table-responsive">
 
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover
+                              align-middle mb-0">
 
                     <thead>
+
                         <tr>
+
                             <th class="ps-3">Nº</th>
+
                             <th>Viatura</th>
+
                             <th>Tipo</th>
+
                             <th>Escola / Local</th>
+
                             <th>Período</th>
+
                             <th>Horário</th>
+
                         </tr>
+
                     </thead>
+
 
                     <tbody>
 
-                        {% for missao in missoes %}
+                        {% if missoes %}
+
+
+                            <!-- ========================== -->
+                            <!-- AGRUPAR POR VIATURA -->
+                            <!-- ========================== -->
+
+                            {% regroup missoes by viatura as grupos_viaturas %}
+
+                            {% for grupo_viatura in grupos_viaturas %}
+
+
+                                <!-- CABEÇALHO DA VIATURA -->
+
+                                <tr class="linha-viatura">
+
+                                    <td colspan="6">
+
+                                        <div class="d-flex
+                                                    justify-content-between
+                                                    align-items-center
+                                                    flex-wrap gap-2">
+
+                                            <span class="titulo-viatura">
+
+                                                <i class="bi bi-truck me-2"></i>
+
+                                                {{ grupo_viatura.grouper.identificacao }}
+
+                                            </span>
+
+                                            <span class="contador-viatura">
+
+                                                {{ grupo_viatura.list|length }}
+
+                                                {% if grupo_viatura.list|length == 1 %}
+
+                                                    missão
+
+                                                {% else %}
+
+                                                    missões
+
+                                                {% endif %}
+
+                                            </span>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+
+                                <!-- ====================== -->
+                                <!-- AGRUPAR POR BAIRRO -->
+                                <!-- ====================== -->
+
+                                {% regroup grupo_viatura.list by escola.bairro as grupos_bairros %}
+
+                                {% for grupo_bairro in grupos_bairros %}
+
+
+                                    <!-- CABEÇALHO DO BAIRRO -->
+
+                                    <tr class="linha-bairro">
+
+                                        <td colspan="6">
+
+                                            <div class="d-flex
+                                                        justify-content-between
+                                                        align-items-center
+                                                        flex-wrap gap-2">
+
+                                                <span class="titulo-bairro">
+
+                                                    <i class="bi bi-geo-alt-fill me-2"></i>
+
+                                                    {% if grupo_bairro.grouper %}
+
+                                                        {{ grupo_bairro.grouper }}
+
+                                                    {% elif grupo_bairro.list.0.escola_id %}
+
+                                                        Bairro não informado
+
+                                                    {% else %}
+
+                                                        Outras localidades
+
+                                                    {% endif %}
+
+                                                </span>
+
+
+                                                <!-- TOTAL POR BAIRRO -->
+
+                                                <span class="contador-bairro">
+
+                                                    {{ grupo_bairro.list|length }}
+
+                                                    {% if grupo_bairro.list|length == 1 %}
+
+                                                        missão
+
+                                                    {% else %}
+
+                                                        missões
+
+                                                    {% endif %}
+
+                                                </span>
+
+                                            </div>
+
+                                        </td>
+
+                                    </tr>
+
+
+                                    <!-- ================== -->
+                                    <!-- MISSÕES DO BAIRRO -->
+                                    <!-- ================== -->
+
+                                    {% for missao in grupo_bairro.list %}
+
+                                        <tr class="linha-missao">
+
+
+                                            <!-- NÚMERO DA MISSÃO -->
+
+                                            <td class="ps-3 fw-semibold">
+
+                                                {{ missao.numero }}
+
+                                            </td>
+
+
+                                            <!-- VIATURA -->
+
+                                            <td>
+
+                                                {{ missao.viatura.identificacao }}
+
+                                            </td>
+
+
+                                            <!-- TIPO DE MISSÃO -->
+
+                                            <td>
+
+                                                {{ missao.get_tipo_missao_display }}
+
+                                            </td>
+
+
+                                            <!-- ESCOLA / LOCAL -->
+
+                                            <td>
+
+                                                {% if missao.escola %}
+
+                                                    <div class="missao-escola">
+
+                                                        {{ missao.escola.nome }}
+
+                                                    </div>
+
+                                                    {% if missao.escola.endereco %}
+
+                                                        <div class="missao-endereco">
+
+                                                            <i class="bi bi-geo-alt me-1"></i>
+
+                                                            {{ missao.escola.endereco }}
+
+                                                        </div>
+
+                                                    {% elif missao.endereco %}
+
+                                                        <div class="missao-endereco">
+
+                                                            <i class="bi bi-geo-alt me-1"></i>
+
+                                                            {{ missao.endereco }}
+
+                                                        </div>
+
+                                                    {% endif %}
+
+                                                {% else %}
+
+                                                    <div class="missao-escola">
+
+                                                        {{ missao.local|default:"—" }}
+
+                                                    </div>
+
+                                                    {% if missao.endereco %}
+
+                                                        <div class="missao-endereco">
+
+                                                            <i class="bi bi-geo-alt me-1"></i>
+
+                                                            {{ missao.endereco }}
+
+                                                        </div>
+
+                                                    {% endif %}
+
+                                                {% endif %}
+
+                                            </td>
+
+
+                                            <!-- PERÍODO -->
+
+                                            <td>
+
+                                                {{ missao.get_periodo_display }}
+
+                                            </td>
+
+
+                                            <!-- HORÁRIO -->
+
+                                            <td class="missao-horario">
+
+                                                {% if missao.horario_inicio %}
+
+                                                    {{ missao.horario_inicio|time:"H:i" }}
+
+                                                {% else %}
+
+                                                    —
+
+                                                {% endif %}
+
+                                                às
+
+                                                {% if missao.horario_fim %}
+
+                                                    {{ missao.horario_fim|time:"H:i" }}
+
+                                                {% else %}
+
+                                                    —
+
+                                                {% endif %}
+
+                                            </td>
+
+                                        </tr>
+
+                                    {% endfor %}
+
+                                {% endfor %}
+
+                            {% endfor %}
+
+                        {% else %}
+
+
+                            <!-- NENHUMA MISSÃO CADASTRADA -->
 
                             <tr>
 
-                                <!-- NÚMERO DA MISSÃO -->
+                                <td colspan="6"
+                                    class="text-center text-muted py-4">
 
-                                <td class="ps-3 fw-semibold">
-                                    {{ missao.numero }}
-                                </td>
-
-                                <!-- VIATURA -->
-
-                                <td>
-                                    {{ missao.viatura.identificacao }}
-                                </td>
-
-                                <!-- TIPO DE MISSÃO -->
-
-                                <td>
-                                    {{ missao.get_tipo_missao_display }}
-                                </td>
-
-                                <!-- ESCOLA / LOCAL -->
-
-                                <td>
-
-                                    {% if missao.escola %}
-
-                                        {{ missao.escola.nome }}
-
-                                    {% else %}
-
-                                        {{ missao.local|default:"—" }}
-
-                                    {% endif %}
-
-                                </td>
-
-                                <!-- PERÍODO -->
-
-                                <td>
-                                    {{ missao.get_periodo_display }}
-                                </td>
-
-                                <!-- HORÁRIO -->
-
-                                <td>
-
-                                    {% if missao.horario_inicio %}
-
-                                        {{ missao.horario_inicio|time:"H:i" }}
-
-                                    {% else %}
-
-                                        —
-
-                                    {% endif %}
-
-                                    às
-
-                                    {% if missao.horario_fim %}
-
-                                        {{ missao.horario_fim|time:"H:i" }}
-
-                                    {% else %}
-
-                                        —
-
-                                    {% endif %}
-
-                                </td>
-
-                            </tr>
-
-                        {% empty %}
-
-                            <tr>
-
-                                <td
-                                    colspan="6"
-                                    class="text-center text-muted py-4"
-                                >
-                                    <i class="bi bi-clipboard-x fs-2 text-muted d-block mb-2"></i>
+                                    <i class="bi bi-clipboard-x
+                                              fs-2 text-muted
+                                              d-block mb-2"></i>
 
                                     <span class="text-muted">
-                                        Nenhuma missão cadastrada neste Cartão Programa.
+
+                                        Nenhuma missão cadastrada
+                                        neste Cartão Programa.
+
                                     </span>
+
                                 </td>
 
                             </tr>
 
-                        {% endfor %}
+                        {% endif %}
 
                     </tbody>
 

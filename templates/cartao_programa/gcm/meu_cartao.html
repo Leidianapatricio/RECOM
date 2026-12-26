@@ -6,6 +6,10 @@
 
 <style>
 
+    /* =================================================
+       CARTÕES PROGRAMA
+       ================================================= */
+
     .meu-cartao-accordion .accordion-item {
         border: 1px solid #dce3eb;
         border-radius: 6px;
@@ -40,13 +44,6 @@
         padding: 16px;
     }
 
-    .meu-cartao-accordion .missao-card {
-        border: 1px solid #dce3eb;
-        border-radius: 6px;
-        padding: 16px;
-        margin-bottom: 16px;
-    }
-
     .meu-cartao-accordion .cartao-atual {
         font-size: 11px;
         background-color: #198754;
@@ -56,7 +53,221 @@
         margin-left: 8px;
     }
 
+
+    /* =================================================
+       CABEÇALHO DAS MISSÕES
+       ================================================= */
+
+    .missoes-cabecalho {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+        margin-bottom: 16px;
+    }
+
+    .missoes-cabecalho h5 {
+        color: #092B49;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .total-missoes-viatura {
+        color: #526779;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+
+    /* =================================================
+       AGRUPAMENTO POR BAIRRO
+       ================================================= */
+
+    .meu-cartao-accordion .grupo-bairro {
+        border: 1px solid #d5dfe8;
+        border-radius: 6px;
+        overflow: hidden;
+        margin-bottom: 20px;
+        background-color: #f8fafc;
+    }
+
+    .meu-cartao-accordion .bairro-header {
+        background-color: #e7eef4;
+        color: #092B49 !important;
+        padding: 12px 16px;
+        border-bottom: 1px solid #d5dfe8;
+    }
+
+    .meu-cartao-accordion .bairro-nome {
+        color: #092B49 !important;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .meu-cartao-accordion .bairro-nome i {
+        color: #092B49 !important;
+    }
+
+    .meu-cartao-accordion .contador-bairro {
+        color: #526779;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .meu-cartao-accordion .bairro-conteudo {
+        padding: 12px;
+    }
+
+
+    /* =================================================
+       CARDS DAS MISSÕES
+       ================================================= */
+
+    .meu-cartao-accordion .missao-card {
+        border: 1px solid #dce3eb;
+        border-radius: 6px;
+        padding: 16px;
+        margin-bottom: 12px;
+        background-color: #ffffff;
+        box-shadow: none;
+    }
+
+    .meu-cartao-accordion .missao-card:last-child {
+        margin-bottom: 0;
+    }
+
+    .meu-cartao-accordion .missao-numero {
+        color: #092B49;
+        font-weight: 700;
+    }
+
+
+    /* =================================================
+       MODAIS
+       ================================================= */
+
+    .modal-nao-realizada .modal-header {
+        background-color: #092B49;
+        color: #ffffff;
+    }
+
+    .modal-nao-realizada .modal-title {
+        color: #ffffff !important;
+    }
+
+
+    /* =================================================
+       PAGINAÇÃO
+       ================================================= */
+
+    .meu-cartao-paginacao {
+        width: 100%;
+        margin-top: 24px;
+    }
+
+    .meu-cartao-paginacao .pagination {
+        gap: 4px;
+    }
+
+    .meu-cartao-paginacao .page-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        min-width: 36px;
+        height: 36px;
+        padding: 6px 10px;
+
+        color: #092B49;
+        background-color: #ffffff;
+
+        border: 1px solid #dce3eb;
+        border-radius: 5px !important;
+
+        font-size: 14px;
+        font-weight: 500;
+
+        text-decoration: none;
+        box-shadow: none;
+    }
+
+    .meu-cartao-paginacao .page-link:hover {
+        color: #092B49;
+        background-color: #edf3f7;
+        border-color: #092B49;
+    }
+
+    .meu-cartao-paginacao .page-item.active .page-link {
+        color: #ffffff;
+        background-color: #092B49;
+        border-color: #092B49;
+        font-weight: 600;
+    }
+
+    .meu-cartao-paginacao .page-item.disabled .page-link {
+        color: #a0aab3;
+        background-color: #f5f7f9;
+        border-color: #e2e7ec;
+        cursor: default;
+    }
+
+    .meu-cartao-paginacao .page-link:focus {
+        box-shadow: none;
+    }
+
+    .meu-cartao-paginacao .page-link:focus-visible {
+        outline: 2px solid #092B49;
+        outline-offset: 2px;
+    }
+
+
+    /* =================================================
+       RESPONSIVIDADE
+       ================================================= */
+
+    @media (max-width: 576px) {
+
+        .meu-cartao-accordion .accordion-body {
+            padding: 10px;
+        }
+
+        .meu-cartao-accordion .bairro-header {
+            padding: 10px 12px;
+        }
+
+        .meu-cartao-accordion .bairro-nome {
+            font-size: 14px;
+        }
+
+        .meu-cartao-accordion .contador-bairro {
+            font-size: 11px;
+        }
+
+        .meu-cartao-accordion .bairro-conteudo {
+            padding: 8px;
+        }
+
+        .meu-cartao-accordion .missao-card {
+            padding: 12px;
+        }
+
+        .meu-cartao-paginacao .pagination {
+            gap: 3px;
+        }
+
+        .meu-cartao-paginacao .page-link {
+            min-width: 30px;
+            height: 32px;
+            padding: 4px 7px;
+            font-size: 13px;
+        }
+
+    }
+
 </style>
+
 
 <div class="container py-4">
 
@@ -75,11 +286,14 @@
         </h2>
 
         <p class="text-muted">
+
             Consulte suas missões, acompanhe a execução
             e visualize os dados da viatura em que está escalado.
+
         </p>
 
     </div>
+
 
     <!-- =================================================
          CARTÕES RECOLHÍVEIS
@@ -103,8 +317,7 @@
                         data-bs-toggle="collapse"
                         data-bs-target="#conteudoCartao{{ forloop.counter }}"
                         aria-expanded="{% if item.plantao_vigente %}true{% else %}false{% endif %}"
-                        aria-controls="conteudoCartao{{ forloop.counter }}"
-                    >
+                        aria-controls="conteudoCartao{{ forloop.counter }}">
 
                         <span class="d-flex flex-wrap
                                      justify-content-between
@@ -120,7 +333,9 @@
                                 {% if item.plantao_vigente %}
 
                                     <span class="cartao-atual">
+
                                         Plantão atual
+
                                     </span>
 
                                 {% endif %}
@@ -140,6 +355,7 @@
 
                 </h2>
 
+
                 <!-- =====================================
                      CONTEÚDO EXPANSÍVEL
                      ===================================== -->
@@ -148,14 +364,18 @@
                     id="conteudoCartao{{ forloop.counter }}"
                     class="accordion-collapse collapse {% if item.plantao_vigente %}show{% endif %}"
                     aria-labelledby="cabecalhoCartao{{ forloop.counter }}"
-                    data-bs-parent="#accordionCartoesPrograma"
-                >
+                    data-bs-parent="#accordionCartoesPrograma">
 
                     <div class="accordion-body">
 
-                        <!-- INFORMAÇÕES DO PLANTÃO -->
+
+                        <!-- =================================
+                             INFORMAÇÕES DO PLANTÃO
+                             ================================= -->
 
                         <div class="row g-3 mb-3">
+
+                            <!-- EQUIPE -->
 
                             <div class="col-md-4">
 
@@ -173,6 +393,9 @@
 
                             </div>
 
+
+                            <!-- FUNÇÃO -->
+
                             <div class="col-md-4">
 
                                 <strong>Função:</strong>
@@ -180,6 +403,9 @@
                                 {{ item.escala.get_funcao_display }}
 
                             </div>
+
+
+                            <!-- TIPO DE SERVIÇO -->
 
                             <div class="col-md-4">
 
@@ -189,6 +415,9 @@
 
                             </div>
 
+
+                            <!-- KM INICIAL -->
+
                             <div class="col-md-4">
 
                                 <strong>KM inicial:</strong>
@@ -197,6 +426,9 @@
 
                             </div>
 
+
+                            <!-- KM FINAL -->
+
                             <div class="col-md-4">
 
                                 <strong>KM final:</strong>
@@ -204,6 +436,9 @@
                                 {{ item.viatura.km_final|default_if_none:"Não informado" }}
 
                             </div>
+
+
+                            <!-- KM PERCORRIDO -->
 
                             <div class="col-md-4">
 
@@ -215,6 +450,7 @@
 
                         </div>
 
+
                         <!-- =================================
                              REGISTRAR QUILOMETRAGEM
                              ================================= -->
@@ -223,8 +459,7 @@
 
                             <a
                                 href="{% url 'cartao_programa:registrar_quilometragem_gcm' item.viatura.pk %}"
-                                class="btn btn-outline-primary mb-3"
-                            >
+                                class="btn btn-outline-primary mb-3">
 
                                 <i class="bi bi-speedometer2 me-1"></i>
 
@@ -234,399 +469,524 @@
 
                         {% endif %}
 
+
                         <!-- =================================
                              MISSÕES DA VIATURA
                              ================================= -->
 
-                        <h5 class="fw-bold mt-2 mb-3">
+                        <div class="missoes-cabecalho">
 
-                            Missões da viatura
+                            <h5>
 
-                        </h5>
+                                <i class="bi bi-list-task me-2"></i>
 
-                        {% for missao in item.missoes %}
+                                Missões da viatura
 
-                            <div class="missao-card">
+                            </h5>
 
-                                <!-- IDENTIFICAÇÃO E STATUS -->
+                            <span class="total-missoes-viatura">
 
-                                <div class="d-flex flex-wrap
-                                            justify-content-between
-                                            align-items-center
-                                            gap-2 mb-3">
+                                {{ item.missoes|length }}
 
-                                    <strong>
+                                {% if item.missoes|length == 1 %}
 
-                                        Missão nº {{ missao.numero }}
+                                    missão
 
-                                    </strong>
+                                {% else %}
 
-                                    <div class="d-flex flex-wrap gap-2">
+                                    missões
 
-                                        <!-- PERÍODO -->
+                                {% endif %}
 
-                                        <span class="badge bg-secondary">
+                            </span>
 
-                                            {{ missao.get_periodo_display }}
+                        </div>
 
-                                        </span>
 
-                                        <!-- STATUS REALIZADA -->
+                        <!-- =================================
+                             AGRUPAMENTO POR BAIRRO
+                             ================================= -->
 
-                                        {% if missao.status_execucao == "REALIZADA" %}
+                        {% if item.missoes %}
 
-                                            <span class="badge bg-success">
+                            {% regroup item.missoes by bairro_grupo as grupos_bairros %}
 
-                                                <i class="bi bi-check-circle me-1"></i>
+                            {% for grupo_bairro in grupos_bairros %}
 
-                                                Realizada
+                                <div class="grupo-bairro">
 
-                                            </span>
 
-                                        <!-- STATUS NÃO REALIZADA -->
+                                    <!-- CABEÇALHO DO BAIRRO -->
 
-                                        {% elif missao.status_execucao == "NAO_REALIZADA" %}
+                                    <div class="bairro-header">
 
-                                            <span class="badge bg-danger">
+                                        <div class="d-flex
+                                                    justify-content-between
+                                                    align-items-center
+                                                    flex-wrap gap-2">
 
-                                                <i class="bi bi-x-circle me-1"></i>
+                                            <span class="bairro-nome">
 
-                                                Não realizada
+                                                <i class="bi bi-geo-alt-fill me-2"></i>
 
-                                            </span>
-
-                                        <!-- STATUS PENDENTE -->
-
-                                        {% else %}
-
-                                            <span class="badge bg-warning text-dark">
-
-                                                <i class="bi bi-clock me-1"></i>
-
-                                                Pendente
+                                                {{ grupo_bairro.grouper|default:"Bairro não informado" }}
 
                                             </span>
 
-                                        {% endif %}
+
+                                            <!-- CONTADOR POR BAIRRO -->
+
+                                            <span class="contador-bairro">
+
+                                                {{ grupo_bairro.list|length }}
+
+                                                {% if grupo_bairro.list|length == 1 %}
+
+                                                    missão
+
+                                                {% else %}
+
+                                                    missões
+
+                                                {% endif %}
+
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <!-- =====================
+                                         MISSÕES DO BAIRRO
+                                         ===================== -->
+
+                                    <div class="bairro-conteudo">
+
+                                        {% for missao in grupo_bairro.list %}
+
+                                            <div class="missao-card">
+
+
+                                                <!-- IDENTIFICAÇÃO E STATUS -->
+
+                                                <div class="d-flex flex-wrap
+                                                            justify-content-between
+                                                            align-items-center
+                                                            gap-2 mb-3">
+
+                                                    <strong class="missao-numero">
+
+                                                        Missão nº {{ missao.numero }}
+
+                                                    </strong>
+
+                                                    <div class="d-flex flex-wrap gap-2">
+
+
+                                                        <!-- PERÍODO -->
+
+                                                        <span class="badge bg-secondary">
+
+                                                            {{ missao.get_periodo_display }}
+
+                                                        </span>
+
+
+                                                        <!-- STATUS REALIZADA -->
+
+                                                        {% if missao.status_execucao == "REALIZADA" %}
+
+                                                            <span class="badge bg-success">
+
+                                                                <i class="bi bi-check-circle me-1"></i>
+
+                                                                Realizada
+
+                                                            </span>
+
+
+                                                        <!-- STATUS NÃO REALIZADA -->
+
+                                                        {% elif missao.status_execucao == "NAO_REALIZADA" %}
+
+                                                            <span class="badge bg-danger">
+
+                                                                <i class="bi bi-x-circle me-1"></i>
+
+                                                                Não realizada
+
+                                                            </span>
+
+
+                                                        <!-- STATUS PENDENTE -->
+
+                                                        {% else %}
+
+                                                            <span class="badge bg-warning text-dark">
+
+                                                                <i class="bi bi-clock me-1"></i>
+
+                                                                Pendente
+
+                                                            </span>
+
+                                                        {% endif %}
+
+                                                    </div>
+
+                                                </div>
+
+
+                                                <!-- =================
+                                                     LOCAL DA MISSÃO
+                                                     ================= -->
+
+                                                <p class="mb-1">
+
+                                                    <strong>Local:</strong>
+
+                                                    {% if missao.escola %}
+
+                                                        {{ missao.escola.nome }}
+
+                                                    {% else %}
+
+                                                        {{ missao.local }}
+
+                                                    {% endif %}
+
+                                                </p>
+
+
+                                                <!-- ENDEREÇO -->
+
+                                                {% if missao.endereco %}
+
+                                                    <p class="mb-1">
+
+                                                        <strong>Endereço:</strong>
+
+                                                        {{ missao.endereco }}
+
+                                                    </p>
+
+                                                {% elif missao.escola.endereco %}
+
+                                                    <p class="mb-1">
+
+                                                        <strong>Endereço:</strong>
+
+                                                        {{ missao.escola.endereco }}
+
+                                                    </p>
+
+                                                {% endif %}
+
+
+                                                <!-- TIPO DE MISSÃO -->
+
+                                                <p class="mb-1">
+
+                                                    <strong>Tipo:</strong>
+
+                                                    {{ missao.get_tipo_missao_display }}
+
+                                                </p>
+
+
+                                                <!-- HORÁRIO PROGRAMADO -->
+
+                                                <p class="mb-1">
+
+                                                    <strong>Horário:</strong>
+
+                                                    {% if missao.horario_inicio %}
+
+                                                        {{ missao.horario_inicio|time:"H:i" }}
+
+                                                    {% else %}
+
+                                                        —
+
+                                                    {% endif %}
+
+                                                    até
+
+                                                    {% if missao.horario_fim %}
+
+                                                        {{ missao.horario_fim|time:"H:i" }}
+
+                                                    {% else %}
+
+                                                        —
+
+                                                    {% endif %}
+
+                                                </p>
+
+
+                                                <!-- OBSERVAÇÕES -->
+
+                                                {% if missao.observacoes %}
+
+                                                    <p class="mb-2">
+
+                                                        <strong>Observações:</strong>
+
+                                                        {{ missao.observacoes }}
+
+                                                    </p>
+
+                                                {% endif %}
+
+
+                                                <!-- =================
+                                                     MISSÃO REALIZADA
+                                                     ================= -->
+
+                                                {% if missao.status_execucao == "REALIZADA" %}
+
+                                                    <div class="alert alert-success py-2 mt-3 mb-0">
+
+                                                        <i class="bi bi-check-circle me-1"></i>
+
+                                                        Esta missão já possui registro de execução.
+
+
+                                                        <!-- DADOS DE OUTRAS ATIVIDADES -->
+
+                                                        {% if not missao.escola and missao.outra_atividade %}
+
+                                                            <div class="small mt-2">
+
+                                                                <strong>Tipo de registro:</strong>
+
+                                                                Outra atividade
+
+                                                            </div>
+
+                                                            <div class="small mt-1">
+
+                                                                <strong>Data da realização:</strong>
+
+                                                                {{ missao.outra_atividade.data_atividade|date:"d/m/Y" }}
+
+                                                            </div>
+
+                                                            <div class="small">
+
+                                                                <strong>Horário da realização:</strong>
+
+                                                                {{ missao.outra_atividade.horario|time:"H:i" }}
+
+                                                            </div>
+
+                                                            <div class="small">
+
+                                                                <strong>Situação:</strong>
+
+                                                                {{ missao.outra_atividade.get_situacao_display }}
+
+                                                            </div>
+
+                                                        {% endif %}
+
+
+                                                        <!-- RESPONSÁVEL PELO REGISTRO -->
+
+                                                        {% if missao.registrado_por %}
+
+                                                            <div class="small mt-1">
+
+                                                                <strong>Registrado por:</strong>
+
+                                                                {{ missao.registrado_por.nome }}
+
+                                                            </div>
+
+                                                        {% endif %}
+
+
+                                                        <!-- DATA DO REGISTRO -->
+
+                                                        {% if missao.atualizado_execucao_em %}
+
+                                                            <div class="small">
+
+                                                                <strong>Registrado em:</strong>
+
+                                                                {{ missao.atualizado_execucao_em|date:"d/m/Y H:i" }}
+
+                                                            </div>
+
+                                                        {% endif %}
+
+                                                    </div>
+
+
+                                                <!-- =================
+                                                     MISSÃO NÃO REALIZADA
+                                                     ================= -->
+
+                                                {% elif missao.status_execucao == "NAO_REALIZADA" %}
+
+                                                    <div class="alert alert-danger py-2 mt-3 mb-0">
+
+                                                        <strong>
+
+                                                            <i class="bi bi-exclamation-circle me-1"></i>
+
+                                                            Missão não realizada
+
+                                                        </strong>
+
+
+                                                        <!-- JUSTIFICATIVA -->
+
+                                                        <div class="mt-2">
+
+                                                            <strong>Justificativa:</strong>
+
+                                                            {{ missao.motivo_nao_realizacao|linebreaksbr }}
+
+                                                        </div>
+
+
+                                                        <!-- RESPONSÁVEL -->
+
+                                                        {% if missao.registrado_por %}
+
+                                                            <div class="small mt-2">
+
+                                                                <strong>Registrado por:</strong>
+
+                                                                {{ missao.registrado_por.nome }}
+
+                                                            </div>
+
+                                                        {% endif %}
+
+
+                                                        <!-- DATA E HORÁRIO -->
+
+                                                        {% if missao.atualizado_execucao_em %}
+
+                                                            <div class="small">
+
+                                                                <strong>Em:</strong>
+
+                                                                {{ missao.atualizado_execucao_em|date:"d/m/Y H:i" }}
+
+                                                            </div>
+
+                                                        {% endif %}
+
+                                                    </div>
+
+
+                                                <!-- =================
+                                                     MISSÃO PENDENTE
+                                                     ================= -->
+
+                                                {% else %}
+
+                                                    {% if item.pode_registrar_visita or item.pode_registrar_outra_atividade %}
+
+                                                        <div class="d-flex flex-wrap gap-2 mt-3">
+
+
+                                                            <!-- MISSÃO ESCOLAR -->
+
+                                                            {% if missao.escola %}
+
+                                                                {% if item.pode_registrar_visita %}
+
+                                                                    <a
+                                                                        href="{% url 'visitas:cadastrar_visita' %}?missao={{ missao.pk }}"
+                                                                        class="btn btn-sm btn-primary">
+
+                                                                        <i class="bi bi-clipboard-check me-1"></i>
+
+                                                                        Registrar Visita
+
+                                                                    </a>
+
+                                                                {% endif %}
+
+
+                                                            <!-- MISSÃO NÃO ESCOLAR -->
+
+                                                            {% else %}
+
+                                                                {% if item.pode_registrar_outra_atividade %}
+
+                                                                    <a
+                                                                        href="{% url 'cartao_programa:registrar_outra_atividade' missao.pk %}"
+                                                                        class="btn btn-sm btn-primary">
+
+                                                                        <i class="bi bi-clipboard-check me-1"></i>
+
+                                                                        Registrar Atividade
+
+                                                                    </a>
+
+                                                                {% endif %}
+
+                                                            {% endif %}
+
+
+                                                            <!-- NÃO REALIZADA -->
+
+                                                            {% if item.pode_registrar_visita %}
+
+                                                                <button
+                                                                    type="button"
+                                                                    class="btn btn-sm btn-outline-danger"
+                                                                    data-bs-toggle="modal"
+                                                                    data-bs-target="#modalNaoRealizada{{ missao.pk }}">
+
+                                                                    <i class="bi bi-x-circle me-1"></i>
+
+                                                                    Não realizada
+
+                                                                </button>
+
+                                                            {% endif %}
+
+                                                        </div>
+
+
+                                                    <!-- MOTORISTA / SOMENTE CONSULTA -->
+
+                                                    {% else %}
+
+                                                        <div class="text-muted small mt-3">
+
+                                                            <i class="bi bi-eye me-1"></i>
+
+                                                            Missão disponível somente para consulta.
+
+                                                        </div>
+
+                                                    {% endif %}
+
+                                                {% endif %}
+
+                                            </div>
+
+                                        {% endfor %}
 
                                     </div>
 
                                 </div>
 
-                                <!-- =========================
-                                     LOCAL DA MISSÃO
-                                     ========================= -->
+                            {% endfor %}
 
-                                <p class="mb-1">
 
-                                    <strong>Local:</strong>
+                        <!-- NENHUMA MISSÃO CADASTRADA -->
 
-                                    {% if missao.escola %}
-
-                                        {{ missao.escola.nome }}
-
-                                    {% else %}
-
-                                        {{ missao.local }}
-
-                                    {% endif %}
-
-                                </p>
-
-                                <!-- ENDEREÇO -->
-
-                                {% if missao.endereco %}
-
-                                    <p class="mb-1">
-
-                                        <strong>Endereço:</strong>
-
-                                        {{ missao.endereco }}
-
-                                    </p>
-
-                                {% endif %}
-
-                                <!-- TIPO DE MISSÃO -->
-
-                                <p class="mb-1">
-
-                                    <strong>Tipo:</strong>
-
-                                    {{ missao.get_tipo_missao_display }}
-
-                                </p>
-
-                                <!-- HORÁRIO PROGRAMADO -->
-
-                                <p class="mb-1">
-
-                                    <strong>Horário:</strong>
-
-                                    {% if missao.horario_inicio %}
-
-                                        {{ missao.horario_inicio|time:"H:i" }}
-
-                                    {% else %}
-
-                                        —
-
-                                    {% endif %}
-
-                                    até
-
-                                    {% if missao.horario_fim %}
-
-                                        {{ missao.horario_fim|time:"H:i" }}
-
-                                    {% else %}
-
-                                        —
-
-                                    {% endif %}
-
-                                </p>
-
-                                <!-- OBSERVAÇÕES -->
-
-                                {% if missao.observacoes %}
-
-                                    <p class="mb-2">
-
-                                        <strong>Observações:</strong>
-
-                                        {{ missao.observacoes }}
-
-                                    </p>
-
-                                {% endif %}
-
-                                <!-- =========================
-                                     MISSÃO REALIZADA
-                                     ========================= -->
-
-                                {% if missao.status_execucao == "REALIZADA" %}
-
-                                    <div class="alert alert-success py-2 mt-3 mb-0">
-
-                                        <i class="bi bi-check-circle me-1"></i>
-
-                                        Esta missão já possui registro de execução.
-
-                                        <!-- DADOS DE OUTRAS ATIVIDADES -->
-
-                                        {% if not missao.escola and missao.outra_atividade %}
-
-                                            <div class="small mt-2">
-
-                                                <strong>Tipo de registro:</strong>
-
-                                                Outra atividade
-
-                                            </div>
-
-                                            <div class="small mt-1">
-
-                                                <strong>Data da realização:</strong>
-
-                                                {{ missao.outra_atividade.data_atividade|date:"d/m/Y" }}
-
-                                            </div>
-
-                                            <div class="small">
-
-                                                <strong>Horário da realização:</strong>
-
-                                                {{ missao.outra_atividade.horario|time:"H:i" }}
-
-                                            </div>
-
-                                            <div class="small">
-
-                                                <strong>Situação:</strong>
-
-                                                {{ missao.outra_atividade.get_situacao_display }}
-
-                                            </div>
-
-                                        {% endif %}
-
-                                        <!-- RESPONSÁVEL PELO REGISTRO -->
-
-                                        {% if missao.registrado_por %}
-
-                                            <div class="small mt-1">
-
-                                                <strong>Registrado por:</strong>
-
-                                                {{ missao.registrado_por.nome }}
-
-                                            </div>
-
-                                        {% endif %}
-
-                                        <!-- DATA DO REGISTRO -->
-
-                                        {% if missao.atualizado_execucao_em %}
-
-                                            <div class="small">
-
-                                                <strong>Registrado em:</strong>
-
-                                                {{ missao.atualizado_execucao_em|date:"d/m/Y H:i" }}
-
-                                            </div>
-
-                                        {% endif %}
-
-                                    </div>
-
-                                <!-- =========================
-                                     MISSÃO NÃO REALIZADA
-                                     ========================= -->
-
-                                {% elif missao.status_execucao == "NAO_REALIZADA" %}
-
-                                    <div class="alert alert-danger py-2 mt-3 mb-0">
-
-                                        <strong>
-
-                                            <i class="bi bi-exclamation-circle me-1"></i>
-
-                                            Missão não realizada
-
-                                        </strong>
-
-                                        <div class="mt-2">
-
-                                            <strong>Justificativa:</strong>
-
-                                            {{ missao.motivo_nao_realizacao|linebreaksbr }}
-
-                                        </div>
-
-                                        {% if missao.registrado_por %}
-
-                                            <div class="small mt-2">
-
-                                                <strong>Registrado por:</strong>
-
-                                                {{ missao.registrado_por.nome }}
-
-                                            </div>
-
-                                        {% endif %}
-
-                                        {% if missao.atualizado_execucao_em %}
-
-                                            <div class="small">
-
-                                                <strong>Em:</strong>
-
-                                                {{ missao.atualizado_execucao_em|date:"d/m/Y H:i" }}
-
-                                            </div>
-
-                                        {% endif %}
-
-                                    </div>
-
-                                <!-- =========================
-                                     MISSÃO PENDENTE
-                                     ========================= -->
-
-                                {% else %}
-
-                                    {% if item.pode_registrar_visita or item.pode_registrar_outra_atividade %}
-
-                                        <div class="d-flex flex-wrap gap-2 mt-3">
-
-                                            <!-- =================
-                                                 MISSÃO ESCOLAR
-                                                 ================= -->
-
-                                            {% if missao.escola %}
-
-                                                {% if item.pode_registrar_visita %}
-
-                                                    <a
-                                                        href="{% url 'visitas:cadastrar_visita' %}?missao={{ missao.pk }}"
-                                                        class="btn btn-sm btn-primary"
-                                                    >
-
-                                                        <i class="bi bi-clipboard-check me-1"></i>
-
-                                                        Registrar Visita
-
-                                                    </a>
-
-                                                {% endif %}
-
-                                            <!-- =================
-                                                 MISSÃO NÃO ESCOLAR
-                                                 ================= -->
-
-                                            {% else %}
-
-                                                {% if item.pode_registrar_outra_atividade %}
-
-                                                    <a
-                                                        href="{% url 'cartao_programa:registrar_outra_atividade' missao.pk %}"
-                                                        class="btn btn-sm btn-primary"
-                                                    >
-
-                                                        <i class="bi bi-clipboard-check me-1"></i>
-
-                                                        Registrar Atividade
-
-                                                    </a>
-
-                                                {% endif %}
-
-                                            {% endif %}
-
-                                            <!-- =================
-                                                 NÃO REALIZADA
-                                                 ================= -->
-
-                                            {% if item.pode_registrar_visita %}
-
-                                                <button
-                                                    type="button"
-                                                    class="btn btn-sm btn-outline-danger"
-                                                    data-bs-toggle="modal"
-                                                    data-bs-target="#modalNaoRealizada{{ missao.pk }}"
-                                                >
-
-                                                    <i class="bi bi-x-circle me-1"></i>
-
-                                                    Não realizada
-
-                                                </button>
-
-                                            {% endif %}
-
-                                        </div>
-
-                                    <!-- MOTORISTA / SOMENTE CONSULTA -->
-
-                                    {% else %}
-
-                                        <div class="text-muted small mt-3">
-
-                                            <i class="bi bi-eye me-1"></i>
-
-                                            Missão disponível somente para consulta.
-
-                                        </div>
-
-                                    {% endif %}
-
-                                {% endif %}
-
-                            </div>
-
-                        {% empty %}
+                        {% else %}
 
                             <div class="alert alert-light border">
 
@@ -634,13 +994,16 @@
 
                             </div>
 
-                        {% endfor %}
+                        {% endif %}
 
                     </div>
 
                 </div>
 
             </div>
+
+
+        <!-- NENHUM CARTÃO PROGRAMA -->
 
         {% empty %}
 
@@ -656,7 +1019,262 @@
 
     </div>
 
+
+    <!-- =================================================
+         PAGINAÇÃO DOS CARTÕES PROGRAMA
+         ================================================= -->
+
+    {% if page_obj.has_other_pages %}
+
+        <div class="meu-cartao-paginacao">
+
+            <nav aria-label="Paginação dos meus Cartões Programa">
+
+                <ul class="pagination justify-content-center
+                           flex-wrap mb-3">
+
+
+                    <!-- PRIMEIRA PÁGINA -->
+
+                    {% if page_obj.has_previous %}
+
+                        <li class="page-item">
+
+                            <a class="page-link"
+                               href="?page=1"
+                               title="Primeira página"
+                               aria-label="Primeira página">
+
+                                &laquo;
+
+                            </a>
+
+                        </li>
+
+                    {% else %}
+
+                        <li class="page-item disabled">
+
+                            <span class="page-link"
+                                  title="Primeira página"
+                                  aria-label="Primeira página"
+                                  aria-disabled="true">
+
+                                &laquo;
+
+                            </span>
+
+                        </li>
+
+                    {% endif %}
+
+
+                    <!-- PÁGINA ANTERIOR -->
+
+                    {% if page_obj.has_previous %}
+
+                        <li class="page-item">
+
+                            <a class="page-link"
+                               href="?page={{ page_obj.previous_page_number }}"
+                               title="Página anterior"
+                               aria-label="Página anterior">
+
+                                &lsaquo;
+
+                            </a>
+
+                        </li>
+
+                    {% else %}
+
+                        <li class="page-item disabled">
+
+                            <span class="page-link"
+                                  title="Página anterior"
+                                  aria-label="Página anterior"
+                                  aria-disabled="true">
+
+                                &lsaquo;
+
+                            </span>
+
+                        </li>
+
+                    {% endif %}
+
+
+                    <!-- NUMERAÇÃO DAS PÁGINAS -->
+
+                    {% for pagina in paginas %}
+
+                        {% if pagina == page_obj.paginator.ELLIPSIS %}
+
+                            <li class="page-item disabled">
+
+                                <span class="page-link">
+
+                                    {{ pagina }}
+
+                                </span>
+
+                            </li>
+
+                        {% elif pagina == page_obj.number %}
+
+                            <li class="page-item active"
+                                aria-current="page">
+
+                                <span class="page-link">
+
+                                    {{ pagina }}
+
+                                </span>
+
+                            </li>
+
+                        {% else %}
+
+                            <li class="page-item">
+
+                                <a class="page-link"
+                                   href="?page={{ pagina }}"
+                                   title="Página {{ pagina }}"
+                                   aria-label="Página {{ pagina }}">
+
+                                    {{ pagina }}
+
+                                </a>
+
+                            </li>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+
+                    <!-- PRÓXIMA PÁGINA -->
+
+                    {% if page_obj.has_next %}
+
+                        <li class="page-item">
+
+                            <a class="page-link"
+                               href="?page={{ page_obj.next_page_number }}"
+                               title="Próxima página"
+                               aria-label="Próxima página">
+
+                                &rsaquo;
+
+                            </a>
+
+                        </li>
+
+                    {% else %}
+
+                        <li class="page-item disabled">
+
+                            <span class="page-link"
+                                  title="Próxima página"
+                                  aria-label="Próxima página"
+                                  aria-disabled="true">
+
+                                &rsaquo;
+
+                            </span>
+
+                        </li>
+
+                    {% endif %}
+
+
+                    <!-- ÚLTIMA PÁGINA -->
+
+                    {% if page_obj.has_next %}
+
+                        <li class="page-item">
+
+                            <a class="page-link"
+                               href="?page={{ page_obj.paginator.num_pages }}"
+                               title="Última página"
+                               aria-label="Última página">
+
+                                &raquo;
+
+                            </a>
+
+                        </li>
+
+                    {% else %}
+
+                        <li class="page-item disabled">
+
+                            <span class="page-link"
+                                  title="Última página"
+                                  aria-label="Última página"
+                                  aria-disabled="true">
+
+                                &raquo;
+
+                            </span>
+
+                        </li>
+
+                    {% endif %}
+
+                </ul>
+
+            </nav>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- =================================================
+         CONTADOR DE REGISTROS
+         ================================================= -->
+
+    {% if total_cartoes %}
+
+        <div class="text-center text-muted small mt-3 mb-3">
+
+            Exibindo
+
+            {% if page_obj.start_index == page_obj.end_index %}
+
+                <strong>{{ page_obj.start_index }}</strong>
+
+            {% else %}
+
+                <strong>{{ page_obj.start_index }}</strong>
+
+                a
+
+                <strong>{{ page_obj.end_index }}</strong>
+
+            {% endif %}
+
+            de
+
+            <strong>{{ total_cartoes }}</strong>
+
+            {% if total_cartoes == 1 %}
+
+                Cartão Programa
+
+            {% else %}
+
+                Cartões Programa
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
 </div>
+
 
 <!-- =====================================================
      MODAIS DE JUSTIFICATIVA
@@ -671,12 +1289,11 @@
         {% if missao.status_execucao == "PENDENTE" and item.pode_registrar_visita %}
 
             <div
-                class="modal fade"
+                class="modal fade modal-nao-realizada"
                 id="modalNaoRealizada{{ missao.pk }}"
                 tabindex="-1"
                 aria-labelledby="tituloModalNaoRealizada{{ missao.pk }}"
-                aria-hidden="true"
-            >
+                aria-hidden="true">
 
                 <div class="modal-dialog modal-dialog-centered">
 
@@ -684,20 +1301,18 @@
 
                         <form
                             method="post"
-                            action="{% url 'cartao_programa:registrar_missao_nao_realizada' missao.pk %}"
-                        >
+                            action="{% url 'cartao_programa:registrar_missao_nao_realizada' missao.pk %}">
 
                             {% csrf_token %}
 
+
                             <!-- CABEÇALHO DO MODAL -->
 
-                            <div class="modal-header text-white"
-                                 style="background-color: #092B49;">
+                            <div class="modal-header text-white">
 
                                 <h5
                                     class="modal-title"
-                                    id="tituloModalNaoRealizada{{ missao.pk }}"
-                                >
+                                    id="tituloModalNaoRealizada{{ missao.pk }}">
 
                                     Justificar missão não realizada
 
@@ -707,10 +1322,12 @@
                                     type="button"
                                     class="btn-close btn-close-white"
                                     data-bs-dismiss="modal"
-                                    aria-label="Fechar"
-                                ></button>
+                                    aria-label="Fechar">
+
+                                </button>
 
                             </div>
+
 
                             <!-- CONTEÚDO DO MODAL -->
 
@@ -740,10 +1357,23 @@
 
                                 </p>
 
+
+                                <!-- BAIRRO DA MISSÃO -->
+
+                                <p class="small text-muted">
+
+                                    <i class="bi bi-geo-alt me-1"></i>
+
+                                    {{ missao.bairro_grupo|default:"Bairro não informado" }}
+
+                                </p>
+
+
+                                <!-- JUSTIFICATIVA -->
+
                                 <label
                                     for="motivo{{ missao.pk }}"
-                                    class="form-label fw-semibold"
-                                >
+                                    class="form-label fw-semibold">
 
                                     Motivo da não realização
 
@@ -758,8 +1388,7 @@
                                     rows="4"
                                     maxlength="3000"
                                     required
-                                    placeholder="Descreva por que a missão não pôde ser realizada."
-                                ></textarea>
+                                    placeholder="Descreva por que a missão não pôde ser realizada."></textarea>
 
                                 <div class="form-text">
 
@@ -770,6 +1399,7 @@
 
                             </div>
 
+
                             <!-- BOTÕES DO MODAL -->
 
                             <div class="modal-footer">
@@ -777,8 +1407,7 @@
                                 <button
                                     type="button"
                                     class="btn btn-outline-secondary"
-                                    data-bs-dismiss="modal"
-                                >
+                                    data-bs-dismiss="modal">
 
                                     Voltar
 
@@ -786,8 +1415,7 @@
 
                                 <button
                                     type="submit"
-                                    class="btn btn-danger"
-                                >
+                                    class="btn btn-danger">
 
                                     Confirmar não realização
 

@@ -3,18 +3,27 @@ from functools import wraps
 from django import forms as django_forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction, IntegrityError
-from django.db.models import Case, When, Value, IntegerField, Prefetch
 from django.db.models.deletion import ProtectedError
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST, require_http_methods
-
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.paginator import Paginator
 from visitas.models import RondaVisita
 from visitas.periodos import horario_compativel
 from usuarios.models import Usuario
+
+from django.db.models import (
+    Case,
+    When,
+    Value,
+    IntegerField,
+    Prefetch,
+    F,
+    CharField,
+)
 
 from .models import (
     Equipe,
@@ -1351,7 +1360,33 @@ def visualizar_cartao(request, plantao_id):
         MissaoCartao.objects
         .filter(cartao=cartao)
         .select_related("viatura", "escola")
-        .order_by("numero")
+        .annotate(
+            ordem_local=Case(
+                When(
+                    escola__isnull=True,
+                    then=Value(2)
+                ),
+                When(
+                    escola__bairro__isnull=True,
+                    then=Value(1)
+                ),
+                When(
+                    escola__bairro="",
+                    then=Value(1)
+                ),
+                default=Value(0),
+                output_field=IntegerField(),
+            )
+        )
+        .order_by(
+            "viatura__identificacao",
+            "viatura_id",
+            "ordem_local",
+            "escola__bairro",
+            "escola__nome",
+            "numero",
+            "pk",
+        )
         if cartao is not None
         else MissaoCartao.objects.none()
     )
@@ -1689,45 +1724,115 @@ def excluir_cartao(request, pk):
 
 
 # =====================================================
-
-# MISSÕES - LISTAR
-
+# MISSÕES - LISTAR POR VIATURA E BAIRRO
 # =====================================================
 
 @acesso_gestao_equipes
 def listar_missoes(request, plantao_id):
-    plantao = get_object_or_404(Plantao, pk=plantao_id)
-    cartao = _garantir_cartao(request, plantao) if fluxo_cartao_ativo(request) else (
-        CartaoPrograma.objects.filter(plantao=plantao).first()
+
+    plantao = get_object_or_404(
+        Plantao,
+        pk=plantao_id
     )
+
+    cartao = (
+        _garantir_cartao(request, plantao)
+        if fluxo_cartao_ativo(request)
+        else CartaoPrograma.objects.filter(
+            plantao=plantao
+        ).first()
+    )
+
+    # =================================================
+    # VERIFICAR EXISTÊNCIA DO CARTÃO PROGRAMA
+    # =================================================
 
     if cartao is None:
-        # Quando há vários coordenadores, somente a escolha explícita
-        # permite identificar o responsável correto.
+
         if fluxo_cartao_ativo(request):
+
             messages.warning(
                 request,
-                "Selecione o coordenador responsável para iniciar as missões. "
-                "Isso é necessário somente quando há mais de um coordenador ativo "
+                "Selecione o coordenador responsável "
+                "para iniciar as missões. "
+                "Isso é necessário somente quando há "
+                "mais de um coordenador ativo "
                 "ou nenhum coordenador identificado.",
             )
+
         else:
-            messages.info(request, "Antes de cadastrar missões, crie o Cartão Programa deste plantão.")
+
+            messages.info(
+                request,
+                "Antes de cadastrar missões, "
+                "crie o Cartão Programa deste plantão."
+            )
+
         return redirecionar_fluxo(
-            request, "cartao_programa:criar_cartao", plantao_id=plantao.pk
+            request,
+            "cartao_programa:criar_cartao",
+            plantao_id=plantao.pk
         )
 
+    # =================================================
+    # CONSULTAR E ORDENAR MISSÕES
+    # =================================================
+
     missoes = (
-        MissaoCartao.objects.filter(cartao=cartao)
+        MissaoCartao.objects
+        .filter(cartao=cartao)
         .select_related("viatura", "escola")
-        .order_by("numero")
+        .annotate(
+            ordem_local=Case(
+
+                # Missões sem escola ficam no final.
+                When(
+                    escola__isnull=True,
+                    then=Value(2)
+                ),
+
+                # Escolas sem bairro informado.
+                When(
+                    escola__bairro__isnull=True,
+                    then=Value(1)
+                ),
+
+                When(
+                    escola__bairro="",
+                    then=Value(1)
+                ),
+
+                # Escolas com bairro informado.
+                default=Value(0),
+
+                output_field=IntegerField(),
+            )
+        )
+        .order_by(
+            "viatura__identificacao",
+            "viatura_id",
+            "ordem_local",
+            "escola__bairro",
+            "escola__nome",
+            "numero",
+            "pk",
+        )
     )
-    return render(request, "cartao_programa/missoes/listar.html", {
-        "plantao": plantao,
-        "cartao": cartao,
-        "missoes": missoes,
-        "fluxo_cartao": fluxo_cartao_ativo(request),
-    })
+
+    # =================================================
+    # RENDERIZAR PÁGINA
+    # =================================================
+
+    return render(
+        request,
+        "cartao_programa/missoes/listar.html",
+        {
+            "plantao": plantao,
+            "cartao": cartao,
+            "missoes": missoes,
+            "fluxo_cartao": fluxo_cartao_ativo(request),
+        }
+    )
 
 # =====================================================
 
@@ -1924,7 +2029,10 @@ def criar_missoes_em_lote(request, plantao_id):
 
     if request.method == "POST" and form.is_valid():
         dados = form.cleaned_data
-        escolas = list(dados["escolas"].order_by("nome"))
+        escolas = list(dados["escolas"].order_by(
+            "bairro",
+            "nome",
+            "pk"))
 
         try:
             # Serializa os cadastros em lote para evitar números
@@ -1988,11 +2096,14 @@ def criar_missoes_em_lote(request, plantao_id):
     )
 
 # =====================================================
-# LISTAR CARTÕES PROGRAMA
+# LISTAR CARTÕES PROGRAMA COM PAGINAÇÃO
 # =====================================================
 
 @acesso_gestao_equipes
 def listar_cartoes(request):
+
+    # Consultar os cartões do mais recente
+    # para o mais antigo.
 
     cartoes = (
         CartaoPrograma.objects
@@ -2000,11 +2111,39 @@ def listar_cartoes(request):
         .order_by("-plantao__data", "-pk")
     )
 
+    # =================================================
+    # PAGINAÇÃO
+    # =================================================
+
+    # Exibir 10 cartões por página.
+
+    paginator = Paginator(cartoes, 10)
+
+    numero_pagina = request.GET.get("page", 1)
+
+    page_obj = paginator.get_page(numero_pagina)
+
+    # Limitar a quantidade de números exibidos
+    # nos controles de paginação.
+
+    paginas = paginator.get_elided_page_range(
+        number=page_obj.number,
+        on_each_side=2,
+        on_ends=1,
+    )
+
+    # =================================================
+    # RENDERIZAÇÃO
+    # =================================================
+
     return render(
         request,
         "cartao_programa/cartoes/listar.html",
         {
-            "cartoes": cartoes
+            "cartoes": page_obj,
+            "page_obj": page_obj,
+            "paginas": paginas,
+            "total_cartoes": paginator.count,
         }
     )
 
@@ -2140,12 +2279,16 @@ def meu_cartao_programa(request):
     """
     Exibe somente os cartões e as missões
     correspondentes às viaturas nas quais
-    o GCM está escalado.
+    o GCM está escalado, com paginação.
     """
 
     usuario = obter_gcm_logado(request)
 
-    escalas = list(
+    # =====================================================
+    # CONSULTAR ESCALAS DO GCM
+    # =====================================================
+
+    escalas_queryset = (
         EfetivoViatura.objects.filter(
             gcm=usuario,
             viatura__plantao__cartao_programa__isnull=False,
@@ -2160,11 +2303,34 @@ def meu_cartao_programa(request):
             "-viatura__plantao__data",
             "-viatura__plantao_id",
             "viatura__identificacao",
+            "-pk",
         )
     )
 
-    # Consulta somente missões pertencentes
-    # às viaturas efetivamente escaladas.
+    # =====================================================
+    # PAGINAÇÃO
+    # =====================================================
+
+    paginator = Paginator(escalas_queryset, 10)
+
+    numero_pagina = request.GET.get("page", 1)
+
+    page_obj = paginator.get_page(numero_pagina)
+
+    paginas = paginator.get_elided_page_range(
+        number=page_obj.number,
+        on_each_side=2,
+        on_ends=1,
+    )
+
+    # Carrega somente as escalas da página atual.
+
+    escalas = list(page_obj.object_list)
+
+    # =====================================================
+    # CONSULTAR MISSÕES
+    # =====================================================
+
     viatura_ids = [
         escala.viatura_id
         for escala in escalas
@@ -2183,13 +2349,54 @@ def meu_cartao_programa(request):
             "viatura",
             "cartao",
         )
+        .annotate(
+            ordem_local=Case(
+                When(
+                    escola__isnull=True,
+                    then=Value(2)
+                ),
+                When(
+                    escola__bairro__isnull=True,
+                    then=Value(1)
+                ),
+                When(
+                    escola__bairro="",
+                    then=Value(1)
+                ),
+                default=Value(0),
+                output_field=IntegerField(),
+            ),
+            bairro_grupo=Case(
+                When(
+                    escola__isnull=True,
+                    then=Value("Outras localidades")
+                ),
+                When(
+                    escola__bairro__isnull=True,
+                    then=Value("Bairro não informado")
+                ),
+                When(
+                    escola__bairro="",
+                    then=Value("Bairro não informado")
+                ),
+                default=F("escola__bairro"),
+                output_field=CharField(),
+            )
+        )
         .order_by(
-            "numero"
+            "viatura_id",
+            "ordem_local",
+            "bairro_grupo",
+            "escola__nome",
+            "numero",
+            "pk",
         )
     )
 
-    # Agrupa as missões por viatura e plantão,
-    # evitando exibir missões de outros efetivos.
+    # =====================================================
+    # AGRUPAR MISSÕES POR VIATURA
+    # =====================================================
+
     missoes_por_viatura = {}
 
     for missao in missoes:
@@ -2205,6 +2412,10 @@ def meu_cartao_programa(request):
             []
         ).append(missao)
 
+    # =====================================================
+    # MONTAR CARTÕES DO GCM
+    # =====================================================
+
     cartoes_gcm = []
 
     for escala in escalas:
@@ -2212,28 +2423,39 @@ def meu_cartao_programa(request):
         viatura = escala.viatura
 
         cartoes_gcm.append({
+
             "escala": escala,
+
             "viatura": viatura,
+
             "plantao": viatura.plantao,
+
             "cartao": (
                 viatura.plantao.cartao_programa
             ),
+
             "missoes": missoes_por_viatura.get(
                 viatura.pk,
                 []
             ),
+
             "pode_registrar_visita": (
                 escala.funcao in ["C", "P1", "P2"]
             ),
+
             "pode_registrar_outra_atividade": (
                 escala.funcao in ["C", "P1", "P2"]
             ),
-                
-           
+
             "pode_registrar_km": (
                 escala.funcao in ["C", "M"]
             ),
+
         })
+
+    # =====================================================
+    # RENDERIZAR PÁGINA
+    # =====================================================
 
     return render(
         request,
@@ -2241,6 +2463,9 @@ def meu_cartao_programa(request):
         {
             "usuario": usuario,
             "cartoes_gcm": cartoes_gcm,
+            "page_obj": page_obj,
+            "paginas": paginas,
+            "total_cartoes": paginator.count,
         }
     )
 

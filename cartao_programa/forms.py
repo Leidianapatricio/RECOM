@@ -960,33 +960,73 @@ class MissoesEmLoteForm(forms.Form):
     )
 
     def __init__(self, *args, **kwargs):
+
         self.cartao = kwargs.pop("cartao", None)
+
         super().__init__(*args, **kwargs)
 
+        # =================================================
+        # VIATURAS DO PLANTÃO
+        # =================================================
+
         if self.cartao is not None:
+
             self.fields["viatura"].queryset = (
-                ViaturaPlantao.objects.filter(plantao=self.cartao.plantao)
+                ViaturaPlantao.objects.filter(
+                    plantao=self.cartao.plantao
+                )
                 .order_by("identificacao")
             )
 
-        # Em um POST, o polo selecionado determina quais escolas podem ser
-        # validadas. Nunca confiar apenas na filtragem feita pelo navegador.
+        # =================================================
+        # IDENTIFICAR O POLO SELECIONADO
+        # =================================================
+
         polo = None
+
         if self.is_bound:
-            polo = self.data.get(self.add_prefix("polo"))
+
+            polo = self.data.get(
+                self.add_prefix("polo")
+            )
+
         else:
+
             polo = self.initial.get("polo")
 
         try:
+
             polo_numero = int(polo)
+
         except (TypeError, ValueError):
+
             polo_numero = None
 
-        polos_validos = {numero for numero, _ in Escola.POLO_CHOICES}
+        # =================================================
+        # VALIDAR O POLO
+        # =================================================
+
+        polos_validos = {
+            numero
+            for numero, _ in Escola.POLO_CHOICES
+        }
+
+        # =================================================
+        # ESCOLAS ORDENADAS POR BAIRRO E NOME
+        # =================================================
+
         if polo_numero in polos_validos:
+
             self.fields["escolas"].queryset = (
-                Escola.objects.filter(polo=polo_numero, ativa=True)
-                .order_by("nome")
+                Escola.objects.filter(
+                    polo=polo_numero,
+                    ativa=True
+                )
+                .order_by(
+                    "bairro",
+                    "nome",
+                    "pk"
+                )
             )
 
     def clean(self):
