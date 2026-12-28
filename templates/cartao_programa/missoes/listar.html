@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block content %}
@@ -37,7 +38,7 @@
     .linha-viatura td {
         background-color: #173e5b !important;
         color: #ffffff !important;
-        padding: 12px 16px;
+        padding: 14px 16px;
         border: 0;
     }
 
@@ -53,13 +54,38 @@
     }
 
     /* =================================================
+       AGRUPAMENTO POR TURNO
+       ================================================= */
+
+    .linha-turno td {
+        background-color: #315d7c !important;
+        color: #ffffff !important;
+        padding: 12px 20px;
+        border-top: 2px solid #ffffff;
+        border-bottom: 1px solid #315d7c;
+    }
+
+    .titulo-turno {
+        font-size: 14px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .contador-turno {
+        font-size: 12px;
+        font-weight: 500;
+        color: #ffffff;
+    }
+
+    /* =================================================
        AGRUPAMENTO POR BAIRRO
        ================================================= */
 
     .linha-bairro td {
         background-color: #e7eef4 !important;
         color: #092B49 !important;
-        padding: 12px 16px;
+        padding: 12px 24px;
         border-bottom: 1px solid #d5dfe8;
         border-top: 1px solid #d5dfe8;
     }
@@ -110,11 +136,13 @@
             font-size: 14px;
         }
 
+        .titulo-turno,
         .titulo-bairro {
             font-size: 13px;
         }
 
         .contador-bairro,
+        .contador-turno,
         .contador-viatura {
             font-size: 11px;
         }
@@ -123,6 +151,13 @@
             padding: 10px;
         }
 
+        .linha-turno td {
+            padding: 10px 14px;
+        }
+
+        .linha-bairro td {
+            padding: 10px 18px;
+        }
     }
 
 </style>
@@ -161,8 +196,6 @@
 
         <div class="d-flex flex-wrap gap-2">
 
-            <!-- VOLTAR -->
-
             <a href="{% url 'cartao_programa:visualizar_cartao' plantao.pk %}"
                class="btn btn-outline-secondary">
 
@@ -172,8 +205,6 @@
 
             </a>
 
-            <!-- ADICIONAR POR POLO -->
-
             <a href="{% url 'cartao_programa:criar_missoes_em_lote' plantao.pk %}"
                class="btn btn-warning">
 
@@ -182,8 +213,6 @@
                 Adicionar por Polo
 
             </a>
-
-            <!-- NOVA MISSÃO INDIVIDUAL -->
 
             <a href="{% url 'cartao_programa:criar_missao' plantao.pk %}"
                class="btn text-white"
@@ -209,56 +238,38 @@
 
             <div class="row g-3 align-items-center">
 
-                <!-- DATA -->
-
                 <div class="col-md-4">
 
                     <div class="text-muted small">
-
                         Data do plantão
-
                     </div>
 
                     <div class="fw-semibold">
-
                         {{ plantao.data|date:"d/m/Y" }}
-
                     </div>
 
                 </div>
 
-                <!-- COORDENADOR -->
-
                 <div class="col-md-4">
 
                     <div class="text-muted small">
-
                         Coordenador responsável
-
                     </div>
 
                     <div class="fw-semibold">
-
                         {{ cartao.coordenador.nome|default:"Não informado" }}
-
                     </div>
 
                 </div>
 
-                <!-- TOTAL DE MISSÕES -->
-
                 <div class="col-md-4">
 
                     <div class="text-muted small">
-
                         Total de missões
-
                     </div>
 
                     <div class="fw-semibold">
-
                         {{ missoes|length }}
-
                     </div>
 
                 </div>
@@ -275,8 +286,6 @@
 
     <div class="card border-0 recom-missoes-card">
 
-        <!-- CABEÇALHO AZUL-MARINHO -->
-
         <div class="card-header py-3">
 
             <h5 class="mb-0 text-white">
@@ -288,8 +297,6 @@
             </h5>
 
         </div>
-
-        <!-- TABELA -->
 
         <div class="card-body p-0">
 
@@ -323,15 +330,13 @@
 
                         {% if missoes %}
 
-                            <!-- ==================================
-                                 AGRUPAR MISSÕES POR VIATURA
-                                 ================================== -->
+                            <!-- ============================= -->
+                            <!-- AGRUPAMENTO POR VIATURA -->
+                            <!-- ============================= -->
 
                             {% regroup missoes by viatura as grupos_viaturas %}
 
                             {% for grupo_viatura in grupos_viaturas %}
-
-                                <!-- CABEÇALHO DA VIATURA -->
 
                                 <tr class="linha-viatura">
 
@@ -355,13 +360,9 @@
                                                 {{ grupo_viatura.list|length }}
 
                                                 {% if grupo_viatura.list|length == 1 %}
-
                                                     missão
-
                                                 {% else %}
-
                                                     missões
-
                                                 {% endif %}
 
                                             </span>
@@ -372,17 +373,15 @@
 
                                 </tr>
 
-                                <!-- ==============================
-                                     AGRUPAR MISSÕES POR BAIRRO
-                                     ============================== -->
+                                <!-- ============================= -->
+                                <!-- AGRUPAMENTO POR TURNO -->
+                                <!-- ============================= -->
 
-                                {% regroup grupo_viatura.list by escola.bairro as grupos_bairros %}
+                                {% regroup grupo_viatura.list by periodo as grupos_turnos %}
 
-                                {% for grupo_bairro in grupos_bairros %}
+                                {% for grupo_turno in grupos_turnos %}
 
-                                    <!-- CABEÇALHO DO BAIRRO -->
-
-                                    <tr class="linha-bairro">
+                                    <tr class="linha-turno">
 
                                         <td colspan="7">
 
@@ -391,40 +390,50 @@
                                                         align-items-center
                                                         flex-wrap gap-2">
 
-                                                <span class="titulo-bairro">
+                                                <span class="titulo-turno">
 
-                                                    <i class="bi bi-geo-alt-fill me-2"></i>
+                                                    {% if grupo_turno.grouper == "MANHA" %}
 
-                                                    {% if grupo_bairro.grouper %}
+                                                        <i class="bi bi-sunrise me-2"></i>
 
-                                                        {{ grupo_bairro.grouper }}
+                                                        Manhã
 
-                                                    {% elif grupo_bairro.list.0.escola %}
+                                                    {% elif grupo_turno.grouper == "TARDE" %}
 
-                                                        Bairro não informado
+                                                        <i class="bi bi-sun me-2"></i>
+
+                                                        Tarde
+
+                                                    {% elif grupo_turno.grouper == "INTEGRAL" %}
+
+                                                        <i class="bi bi-clock me-2"></i>
+
+                                                        Integral
+
+                                                    {% elif grupo_turno.grouper == "NOITE" %}
+
+                                                        <i class="bi bi-moon-stars me-2"></i>
+
+                                                        Noite
 
                                                     {% else %}
 
-                                                        Outras localidades
+                                                        <i class="bi bi-clock me-2"></i>
+
+                                                        {{ grupo_turno.list.0.get_periodo_display|default:"Turno não informado" }}
 
                                                     {% endif %}
 
                                                 </span>
 
-                                                <!-- TOTAL DE MISSÕES DO BAIRRO -->
+                                                <span class="contador-turno">
 
-                                                <span class="contador-bairro">
+                                                    {{ grupo_turno.list|length }}
 
-                                                    {{ grupo_bairro.list|length }}
-
-                                                    {% if grupo_bairro.list|length == 1 %}
-
+                                                    {% if grupo_turno.list|length == 1 %}
                                                         missão
-
                                                     {% else %}
-
                                                         missões
-
                                                     {% endif %}
 
                                                 </span>
@@ -435,175 +444,219 @@
 
                                     </tr>
 
-                                    <!-- ==========================
-                                         MISSÕES DO BAIRRO
-                                         ========================== -->
+                                    <!-- ============================= -->
+                                    <!-- AGRUPAMENTO POR BAIRRO -->
+                                    <!-- DENTRO DE CADA TURNO -->
+                                    <!-- ============================= -->
 
-                                    {% for missao in grupo_bairro.list %}
+                                    {% regroup grupo_turno.list by bairro_grupo as grupos_bairros %}
 
-                                        <tr class="linha-missao">
+                                    {% for grupo_bairro in grupos_bairros %}
 
-                                            <!-- NÚMERO DA MISSÃO -->
+                                        <tr class="linha-bairro">
 
-                                            <td class="ps-3 fw-semibold">
+                                            <td colspan="7">
 
-                                                {{ missao.numero }}
+                                                <div class="d-flex
+                                                            justify-content-between
+                                                            align-items-center
+                                                            flex-wrap gap-2">
 
-                                            </td>
+                                                    <span class="titulo-bairro">
 
-                                            <!-- VIATURA RESPONSÁVEL -->
+                                                        <i class="bi bi-geo-alt-fill me-2"></i>
 
-                                            <td>
-
-                                                <span class="badge bg-secondary">
-
-                                                    <i class="bi bi-truck me-1"></i>
-
-                                                    {{ missao.viatura.identificacao }}
-
-                                                </span>
-
-                                            </td>
-
-                                            <!-- TIPO DE MISSÃO -->
-
-                                            <td>
-
-                                                {{ missao.get_tipo_missao_display }}
-
-                                            </td>
-
-                                            <!-- ESCOLA OU LOCAL -->
-
-                                            <td>
-
-                                                {% if missao.escola %}
-
-                                                    <div class="fw-semibold">
-
-                                                        {{ missao.escola.nome }}
-
-                                                    </div>
-
-                                                    {% if missao.local %}
-
-                                                        <div class="text-muted small">
-
-                                                            {{ missao.local }}
-
-                                                        </div>
-
-                                                    {% endif %}
-
-                                                {% elif missao.local %}
-
-                                                    <div class="fw-semibold">
-
-                                                        {{ missao.local }}
-
-                                                    </div>
-
-                                                {% else %}
-
-                                                    <span class="text-muted">
-
-                                                        Não informado
+                                                        {{ grupo_bairro.grouper|default:"Bairro não informado" }}
 
                                                     </span>
 
-                                                {% endif %}
+                                                    <span class="contador-bairro">
 
-                                                <!-- ENDEREÇO -->
+                                                        {{ grupo_bairro.list|length }}
 
-                                                {% if missao.endereco %}
+                                                        {% if grupo_bairro.list|length == 1 %}
+                                                            missão
+                                                        {% else %}
+                                                            missões
+                                                        {% endif %}
 
-                                                    <div class="text-muted small mt-1">
-
-                                                        <i class="bi bi-geo-alt me-1"></i>
-
-                                                        {{ missao.endereco }}
-
-                                                    </div>
-
-                                                {% endif %}
-
-                                            </td>
-
-                                            <!-- PERÍODO -->
-
-                                            <td>
-
-                                                {{ missao.get_periodo_display }}
-
-                                            </td>
-
-                                            <!-- HORÁRIOS -->
-
-                                            <td class="missao-horario">
-
-                                                {% if missao.horario_inicio %}
-
-                                                    {{ missao.horario_inicio|time:"H:i" }}
-
-                                                {% else %}
-
-                                                    --
-
-                                                {% endif %}
-
-                                                <span class="text-muted">
-
-                                                    às
-
-                                                </span>
-
-                                                {% if missao.horario_fim %}
-
-                                                    {{ missao.horario_fim|time:"H:i" }}
-
-                                                {% else %}
-
-                                                    --
-
-                                                {% endif %}
-
-                                            </td>
-
-                                            <!-- AÇÕES -->
-
-                                            <td class="missao-acoes">
-
-                                                <div class="d-flex
-                                                            justify-content-center
-                                                            gap-2">
-
-                                                    <!-- EDITAR MISSÃO -->
-
-                                                    <a href="{% url 'cartao_programa:editar_missao' plantao.pk missao.pk %}"
-                                                       class="btn btn-sm btn-outline-primary"
-                                                       title="Editar missão"
-                                                       aria-label="Editar missão {{ missao.numero }}">
-
-                                                        <i class="bi bi-pencil-square"></i>
-
-                                                    </a>
-
-                                                    <!-- EXCLUIR MISSÃO -->
-
-                                                    <a href="{% url 'cartao_programa:remover_missao' plantao.pk missao.pk %}"
-                                                       class="btn btn-sm btn-outline-danger"
-                                                       title="Remover missão"
-                                                       aria-label="Remover missão {{ missao.numero }}">
-
-                                                        <i class="bi bi-trash"></i>
-
-                                                    </a>
+                                                    </span>
 
                                                 </div>
 
                                             </td>
 
                                         </tr>
+
+                                        <!-- ============================= -->
+                                        <!-- MISSÕES DO BAIRRO -->
+                                        <!-- ============================= -->
+
+                                        {% for missao in grupo_bairro.list %}
+
+                                            <tr class="linha-missao">
+
+                                                <!-- NÚMERO -->
+
+                                                <td class="ps-3 fw-semibold">
+
+                                                    {{ missao.numero }}
+
+                                                </td>
+
+                                                <!-- VIATURA -->
+
+                                                <td>
+
+                                                    <span class="badge bg-secondary">
+
+                                                        <i class="bi bi-truck me-1"></i>
+
+                                                        {{ missao.viatura.identificacao }}
+
+                                                    </span>
+
+                                                </td>
+
+                                                <!-- TIPO DE MISSÃO -->
+
+                                                <td>
+
+                                                    {{ missao.get_tipo_missao_display }}
+
+                                                </td>
+
+                                                <!-- ESCOLA OU LOCAL -->
+
+                                                <td>
+
+                                                    {% if missao.escola %}
+
+                                                        <div class="fw-semibold">
+
+                                                            {{ missao.escola.nome }}
+
+                                                        </div>
+
+                                                        {% if missao.local %}
+
+                                                            <div class="text-muted small">
+
+                                                                {{ missao.local }}
+
+                                                            </div>
+
+                                                        {% endif %}
+
+                                                    {% elif missao.local %}
+
+                                                        <div class="fw-semibold">
+
+                                                            {{ missao.local }}
+
+                                                        </div>
+
+                                                    {% else %}
+
+                                                        <span class="text-muted">
+
+                                                            Não informado
+
+                                                        </span>
+
+                                                    {% endif %}
+
+                                                    <!-- ENDEREÇO -->
+
+                                                    {% if missao.endereco %}
+
+                                                        <div class="text-muted small mt-1">
+
+                                                            <i class="bi bi-geo-alt me-1"></i>
+
+                                                            {{ missao.endereco }}
+
+                                                        </div>
+
+                                                    {% endif %}
+
+                                                </td>
+
+                                                <!-- PERÍODO -->
+
+                                                <td>
+
+                                                    {{ missao.get_periodo_display }}
+
+                                                </td>
+
+                                                <!-- HORÁRIOS -->
+
+                                                <td class="missao-horario">
+
+                                                    {% if missao.horario_inicio %}
+
+                                                        {{ missao.horario_inicio|time:"H:i" }}
+
+                                                    {% else %}
+
+                                                        --
+
+                                                    {% endif %}
+
+                                                    <span class="text-muted">
+                                                        às
+                                                    </span>
+
+                                                    {% if missao.horario_fim %}
+
+                                                        {{ missao.horario_fim|time:"H:i" }}
+
+                                                    {% else %}
+
+                                                        --
+
+                                                    {% endif %}
+
+                                                </td>
+
+                                                <!-- AÇÕES -->
+
+                                                <td class="missao-acoes">
+
+                                                    <div class="d-flex
+                                                                justify-content-center
+                                                                gap-2">
+
+                                                        <!-- EDITAR MISSÃO -->
+
+                                                        <a href="{% url 'cartao_programa:editar_missao' plantao.pk missao.pk %}"
+                                                           class="btn btn-sm btn-outline-primary"
+                                                           title="Editar missão"
+                                                           aria-label="Editar missão {{ missao.numero }}">
+
+                                                            <i class="bi bi-pencil-square"></i>
+
+                                                        </a>
+
+                                                        <!-- REMOVER MISSÃO -->
+
+                                                        <a href="{% url 'cartao_programa:remover_missao' plantao.pk missao.pk %}"
+                                                           class="btn btn-sm btn-outline-danger"
+                                                           title="Remover missão"
+                                                           aria-label="Remover missão {{ missao.numero }}">
+
+                                                            <i class="bi bi-trash"></i>
+
+                                                        </a>
+
+                                                    </div>
+
+                                                </td>
+
+                                            </tr>
+
+                                        {% endfor %}
 
                                     {% endfor %}
 

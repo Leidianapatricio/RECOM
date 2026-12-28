@@ -1293,6 +1293,37 @@ def _garantir_cartao(request, plantao):
 
 
 
+def _ordenar_missoes(queryset):
+    """Ordena por viatura, turno, bairro e escola, sem alterar os registros."""
+    return queryset.annotate(
+        ordem_turno=Case(
+            When(periodo="MANHA", then=Value(1)),
+            When(periodo="TARDE", then=Value(2)),
+            When(periodo="INTEGRAL", then=Value(3)),
+            When(periodo="NOITE", then=Value(4)),
+            default=Value(5),
+            output_field=IntegerField(),
+        ),
+        ordem_local=Case(
+            When(escola__isnull=True, then=Value(2)),
+            When(escola__bairro__isnull=True, then=Value(1)),
+            When(escola__bairro="", then=Value(1)),
+            default=Value(0),
+            output_field=IntegerField(),
+        ),
+        bairro_grupo=Case(
+            When(escola__isnull=True, then=Value("Outras localidades")),
+            When(escola__bairro__isnull=True, then=Value("Bairro não informado")),
+            When(escola__bairro="", then=Value("Bairro não informado")),
+            default=F("escola__bairro"),
+            output_field=CharField(),
+        ),
+    ).order_by(
+        "viatura__identificacao", "viatura_id", "ordem_turno", "periodo",
+        "ordem_local", "bairro_grupo", "escola__nome", "numero", "pk",
+    )
+
+
 @acesso_gestao_equipes
 def visualizar_cartao(request, plantao_id):
 
@@ -1357,35 +1388,8 @@ def visualizar_cartao(request, plantao_id):
     # ==========================================
 
     missoes = (
-        MissaoCartao.objects
-        .filter(cartao=cartao)
-        .select_related("viatura", "escola")
-        .annotate(
-            ordem_local=Case(
-                When(
-                    escola__isnull=True,
-                    then=Value(2)
-                ),
-                When(
-                    escola__bairro__isnull=True,
-                    then=Value(1)
-                ),
-                When(
-                    escola__bairro="",
-                    then=Value(1)
-                ),
-                default=Value(0),
-                output_field=IntegerField(),
-            )
-        )
-        .order_by(
-            "viatura__identificacao",
-            "viatura_id",
-            "ordem_local",
-            "escola__bairro",
-            "escola__nome",
-            "numero",
-            "pk",
+        _ordenar_missoes(
+            MissaoCartao.objects.filter(cartao=cartao).select_related('viatura', 'escola')
         )
         if cartao is not None
         else MissaoCartao.objects.none()
@@ -1779,43 +1783,8 @@ def listar_missoes(request, plantao_id):
     # =================================================
 
     missoes = (
-        MissaoCartao.objects
-        .filter(cartao=cartao)
-        .select_related("viatura", "escola")
-        .annotate(
-            ordem_local=Case(
-
-                # Missões sem escola ficam no final.
-                When(
-                    escola__isnull=True,
-                    then=Value(2)
-                ),
-
-                # Escolas sem bairro informado.
-                When(
-                    escola__bairro__isnull=True,
-                    then=Value(1)
-                ),
-
-                When(
-                    escola__bairro="",
-                    then=Value(1)
-                ),
-
-                # Escolas com bairro informado.
-                default=Value(0),
-
-                output_field=IntegerField(),
-            )
-        )
-        .order_by(
-            "viatura__identificacao",
-            "viatura_id",
-            "ordem_local",
-            "escola__bairro",
-            "escola__nome",
-            "numero",
-            "pk",
+        _ordenar_missoes(
+            MissaoCartao.objects.filter(cartao=cartao).select_related('viatura', 'escola')
         )
     )
 
@@ -2337,59 +2306,8 @@ def meu_cartao_programa(request):
     ]
 
     missoes = (
-        MissaoCartao.objects.filter(
-            viatura_id__in=viatura_ids,
-            cartao__plantao_id__in=[
-                escala.viatura.plantao_id
-                for escala in escalas
-            ],
-        )
-        .select_related(
-            "escola",
-            "viatura",
-            "cartao",
-        )
-        .annotate(
-            ordem_local=Case(
-                When(
-                    escola__isnull=True,
-                    then=Value(2)
-                ),
-                When(
-                    escola__bairro__isnull=True,
-                    then=Value(1)
-                ),
-                When(
-                    escola__bairro="",
-                    then=Value(1)
-                ),
-                default=Value(0),
-                output_field=IntegerField(),
-            ),
-            bairro_grupo=Case(
-                When(
-                    escola__isnull=True,
-                    then=Value("Outras localidades")
-                ),
-                When(
-                    escola__bairro__isnull=True,
-                    then=Value("Bairro não informado")
-                ),
-                When(
-                    escola__bairro="",
-                    then=Value("Bairro não informado")
-                ),
-                default=F("escola__bairro"),
-                output_field=CharField(),
-            )
-        )
-        .order_by(
-            "viatura_id",
-            "ordem_local",
-            "bairro_grupo",
-            "escola__nome",
-            "numero",
-            "pk",
+        _ordenar_missoes(
+            MissaoCartao.objects.filter(viatura_id__in=viatura_ids, cartao__plantao_id__in=[escala.viatura.plantao_id for escala in escalas]).select_related('escola', 'viatura', 'cartao')
         )
     )
 
