@@ -431,28 +431,209 @@
    07. COBERTURA E PRODUTIVIDADE
    ========================================================== */
 
+.recom-dashboard .recom-produtividade-grid {
+    align-items: stretch;
+}
+
+.recom-dashboard .recom-produtividade-grid > .col {
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
+}
+
+
+/* ESTRUTURA DOS CARDS */
+
 .recom-dashboard .recom-produtividade-grid
 .recom-indicador-card {
 
+    display: grid;
+
+    grid-template-columns: minmax(0, 1fr);
+
     grid-template-rows:
         32px
-        44px
+        40px
         36px
-        minmax(18px, auto);
-
-    min-height: 175px;
+        minmax(48px, auto);
 
     align-content: start;
+    align-items: start;
+    justify-items: center;
+
+    gap: 4px;
+
+    width: 100%;
+    min-height: 195px;
+
+    padding: 16px 10px 12px;
+
+    box-sizing: border-box;
+}
+
+
+/* ÍCONES */
+
+.recom-dashboard .recom-produtividade-grid
+.recom-indicador-icone {
+
+    grid-row: 1;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    height: 32px;
+
+    margin: 0;
+    padding: 0;
+
+    font-size: 27px;
+    line-height: 1;
+}
+
+
+/* VALORES NUMÉRICOS */
+
+.recom-dashboard .recom-produtividade-grid
+.recom-indicador-valor {
+
+    grid-row: 2;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    height: 40px;
+
+    margin: 0;
+    padding: 0;
+
+    color: var(--recom-azul);
+
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* TÍTULOS DOS INDICADORES */
+
+.recom-dashboard .recom-produtividade-grid
+.recom-indicador-titulo {
+
+    grid-row: 3;
+
+    display: flex;
+
+    align-items: flex-start;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 36px;
+
+    margin: 0;
+    padding: 0;
+
+    color: var(--recom-texto);
+
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+
+    text-align: center;
+}
+
+
+/* INFORMAÇÕES COMPLEMENTARES */
+
+.recom-dashboard .recom-produtividade-grid
+.recom-indicador-detalhe {
+
+    grid-row: 4;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: flex-start;
+
+    gap: 3px;
+
+    width: 100%;
+    min-height: 48px;
+
+    margin: 0;
+    padding: 0;
+
+    color: var(--recom-texto-secundario);
+
+    font-size: 12px;
+    line-height: 1.4;
+
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+
+/* NOME DA ESCOLA, BAIRRO E EQUIPE */
+
+.recom-dashboard .recom-produtividade-grid
+.recom-produtividade-nome {
+
+    display: block;
+
+    width: 100%;
+
+    color: var(--recom-azul);
+
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+
+/* IDENTIFICAÇÃO DO POLO */
+
+.recom-dashboard .recom-produtividade-grid
+.recom-produtividade-polo {
+
+    color: var(--recom-texto-secundario);
+
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.3;
+}
+
+
+/* AUSÊNCIA DE REGISTROS */
+
+.recom-dashboard .recom-produtividade-grid
+.recom-produtividade-vazio {
+
+    color: var(--recom-texto-secundario);
+
+    font-size: 12px;
+    font-weight: 400;
 }
 
 
 /* CARDS CLICÁVEIS */
 
 .recom-dashboard .recom-indicador-clicavel {
+    position: relative;
     cursor: pointer;
 }
 
 .recom-dashboard .recom-indicador-clicavel:hover {
+
     background-color: var(--recom-branco);
 
     border-color: var(--recom-dourado);
@@ -462,6 +643,7 @@
 }
 
 .recom-dashboard .recom-indicador-clicavel:focus-within {
+
     outline: 2px solid var(--recom-dourado);
     outline-offset: 3px;
 }
@@ -470,24 +652,29 @@
 /* LINK SOBRE TODA A ÁREA DO CARD */
 
 .recom-dashboard .recom-indicador-link {
-    position: static;
 
-    width: 0;
-    height: 0;
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    z-index: 2;
 
     padding: 0;
     margin: 0;
+
+    border-radius: 10px;
 
     text-decoration: none;
 }
 
 .recom-dashboard .recom-indicador-link::after {
+
     position: absolute;
 
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
+    inset: 0;
 
     z-index: 2;
 
@@ -500,6 +687,62 @@
     outline: none;
 }
 
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 767.98px) {
+
+    .recom-dashboard .recom-produtividade-grid
+    .recom-indicador-card {
+
+        grid-template-rows:
+            28px
+            36px
+            36px
+            minmax(44px, auto);
+
+        min-height: 180px;
+
+        padding: 12px 8px;
+
+        gap: 4px;
+    }
+
+    .recom-dashboard .recom-produtividade-grid
+    .recom-indicador-icone {
+
+        height: 28px;
+
+        font-size: 24px;
+    }
+
+    .recom-dashboard .recom-produtividade-grid
+    .recom-indicador-valor {
+
+        height: 36px;
+
+        font-size: 26px;
+    }
+
+    .recom-dashboard .recom-produtividade-grid
+    .recom-indicador-titulo {
+
+        font-size: 12px;
+    }
+
+    .recom-dashboard .recom-produtividade-grid
+    .recom-produtividade-nome {
+
+        font-size: 12px;
+    }
+
+    .recom-dashboard .recom-produtividade-grid
+    .recom-indicador-detalhe {
+
+        font-size: 11px;
+    }
+
+}
 
 /* ==========================================================
    08. FILTRO DE PERÍODO
@@ -1682,21 +1925,6 @@
 
     .recom-dashboard .recom-indicador-unidade {
         font-size: 13px;
-    }
-
-
-    /* PRODUTIVIDADE */
-
-    .recom-dashboard .recom-produtividade-grid
-    .recom-indicador-card {
-
-        grid-template-rows:
-            28px
-            40px
-            36px
-            minmax(18px, auto);
-
-        min-height: 160px;
     }
 
 

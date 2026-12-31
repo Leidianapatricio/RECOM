@@ -610,7 +610,9 @@ Dashboard do Coordenador
 
             <hr class="recom-divider">
 
-            <!-- COBERTURA E PRODUTIVIDADE -->
+     <!-- ======================================================
+     COBERTURA E PRODUTIVIDADE
+     ====================================================== -->
 
             <div class="recom-subsection-title mb-3">
 
@@ -624,7 +626,10 @@ Dashboard do Coordenador
                         recom-indicadores-grid
                         recom-produtividade-grid">
 
-                <!-- ESCOLAS VISITADAS -->
+
+                <!-- ==================================================
+                    ESCOLAS VISITADAS
+                    ================================================== -->
 
                 <div class="col">
 
@@ -632,34 +637,42 @@ Dashboard do Coordenador
                                 recom-indicador-clicavel">
 
                         <div class="recom-indicador-icone">
+
                             <i class="bi bi-building-check"></i>
+
                         </div>
 
                         <div class="recom-indicador-valor">
+
                             {{ escolas_visitadas|default:0 }}
+
                         </div>
 
                         <div class="recom-indicador-titulo">
+
                             Escolas Visitadas
+
                         </div>
 
                         <div class="recom-indicador-detalhe"
-                             aria-hidden="true">
-                            &nbsp;
+                            aria-hidden="true">
                         </div>
 
                         <a href="{% url 'core:consultar_escolas_visitadas' %}?periodo={{ periodo|urlencode }}{% if data_inicio and data_fim %}&amp;data_inicio={{ data_inicio|date:'Y-m-d' }}&amp;data_fim={{ data_fim|date:'Y-m-d' }}{% endif %}"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="stretched-link recom-indicador-link"
-                           aria-label="Consultar escolas visitadas em nova aba">
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="stretched-link recom-indicador-link"
+                        aria-label="Consultar escolas visitadas em nova aba">
                         </a>
 
                     </div>
 
                 </div>
 
-                <!-- ESCOLAS NÃO VISITADAS -->
+
+                <!-- ==================================================
+                    ESCOLAS NÃO VISITADAS
+                    ================================================== -->
 
                 <div class="col">
 
@@ -667,34 +680,42 @@ Dashboard do Coordenador
                                 recom-indicador-clicavel">
 
                         <div class="recom-indicador-icone">
+
                             <i class="bi bi-building-dash"></i>
+
                         </div>
 
                         <div class="recom-indicador-valor">
+
                             {{ escolas_nao_visitadas|default:0 }}
+
                         </div>
 
                         <div class="recom-indicador-titulo">
+
                             Escolas Não Visitadas
+
                         </div>
 
                         <div class="recom-indicador-detalhe"
-                             aria-hidden="true">
-                            &nbsp;
+                            aria-hidden="true">
                         </div>
 
                         <a href="{% url 'core:consultar_escolas_nao_visitadas' %}?periodo={{ periodo|urlencode }}{% if data_inicio and data_fim %}&amp;data_inicio={{ data_inicio|date:'Y-m-d' }}&amp;data_fim={{ data_fim|date:'Y-m-d' }}{% endif %}"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="stretched-link recom-indicador-link"
-                           aria-label="Consultar escolas não visitadas em nova aba">
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="stretched-link recom-indicador-link"
+                        aria-label="Consultar escolas não visitadas em nova aba">
                         </a>
 
                     </div>
 
                 </div>
 
-                <!-- ESCOLA MAIS VISITADA -->
+
+                <!-- ==================================================
+                    ESCOLA MAIS VISITADA
+                    ================================================== -->
 
                 <div class="col">
 
@@ -702,111 +723,121 @@ Dashboard do Coordenador
                                 recom-indicador-clicavel">
 
                         <div class="recom-indicador-icone">
+
                             <i class="bi bi-trophy"></i>
+
                         </div>
 
                         <div class="recom-indicador-valor">
+
                             {{ total_escola_mais_visitada|default:0 }}
+
                         </div>
 
                         <div class="recom-indicador-titulo">
+
                             Escola Mais Visitada
+
                         </div>
 
                         <div class="recom-indicador-detalhe">
 
                             {% if escolas_lideres %}
 
-                                {% for escola in escolas_lideres|slice:":2" %}
+                                {% with escola=escolas_lideres.0 %}
 
-                                    <div class="mb-1">
+                                    <div class="recom-produtividade-nome">
 
-                                        <strong>
-                                            {{ escola.escola__nome }}
-                                        </strong>
-
-                                        <div>
-                                            {{ escola.polo_nome }}
-                                        </div>
+                                        {{ escola.escola__nome }}
 
                                     </div>
 
-                                {% endfor %}
+                                    <div class="recom-produtividade-polo">
+
+                                        {{ escola.polo_nome }}
+
+                                    </div>
+
+                                {% endwith %}
 
                                 {% if escolas_lideres|length > 1 %}
 
-                                    <div>
+                                    <div class="recom-produtividade-polo">
+
                                         {{ escolas_lideres|length }}
                                         escolas empatadas
+
                                     </div>
 
                                 {% endif %}
 
-                                <div>
-                                    {{ total_escola_mais_visitada }}
-                                    visita{{ total_escola_mais_visitada|pluralize }}
-                                </div>
-
                             {% else %}
 
-                                Sem registros
+                                <div class="recom-produtividade-vazio">
+
+                                    Sem registros
+
+                                </div>
 
                             {% endif %}
 
                         </div>
 
                         <a href="{% url 'core:consultar_ranking_escolas' %}?periodo={{ periodo|urlencode }}{% if data_inicio and data_fim %}&amp;data_inicio={{ data_inicio|date:'Y-m-d' }}&amp;data_fim={{ data_fim|date:'Y-m-d' }}{% endif %}"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="stretched-link recom-indicador-link"
-                           aria-label="Consultar ranking de escolas em nova aba">
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="stretched-link recom-indicador-link"
+                        aria-label="Consultar ranking de escolas em nova aba">
                         </a>
 
                     </div>
 
                 </div>
 
-                <!-- BAIRRO MAIS VISITADO -->
+
+                <!-- ==================================================
+                    BAIRRO MAIS VISITADO
+                    ================================================== -->
 
                 <div class="col">
 
                     <div class="recom-indicador-card">
 
                         <div class="recom-indicador-icone">
+
                             <i class="bi bi-map"></i>
+
                         </div>
 
-                        <div class="recom-indicador-valor
-                                    {% if total_bairro_mais_visitado %}
-                                        recom-indicador-valor-texto
-                                    {% endif %}">
+                        <div class="recom-indicador-valor">
 
-                            {% if total_bairro_mais_visitado %}
-
-                                {{ bairro_mais_visitado }}
-
-                            {% else %}
-
-                                &mdash;
-
-                            {% endif %}
+                            {{ total_bairro_mais_visitado|default:0 }}
 
                         </div>
 
                         <div class="recom-indicador-titulo">
+
                             Bairro Mais Visitado
+
                         </div>
 
                         <div class="recom-indicador-detalhe">
 
                             {% if total_bairro_mais_visitado %}
 
-                                {{ total_bairro_mais_visitado }}
-                                visita{{ total_bairro_mais_visitado|pluralize }}
+                                <div class="recom-produtividade-nome">
+
+                                    {{ bairro_mais_visitado }}
+
+                                </div>
 
                             {% else %}
 
-                                Sem registros
+                                <div class="recom-produtividade-vazio">
+
+                                    Sem registros
+
+                                </div>
 
                             {% endif %}
 
@@ -816,47 +847,50 @@ Dashboard do Coordenador
 
                 </div>
 
-                <!-- EQUIPE COM MAIS VISITAS -->
+
+                <!-- ==================================================
+                    EQUIPE COM MAIS VISITAS
+                    ================================================== -->
 
                 <div class="col">
 
                     <div class="recom-indicador-card">
 
                         <div class="recom-indicador-icone">
+
                             <i class="bi bi-people-fill"></i>
+
                         </div>
 
-                        <div class="recom-indicador-valor
-                                    {% if total_equipe_mais_visitas %}
-                                        recom-indicador-valor-texto
-                                    {% endif %}">
+                        <div class="recom-indicador-valor">
 
-                            {% if total_equipe_mais_visitas %}
-
-                                {{ equipe_mais_visitas }}
-
-                            {% else %}
-
-                                &mdash;
-
-                            {% endif %}
+                            {{ total_equipe_mais_visitas|default:0 }}
 
                         </div>
 
                         <div class="recom-indicador-titulo">
+
                             Equipe com Mais Visitas
+
                         </div>
 
                         <div class="recom-indicador-detalhe">
 
                             {% if total_equipe_mais_visitas %}
 
-                                {{ total_equipe_mais_visitas }}
-                                visita{{ total_equipe_mais_visitas|pluralize }}
+                                <div class="recom-produtividade-nome">
+
+                                    {{ equipe_mais_visitas }}
+
+                                </div>
 
                             {% else %}
 
-                                Sem registros
+                                <div class="recom-produtividade-vazio">
+
+                                    Sem registros
+
+                                </div>
 
                             {% endif %}
 
@@ -867,7 +901,6 @@ Dashboard do Coordenador
                 </div>
 
             </div>
-
             <!-- COBERTURA ESCOLAR -->
 
             <div class="recom-coverage-card">
