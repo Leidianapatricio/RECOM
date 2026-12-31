@@ -1,0 +1,1081 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+{{ titulo_pagina }} | RECOM
+{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{% static 'css/coordenador.css' %}">
+
+<div class="container mt-4 mb-5
+            recom-dashboard recom-cobertura-page">
+
+    <!-- ========================================== -->
+    <!-- CABEÇALHO                                  -->
+    <!-- ========================================== -->
+
+    <div class="recom-dashboard-header mb-4">
+
+        <div class="d-flex flex-wrap
+                    justify-content-between
+                    align-items-center gap-3">
+
+            <div>
+
+                <h2 class="mb-2">
+
+                    <i class="bi {{ icone_pagina }} me-2"></i>
+
+                    {{ titulo_pagina }}
+
+                </h2>
+
+                <p class="mb-0">
+
+                    {{ descricao_pagina }}
+
+                </p>
+
+            </div>
+
+            <a href="{% url 'core:dashboard_coordenador' %}?periodo={{ periodo|urlencode }}{% if data_inicio and data_fim %}&amp;data_inicio={{ data_inicio|date:'Y-m-d' }}&amp;data_fim={{ data_fim|date:'Y-m-d' }}{% endif %}"
+               class="btn btn-light border">
+
+                <i class="bi bi-arrow-left me-1"></i>
+
+                Dashboard
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- NAVEGAÇÃO ENTRE AS CONSULTAS               -->
+    <!-- ========================================== -->
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+
+        <!-- ESCOLAS VISITADAS -->
+
+        <a href="{% url 'core:consultar_escolas_visitadas' %}?periodo={{ periodo|urlencode }}{% if data_inicio and data_fim %}&amp;data_inicio={{ data_inicio|date:'Y-m-d' }}&amp;data_fim={{ data_fim|date:'Y-m-d' }}{% endif %}"
+           class="btn {% if tipo_consulta == 'visitadas' %}btn-primary{% else %}btn-outline-secondary{% endif %}"
+           {% if tipo_consulta == 'visitadas' %}
+               aria-current="page"
+           {% endif %}>
+
+            <i class="bi bi-building-check me-1"></i>
+
+            Escolas Visitadas
+
+        </a>
+
+        <!-- ESCOLAS NÃO VISITADAS -->
+
+        <a href="{% url 'core:consultar_escolas_nao_visitadas' %}?periodo={{ periodo|urlencode }}{% if data_inicio and data_fim %}&amp;data_inicio={{ data_inicio|date:'Y-m-d' }}&amp;data_fim={{ data_fim|date:'Y-m-d' }}{% endif %}"
+           class="btn {% if tipo_consulta == 'nao_visitadas' %}btn-primary{% else %}btn-outline-secondary{% endif %}"
+           {% if tipo_consulta == 'nao_visitadas' %}
+               aria-current="page"
+           {% endif %}>
+
+            <i class="bi bi-building-dash me-1"></i>
+
+            Escolas Não Visitadas
+
+        </a>
+
+        <!-- RANKING -->
+
+        <a href="{% url 'core:consultar_ranking_escolas' %}?periodo={{ periodo|urlencode }}{% if data_inicio and data_fim %}&amp;data_inicio={{ data_inicio|date:'Y-m-d' }}&amp;data_fim={{ data_fim|date:'Y-m-d' }}{% endif %}"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-trophy me-1"></i>
+
+            Ranking de Escolas
+
+        </a>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- FILTRO DE PERÍODO                          -->
+    <!-- ========================================== -->
+
+    <div class="card border mb-4 recom-section-card">
+
+        <div class="card-header recom-section-header">
+
+            <i class="bi bi-funnel me-2"></i>
+
+            Filtro de Período
+
+        </div>
+
+        <div class="card-body">
+
+            <form method="get"
+                  action="{% url rota_consulta %}"
+                  id="formFiltroCobertura">
+
+                <div class="row g-3 align-items-end">
+
+                    <!-- PERÍODO -->
+
+                    <div class="col-12 col-md-4">
+
+                        <label for="periodo"
+                               class="form-label">
+
+                            Período de análise
+
+                        </label>
+
+                        <select name="periodo"
+                                id="periodo"
+                                class="form-select">
+
+                            <option value="hoje"
+                                {% if periodo == "hoje" %}
+                                    selected
+                                {% endif %}>
+
+                                Hoje
+
+                            </option>
+
+                            <option value="ultimos_7_dias"
+                                {% if periodo == "ultimos_7_dias" %}
+                                    selected
+                                {% endif %}>
+
+                                Últimos 7 dias
+
+                            </option>
+
+                            <option value="mes_atual"
+                                {% if periodo == "mes_atual" %}
+                                    selected
+                                {% endif %}>
+
+                                Mês atual
+
+                            </option>
+
+                            <option value="mes_anterior"
+                                {% if periodo == "mes_anterior" %}
+                                    selected
+                                {% endif %}>
+
+                                Mês anterior
+
+                            </option>
+
+                            <option value="ano_atual"
+                                {% if periodo == "ano_atual" %}
+                                    selected
+                                {% endif %}>
+
+                                Ano atual
+
+                            </option>
+
+                            <option value="todos"
+                                {% if periodo == "todos" %}
+                                    selected
+                                {% endif %}>
+
+                                Todos os registros
+
+                            </option>
+
+                            <option value="personalizado"
+                                {% if periodo == "personalizado" %}
+                                    selected
+                                {% endif %}>
+
+                                Período personalizado
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- DATA INICIAL -->
+
+                    <div id="grupoDataInicio"
+                         class="col-6 col-md-2
+                         {% if periodo != 'personalizado' %}
+                             d-none
+                         {% endif %}">
+
+                        <label for="data_inicio"
+                               class="form-label">
+
+                            Data inicial
+
+                        </label>
+
+                        <input type="date"
+                               name="data_inicio"
+                               id="data_inicio"
+                               class="form-control"
+                               value="{{ data_inicio|date:'Y-m-d' }}"
+                               {% if periodo == "personalizado" %}
+                                   required
+                               {% else %}
+                                   disabled
+                               {% endif %}>
+
+                    </div>
+
+                    <!-- DATA FINAL -->
+
+                    <div id="grupoDataFim"
+                         class="col-6 col-md-2
+                         {% if periodo != 'personalizado' %}
+                             d-none
+                         {% endif %}">
+
+                        <label for="data_fim"
+                               class="form-label">
+
+                            Data final
+
+                        </label>
+
+                        <input type="date"
+                               name="data_fim"
+                               id="data_fim"
+                               class="form-control"
+                               value="{{ data_fim|date:'Y-m-d' }}"
+                               {% if periodo == "personalizado" %}
+                                   required
+                               {% else %}
+                                   disabled
+                               {% endif %}>
+
+                    </div>
+
+                    <!-- BOTÃO FILTRAR -->
+
+                    <div class="col-6 col-md-auto">
+
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+
+                            <i class="bi bi-funnel me-1"></i>
+
+                            Filtrar
+
+                        </button>
+
+                    </div>
+
+                    <!-- BOTÃO LIMPAR -->
+
+                    <div class="col-6 col-md-auto">
+
+                        <a href="{% url rota_consulta %}"
+                           class="btn btn-outline-secondary w-100">
+
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>
+
+                            Limpar
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+            <!-- MENSAGEM DE ERRO -->
+
+            {% if erro_periodo %}
+
+                <div class="alert alert-warning mt-3 mb-0"
+                     role="alert">
+
+                    <i class="bi bi-exclamation-triangle me-1"></i>
+
+                    {{ erro_periodo }}
+
+                </div>
+
+            {% endif %}
+
+            <!-- INFORMAÇÃO DO PERÍODO -->
+
+            <div class="recom-period-info mt-3">
+
+                <i class="bi bi-calendar-range me-1"></i>
+
+                {% if data_inicio and data_fim %}
+
+                    Período selecionado:
+
+                    <strong>
+
+                        {{ data_inicio|date:"d/m/Y" }}
+
+                    </strong>
+
+                    a
+
+                    <strong>
+
+                        {{ data_fim|date:"d/m/Y" }}
+
+                    </strong>.
+
+                {% else %}
+
+                    Exibindo todos os registros disponíveis.
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- RESUMO DA COBERTURA ESCOLAR                -->
+    <!-- ========================================== -->
+
+    <div class="row row-cols-2 row-cols-md-4
+                g-3 mb-4">
+
+        <!-- ESCOLAS ATIVAS -->
+
+        <div class="col">
+
+            <div class="card recom-stat-card h-100">
+
+                <div class="card-body text-center">
+
+                    <i class="bi bi-buildings
+                              recom-stat-icon"></i>
+
+                    <div class="recom-stat-number">
+
+                        {{ escolas_ativas|default:0 }}
+
+                    </div>
+
+                    <div class="recom-stat-label">
+
+                        Escolas Ativas
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ESCOLAS VISITADAS -->
+
+        <div class="col">
+
+            <div class="card recom-stat-card h-100
+                        {% if tipo_consulta == 'visitadas' %}
+                            recom-cobertura-selecionado
+                        {% endif %}">
+
+                <div class="card-body text-center">
+
+                    <i class="bi bi-building-check
+                              recom-stat-icon"></i>
+
+                    <div class="recom-stat-number">
+
+                        {{ escolas_visitadas|default:0 }}
+
+                    </div>
+
+                    <div class="recom-stat-label">
+
+                        Escolas Visitadas
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ESCOLAS NÃO VISITADAS -->
+
+        <div class="col">
+
+            <div class="card recom-stat-card h-100
+                        {% if tipo_consulta == 'nao_visitadas' %}
+                            recom-cobertura-selecionado
+                        {% endif %}">
+
+                <div class="card-body text-center">
+
+                    <i class="bi bi-building-dash
+                              recom-stat-icon"></i>
+
+                    <div class="recom-stat-number">
+
+                        {{ escolas_nao_visitadas|default:0 }}
+
+                    </div>
+
+                    <div class="recom-stat-label">
+
+                        Escolas Não Visitadas
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- PERCENTUAL DE COBERTURA -->
+
+        <div class="col">
+
+            <div class="card recom-stat-card h-100">
+
+                <div class="card-body text-center">
+
+                    <i class="bi bi-bullseye
+                              recom-stat-icon"></i>
+
+                    <div class="recom-stat-number">
+
+                        {{ percentual_cobertura|default:0|floatformat:1 }}%
+
+                    </div>
+
+                    <div class="recom-stat-label">
+
+                        Cobertura Escolar
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- BARRA DE COBERTURA ESCOLAR                 -->
+    <!-- ========================================== -->
+
+    <div class="card border mb-4">
+
+        <div class="card-body">
+
+            <div class="d-flex flex-wrap
+                        justify-content-between
+                        align-items-center gap-2 mb-3">
+
+                <div>
+
+                    <h6 class="mb-1 fw-semibold">
+
+                        <i class="bi bi-bullseye me-1"></i>
+
+                        Cobertura Escolar no Período
+
+                    </h6>
+
+                    <small class="text-muted">
+
+                        {{ escolas_visitadas|default:0 }}
+
+                        de
+
+                        {{ escolas_ativas|default:0 }}
+
+                        escolas ativas receberam visitas.
+
+                    </small>
+
+                </div>
+
+                <strong class="fs-4">
+
+                    {{ percentual_cobertura|default:0|floatformat:1 }}%
+
+                </strong>
+
+            </div>
+
+            <div class="progress"
+                 style="height: 12px;"
+                 role="progressbar"
+                 aria-label="Cobertura escolar"
+                 aria-valuenow="{{ percentual_cobertura|default:0|floatformat:'1u' }}"
+                 aria-valuemin="0"
+                 aria-valuemax="100">
+
+                <div class="progress-bar recom-cobertura-barra"
+                     style="width: {{ percentual_cobertura|default:0|floatformat:'1u' }}%;">
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- LISTAGEM NOMINAL DAS ESCOLAS              -->
+    <!-- ========================================== -->
+
+    <div class="card border mb-4 recom-section-card">
+
+        <div class="card-header recom-section-header">
+
+            <div class="d-flex flex-wrap
+                        justify-content-between
+                        align-items-center gap-2">
+
+                <div>
+
+                    <i class="bi bi-list-ul me-2"></i>
+
+                    {{ titulo_pagina }} por Polo
+
+                </div>
+
+                <span>
+
+                    Total:
+
+                    <strong>
+
+                        {{ total_escolas_consulta|default:0 }}
+
+                    </strong>
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="card-body">
+
+            <!-- INFORMAÇÃO DA LISTAGEM -->
+
+            <div class="recom-modal-summary mb-4">
+
+                <div class="d-flex flex-wrap
+                            justify-content-between
+                            align-items-center gap-3">
+
+                    <div>
+
+                        <div class="fw-semibold">
+
+                            {% if tipo_consulta == "visitadas" %}
+
+                                Total de escolas visitadas
+
+                            {% else %}
+
+                                Total de escolas não visitadas
+
+                            {% endif %}
+
+                        </div>
+
+                        <small class="text-muted">
+
+                            Relação de escolas ativas,
+                            organizadas por polo e
+                            em ordem alfabética.
+
+                        </small>
+
+                    </div>
+
+                    <div class="recom-modal-total">
+
+                        {{ total_escolas_consulta|default:0 }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ================================== -->
+            <!-- LISTAGEM DOS POLOS                 -->
+            <!-- ================================== -->
+
+            {% for grupo in grupos_polos %}
+
+                <section class="recom-polo-group mb-4">
+
+                    <!-- CABEÇALHO DO POLO -->
+
+                    <div class="recom-polo-header
+                                d-flex flex-wrap
+                                justify-content-between
+                                align-items-center">
+
+                        <strong>
+
+                            <i class="bi bi-diagram-3 me-2"></i>
+
+                            {{ grupo.nome }}
+
+                        </strong>
+
+                        <span>
+
+                            {{ grupo.total }}
+
+                            escola{{ grupo.total|pluralize }}
+
+                        </span>
+
+                    </div>
+
+                    {% if grupo.escolas %}
+
+                        <div class="table-responsive">
+
+                            <table class="table
+                                          table-hover
+                                          align-middle
+                                          mb-0
+                                          recom-modal-table
+                                          recom-cobertura-table">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <!-- NUMERAÇÃO -->
+
+                                        <th scope="col"
+                                            class="text-center"
+                                            style="width: 65px;">
+
+                                            Nº
+
+                                        </th>
+
+                                        <!-- ESCOLA -->
+
+                                        <th scope="col">
+
+                                            Escola
+
+                                        </th>
+
+                                        <!-- BAIRRO -->
+
+                                        <th scope="col">
+
+                                            Bairro
+
+                                        </th>
+
+                                        <!-- QUANTIDADE DE VISITAS -->
+
+                                        {% if tipo_consulta == "visitadas" %}
+
+                                            <th scope="col"
+                                                class="text-center"
+                                                style="width: 110px;">
+
+                                                Visitas
+
+                                            </th>
+
+                                        {% endif %}
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    {% for escola in grupo.escolas %}
+
+                                        <tr>
+
+                                            <!-- NUMERAÇÃO -->
+
+                                            <td class="text-center
+                                                       text-muted">
+
+                                                {{ forloop.counter }}
+
+                                            </td>
+
+                                            <!-- NOME DA ESCOLA -->
+
+                                            <td>
+
+                                                {{ escola.nome }}
+
+                                            </td>
+
+                                            <!-- BAIRRO -->
+
+                                            <td>
+
+                                                {{ escola.bairro|default:"Não informado" }}
+
+                                            </td>
+
+                                            <!-- TOTAL DE VISITAS -->
+
+                                            {% if tipo_consulta == "visitadas" %}
+
+                                                <td class="text-center
+                                                           fw-semibold">
+
+                                                    {{ escola.total_visitas|default:0 }}
+
+                                                </td>
+
+                                            {% endif %}
+
+                                        </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                                <!-- SUBTOTAL DO POLO -->
+
+                                <tfoot>
+
+                                    <tr class="recom-polo-subtotal">
+
+                                        <td colspan="{% if tipo_consulta == 'visitadas' %}4{% else %}3{% endif %}">
+
+                                            <div class="d-flex
+                                                        justify-content-end
+                                                        align-items-center
+                                                        gap-2">
+
+                                                <span>
+
+                                                    Total do polo:
+
+                                                </span>
+
+                                                <strong>
+
+                                                    {{ grupo.total }}
+
+                                                    escola{{ grupo.total|pluralize }}
+
+                                                </strong>
+
+                                            </div>
+
+                                        </td>
+
+                                    </tr>
+
+                                </tfoot>
+
+                            </table>
+
+                        </div>
+
+                    {% else %}
+
+                        <!-- POLO SEM ESCOLAS NA CONSULTA -->
+
+                        <div class="p-3 text-muted">
+
+                            <i class="bi bi-info-circle me-1"></i>
+
+                            {{ mensagem_polo_vazio }}
+
+                        </div>
+
+                    {% endif %}
+
+                </section>
+
+            {% empty %}
+
+                <div class="text-center text-muted py-5">
+
+                    <i class="bi bi-buildings fs-1"></i>
+
+                    <p class="mt-3 mb-0">
+
+                        Nenhuma escola encontrada.
+
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+            <!-- ================================== -->
+            <!-- TOTAL GERAL                        -->
+            <!-- ================================== -->
+
+            <div class="recom-cobertura-total-geral
+                        d-flex flex-wrap
+                        justify-content-between
+                        align-items-center gap-3">
+
+                <div>
+
+                    <i class="bi bi-calculator me-2"></i>
+
+                    Total Geral
+
+                </div>
+
+                <strong>
+
+                    {{ total_escolas_consulta|default:0 }}
+
+                    escola{{ total_escolas_consulta|pluralize }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- INFORMAÇÕES SOBRE A COBERTURA              -->
+    <!-- ========================================== -->
+
+    <div class="card border mb-4">
+
+        <div class="card-body">
+
+            <h6 class="fw-semibold mb-3">
+
+                <i class="bi bi-info-circle me-2"></i>
+
+                Critérios da Cobertura Escolar
+
+            </h6>
+
+            <ul class="small text-muted mb-0">
+
+                <li class="mb-2">
+
+                    São consideradas exclusivamente
+                    as escolas ativas no cadastro.
+
+                </li>
+
+                <li class="mb-2">
+
+                    Uma escola é considerada visitada
+                    quando possui pelo menos uma visita
+                    registrada no período selecionado.
+
+                </li>
+
+                <li class="mb-2">
+
+                    Cada escola é contabilizada apenas
+                    uma vez no cálculo da cobertura,
+                    independentemente da quantidade
+                    de visitas realizadas.
+
+                </li>
+
+                <li class="mb-2">
+
+                    As visitas escolares programadas
+                    e não programadas são consideradas.
+
+                </li>
+
+                <li class="mb-2">
+
+                    Atividades realizadas em outras
+                    localidades que não sejam escolas
+                    não integram a cobertura escolar.
+
+                </li>
+
+                <li>
+
+                    Os registros de ocorrências não
+                    integram o cálculo da cobertura escolar.
+
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- BOTÃO RETORNAR                             -->
+    <!-- ========================================== -->
+
+    <div class="d-flex justify-content-end">
+
+        <a href="{% url 'core:dashboard_coordenador' %}?periodo={{ periodo|urlencode }}{% if data_inicio and data_fim %}&amp;data_inicio={{ data_inicio|date:'Y-m-d' }}&amp;data_fim={{ data_fim|date:'Y-m-d' }}{% endif %}"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left me-1"></i>
+
+            Voltar ao Dashboard
+
+        </a>
+
+    </div>
+
+</div>
+
+<!-- ============================================== -->
+<!-- JAVASCRIPT DO FILTRO DE PERÍODO                 -->
+<!-- ============================================== -->
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const formulario = document.getElementById(
+            "formFiltroCobertura"
+        );
+
+        const periodo = document.getElementById(
+            "periodo"
+        );
+
+        const grupoDataInicio = document.getElementById(
+            "grupoDataInicio"
+        );
+
+        const grupoDataFim = document.getElementById(
+            "grupoDataFim"
+        );
+
+        const dataInicio = document.getElementById(
+            "data_inicio"
+        );
+
+        const dataFim = document.getElementById(
+            "data_fim"
+        );
+
+        function atualizarCamposPeriodo() {
+
+            const personalizado = (
+                periodo.value === "personalizado"
+            );
+
+            grupoDataInicio.classList.toggle(
+                "d-none",
+                !personalizado
+            );
+
+            grupoDataFim.classList.toggle(
+                "d-none",
+                !personalizado
+            );
+
+            dataInicio.disabled = !personalizado;
+            dataFim.disabled = !personalizado;
+
+            dataInicio.required = personalizado;
+            dataFim.required = personalizado;
+
+            dataFim.setCustomValidity("");
+
+        }
+
+        function validarPeriodo() {
+
+            dataFim.setCustomValidity("");
+
+            if (periodo.value !== "personalizado") {
+
+                return true;
+
+            }
+
+            if (
+                dataInicio.value &&
+                dataFim.value &&
+                dataInicio.value > dataFim.value
+            ) {
+
+                dataFim.setCustomValidity(
+                    "A data final deve ser igual ou " +
+                    "posterior à data inicial."
+                );
+
+                return false;
+
+            }
+
+            return true;
+
+        }
+
+        periodo.addEventListener(
+            "change",
+            atualizarCamposPeriodo
+        );
+
+        dataInicio.addEventListener(
+            "change",
+            validarPeriodo
+        );
+
+        dataFim.addEventListener(
+            "change",
+            validarPeriodo
+        );
+
+        formulario.addEventListener(
+            "submit",
+            function (event) {
+
+                if (!validarPeriodo()) {
+
+                    event.preventDefault();
+
+                    dataFim.reportValidity();
+
+                }
+
+            }
+        );
+
+        atualizarCamposPeriodo();
+
+    });
+
+</script>
+
+{% endblock %}

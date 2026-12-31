@@ -10,7 +10,7 @@ from django.db.models.functions import Lower, Trim
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 
-from cartao_programa.models import ViaturaPlantao
+from cartao_programa.models import OutraAtividade, ViaturaPlantao
 
 from escolas.models import (
     Escola,
@@ -334,20 +334,11 @@ def dashboard_admin(request):
         contexto
     )
 
+# =========================================================
+# FUNÇÕES AUXILIARES DO DASHBOARD DO COORDENADOR
+# =========================================================
 
-
-def dashboard_coordenador(request):
-
-    acesso = verificar_acesso_dashboard(
-        request, "COORDENADOR"
-    )
-
-    if acesso:
-        return acesso
-
-    # ==========================================
-    # FILTRO DE PERÍODO
-    # ==========================================
+def _obter_periodo_dashboard(request):
 
     hoje = timezone.localdate()
 
@@ -401,6 +392,7 @@ def dashboard_coordenador(request):
     elif periodo == "personalizado":
 
         try:
+
             data_inicio = parse_date(
                 request.GET.get("data_inicio", "")
             )
@@ -410,6 +402,7 @@ def dashboard_coordenador(request):
             )
 
         except ValueError:
+
             data_inicio = None
             data_fim = None
 
@@ -419,13 +412,258 @@ def dashboard_coordenador(request):
             or data_inicio > data_fim
         ):
 
-            erro_periodo = (
-                "Informe um período válido."
-            )
+            erro_periodo = "Informe um período válido."
 
             periodo = "mes_atual"
             data_inicio = hoje.replace(day=1)
             data_fim = hoje
+
+    return {
+        "periodo": periodo,
+        "data_inicio": data_inicio,
+        "data_fim": data_fim,
+        "erro_periodo": erro_periodo,
+    }
+
+
+# =========================================================
+# CÁLCULO INDEPENDENTE DA COBERTURA ESCOLAR
+# =========================================================
+
+def _calcular_cobertura_escolar(
+    escolas_ativas_qs,
+    visitas
+):
+
+    # Considera exclusivamente visitas em escolas ativas.
+    # Atividades em outras localidades e ocorrências
+    # não participam deste cálculo.
+
+    ranking_escolas = list(
+        visitas
+        .filter(escola__ativa=True)
+        .order_by()
+        .values(
+            "escola_id",
+            "escola__nome",
+            "escola__polo",
+            "escola__bairro",
+        )
+        .annotate(total=Count("id"))
+        .order_by(
+            "-total",
+            Lower("escola__nome"),
+            "escola_id",
+        )
+    )
+
+    visitas_por_escola = {
+        item["escola_id"]: item["total"]
+        for item in ranking_escolas
+    }
+
+    # ==========================================
+    # AGRUPAMENTO POR POLO
+    # ==========================================
+
+    grupos_visitadas = {
+        codigo: {
+            "polo": codigo,
+            "nome": nome,
+            "escolas": [],
+            "total": 0,
+        }
+        for codigo, nome in Escola.POLO_CHOICES
+    }
+
+    grupos_nao_visitadas = {
+        codigo: {
+            "polo": codigo,
+            "nome": nome,
+            "escolas": [],
+            "total": 0,
+        }
+        for codigo, nome in Escola.POLO_CHOICES
+    }
+
+    escolas_ativas_lista = list(
+        escolas_ativas_qs
+        .order_by(
+            "polo",
+            Lower("nome"),
+            "pk",
+        )
+        .values(
+            "id",
+            "nome",
+            "polo",
+            "bairro",
+        )
+    )
+
+    for escola in escolas_ativas_lista:
+
+        escola["total_visitas"] = (
+            visitas_por_escola.get(
+                escola["id"],
+                0
+            )
+        )
+
+        if escola["total_visitas"] > 0:
+
+            grupos = grupos_visitadas
+
+        else:
+
+            grupos = grupos_nao_visitadas
+
+        grupo = grupos.setdefault(
+            escola["polo"],
+            {
+                "polo": escola["polo"],
+                "nome": f"Polo {escola['polo']}",
+                "escolas": [],
+                "total": 0,
+            }
+        )
+
+        grupo["escolas"].append(escola)
+
+        grupo["total"] += 1
+
+    escolas_visitadas_por_polo = list(
+        grupos_visitadas.values()
+    )
+
+    escolas_nao_visitadas_por_polo = list(
+        grupos_nao_visitadas.values()
+    )
+
+    # ==========================================
+    # TOTAIS DA COBERTURA ESCOLAR
+    # ==========================================
+
+    escolas_ativas = len(escolas_ativas_lista)
+
+    escolas_visitadas = sum(
+        grupo["total"]
+        for grupo in escolas_visitadas_por_polo
+    )
+
+    escolas_nao_visitadas = sum(
+        grupo["total"]
+        for grupo in escolas_nao_visitadas_por_polo
+    )
+
+    percentual_cobertura = (
+        round(
+            escolas_visitadas
+            / escolas_ativas * 100,
+            1
+        )
+        if escolas_ativas > 0
+        else 0
+    )
+
+    # ==========================================
+    # ESCOLAS MAIS VISITADAS
+    # ==========================================
+
+    total_escola_mais_visitada = (
+        ranking_escolas[0]["total"]
+        if ranking_escolas
+        else 0
+    )
+
+    escolas_lideres = [
+        item
+        for item in ranking_escolas
+        if item["total"] == total_escola_mais_visitada
+    ]
+
+    escola_mais_visitada = ", ".join(
+        item["escola__nome"]
+        for item in escolas_lideres
+    ) or "Sem registros"
+
+    polos_choices = dict(Escola.POLO_CHOICES)
+
+    # ==========================================
+    # POSIÇÕES DO RANKING E EMPATES
+    # ==========================================
+
+    posicao = 0
+    total_anterior = None
+
+    for indice, item in enumerate(
+        ranking_escolas,
+        start=1
+    ):
+
+        if item["total"] != total_anterior:
+
+            posicao = indice
+            total_anterior = item["total"]
+
+        item["posicao"] = posicao
+
+        item["polo_nome"] = polos_choices.get(
+            item["escola__polo"],
+            f"Polo {item['escola__polo']}"
+        )
+
+    return {
+
+        "escolas_ativas": escolas_ativas,
+
+        "escolas_visitadas": escolas_visitadas,
+
+        "escolas_nao_visitadas": escolas_nao_visitadas,
+
+        "percentual_cobertura": percentual_cobertura,
+
+        "escolas_visitadas_por_polo":
+            escolas_visitadas_por_polo,
+
+        "escolas_nao_visitadas_por_polo":
+            escolas_nao_visitadas_por_polo,
+
+        "ranking_escolas": ranking_escolas,
+
+        "escolas_lideres": escolas_lideres,
+
+        "escola_mais_visitada": escola_mais_visitada,
+
+        "total_escola_mais_visitada":
+            total_escola_mais_visitada,
+
+    }
+
+
+
+def dashboard_coordenador(request):
+
+    acesso = verificar_acesso_dashboard(
+        request, "COORDENADOR"
+    )
+
+    if acesso:
+        return acesso
+
+        # ==========================================
+    # FILTRO DE PERÍODO
+    # ==========================================
+
+    filtros = _obter_periodo_dashboard(request)
+
+    periodo = filtros["periodo"]
+
+    data_inicio = filtros["data_inicio"]
+
+    data_fim = filtros["data_fim"]
+
+    erro_periodo = filtros["erro_periodo"]
 
     # ==========================================
     # QUERYSETS BASE
@@ -438,6 +676,7 @@ def dashboard_coordenador(request):
     )
 
     visitas = RondaVisita.objects.all()
+    outras_atividades = OutraAtividade.objects.all()
 
     viaturas = ViaturaPlantao.objects.all()
 
@@ -449,6 +688,10 @@ def dashboard_coordenador(request):
             data_visita__gte=data_inicio
         )
 
+        outras_atividades = outras_atividades.filter(
+            data_atividade__gte=data_inicio
+        )
+
         viaturas = viaturas.filter(
             plantao__data__gte=data_inicio
         )
@@ -457,6 +700,10 @@ def dashboard_coordenador(request):
 
         visitas = visitas.filter(
             data_visita__lte=data_fim
+        )
+
+        outras_atividades = outras_atividades.filter(
+            data_atividade__lte=data_fim
         )
 
         viaturas = viaturas.filter(
@@ -533,6 +780,20 @@ def dashboard_coordenador(request):
         missao_cartao__isnull=True
     ).count()
 
+    # Indicadores abrangentes: visitas e atividades fora das escolas.
+    total_outras_atividades = outras_atividades.count()
+    total_atividades = total_visitas + total_outras_atividades
+
+    # Extras: registros fora das escolas e visitas avulsas.
+    # Ocorrências e missões sem registro de execução não entram no cálculo.
+    total_atividades_extras = total_outras_atividades + visitas_nao_programadas
+    atividades_sem_alteracao = visitas_sem_alteracao + outras_atividades.filter(
+        situacao="SEM_ALTERACAO"
+    ).count()
+    atividades_com_alteracao = visitas_com_alteracao + outras_atividades.filter(
+        situacao="COM_ALTERACAO"
+    ).count()
+
     # ==========================================
     # QUILOMETRAGEM PERCORRIDA
     # ==========================================
@@ -556,31 +817,49 @@ def dashboard_coordenador(request):
     )
 
     # ==========================================
-    # COBERTURA ESCOLAR
+    # COBERTURA ESCOLAR INDEPENDENTE
     # ==========================================
 
-    escolas_visitadas = (
-        visitas
-        .filter(escola__ativa=True)
-        .order_by()
-        .values("escola_id")
-        .distinct()
-        .count()
+    cobertura = _calcular_cobertura_escolar(
+        escolas_ativas_qs,
+        visitas,
     )
 
-    escolas_nao_visitadas = (
-        escolas_ativas - escolas_visitadas
-    )
+    escolas_visitadas = cobertura[
+        "escolas_visitadas"
+    ]
 
-    percentual_cobertura = (
-        round(
-            escolas_visitadas
-            / escolas_ativas * 100,
-            1
-        )
-        if escolas_ativas > 0
-        else 0
-    )
+    escolas_nao_visitadas = cobertura[
+        "escolas_nao_visitadas"
+    ]
+
+    percentual_cobertura = cobertura[
+        "percentual_cobertura"
+    ]
+
+    escolas_visitadas_por_polo = cobertura[
+        "escolas_visitadas_por_polo"
+    ]
+
+    escolas_nao_visitadas_por_polo = cobertura[
+        "escolas_nao_visitadas_por_polo"
+    ]
+
+    ranking_escolas = cobertura[
+        "ranking_escolas"
+    ]
+
+    escolas_lideres = cobertura[
+        "escolas_lideres"
+    ]
+
+    escola_mais_visitada = cobertura[
+        "escola_mais_visitada"
+    ]
+
+    total_escola_mais_visitada = cobertura[
+        "total_escola_mais_visitada"
+    ]
 
     # ==========================================
     # VISITAS POR EQUIPE
@@ -818,6 +1097,11 @@ def dashboard_coordenador(request):
         # Indicadores operacionais
 
         "total_visitas": total_visitas,
+        "total_outras_atividades": total_outras_atividades,
+        "total_atividades": total_atividades,
+        "total_atividades_extras": total_atividades_extras,
+        "atividades_sem_alteracao": atividades_sem_alteracao,
+        "atividades_com_alteracao": atividades_com_alteracao,
         "visitas_sem_alteracao": visitas_sem_alteracao,
         "visitas_com_alteracao": visitas_com_alteracao,
         "visitas_programadas": visitas_programadas,
@@ -830,6 +1114,12 @@ def dashboard_coordenador(request):
         "escolas_visitadas": escolas_visitadas,
         "escolas_nao_visitadas": escolas_nao_visitadas,
         "percentual_cobertura": percentual_cobertura,
+        "escolas_visitadas_por_polo": escolas_visitadas_por_polo,
+        "escolas_nao_visitadas_por_polo": escolas_nao_visitadas_por_polo,
+        "ranking_escolas": ranking_escolas,
+        "escolas_lideres": escolas_lideres,
+        "escola_mais_visitada": escola_mais_visitada,
+        "total_escola_mais_visitada": total_escola_mais_visitada,
 
         # Produtividade
 
@@ -859,6 +1149,212 @@ def dashboard_coordenador(request):
         request,
         "dashboard/coordenador.html",
         contexto
+    )
+# =========================================================
+# CONTEXTO DAS CONSULTAS DE COBERTURA ESCOLAR
+# =========================================================
+
+def _contexto_consulta_escolar(request):
+
+    filtros = _obter_periodo_dashboard(request)
+
+    data_inicio = filtros["data_inicio"]
+    data_fim = filtros["data_fim"]
+
+    escolas_ativas_qs = Escola.objects.filter(
+        ativa=True
+    )
+
+    visitas = RondaVisita.objects.filter(
+        escola__ativa=True
+    )
+
+    # Aplicação do mesmo período utilizado no dashboard.
+
+    if data_inicio:
+
+        visitas = visitas.filter(
+            data_visita__gte=data_inicio
+        )
+
+    if data_fim:
+
+        visitas = visitas.filter(
+            data_visita__lte=data_fim
+        )
+
+    cobertura = _calcular_cobertura_escolar(
+        escolas_ativas_qs,
+        visitas,
+    )
+
+    contexto = {
+        **filtros,
+        **cobertura,
+    }
+
+    return contexto
+
+
+# =========================================================
+# ESCOLAS VISITADAS
+# =========================================================
+
+@never_cache
+def consultar_escolas_visitadas(request):
+
+    acesso = verificar_acesso_dashboard(
+        request,
+        "COORDENADOR"
+    )
+
+    if acesso:
+        return acesso
+
+    contexto = _contexto_consulta_escolar(
+        request
+    )
+
+    contexto.update({
+
+        "titulo_pagina": "Escolas Visitadas",
+
+        "descricao_pagina": (
+            "Relação das escolas ativas que receberam "
+            "visitas da RECOM no período selecionado."
+        ),
+
+        "tipo_consulta": "visitadas",
+
+        "total_escolas_consulta": contexto[
+            "escolas_visitadas"
+        ],
+
+        "grupos_polos": contexto[
+            "escolas_visitadas_por_polo"
+        ],
+
+        "icone_pagina": "bi-building-check",
+
+        "rota_consulta":
+            "core:consultar_escolas_visitadas",
+
+        "mensagem_polo_vazio": (
+            "Nenhuma escola visitada neste polo "
+            "no período selecionado."
+        ),
+
+    })
+
+    return render(
+        request,
+        "dashboard/cobertura_escolar.html",
+        contexto,
+    )
+
+
+# =========================================================
+# ESCOLAS NÃO VISITADAS
+# =========================================================
+
+@never_cache
+def consultar_escolas_nao_visitadas(request):
+
+    acesso = verificar_acesso_dashboard(
+        request,
+        "COORDENADOR"
+    )
+
+    if acesso:
+        return acesso
+
+    contexto = _contexto_consulta_escolar(
+        request
+    )
+
+    contexto.update({
+
+        "titulo_pagina": "Escolas Não Visitadas",
+
+        "descricao_pagina": (
+            "Relação das escolas ativas que não receberam "
+            "visitas da RECOM no período selecionado."
+        ),
+
+        "tipo_consulta": "nao_visitadas",
+
+        "total_escolas_consulta": contexto[
+            "escolas_nao_visitadas"
+        ],
+
+        "grupos_polos": contexto[
+            "escolas_nao_visitadas_por_polo"
+        ],
+
+        "icone_pagina": "bi-building-dash",
+
+        "rota_consulta":
+            "core:consultar_escolas_nao_visitadas",
+
+        "mensagem_polo_vazio": (
+            "Nenhuma escola sem visita neste polo "
+            "no período selecionado."
+        ),
+
+    })
+
+    return render(
+        request,
+        "dashboard/cobertura_escolar.html",
+        contexto,
+    )
+
+
+# =========================================================
+# RANKING DE VISITAS POR ESCOLA
+# =========================================================
+
+@never_cache
+def consultar_ranking_escolas(request):
+
+    acesso = verificar_acesso_dashboard(
+        request,
+        "COORDENADOR"
+    )
+
+    if acesso:
+        return acesso
+
+    contexto = _contexto_consulta_escolar(
+        request
+    )
+
+    contexto.update({
+
+        "titulo_pagina": (
+            "Ranking de Visitas por Escola"
+        ),
+
+        "descricao_pagina": (
+            "Classificação das escolas ativas visitadas "
+            "pela RECOM no período selecionado."
+        ),
+
+        "total_escolas_ranking": len(
+            contexto["ranking_escolas"]
+        ),
+
+        "icone_pagina": "bi-trophy",
+
+        "rota_consulta":
+            "core:consultar_ranking_escolas",
+
+    })
+
+    return render(
+        request,
+        "dashboard/ranking_escolas.html",
+        contexto,
     )
 
 
@@ -979,4 +1475,5 @@ def institucional_acompanhamento(request):
         request,
         "core/institucional/acompanhamento.html"
     )
+
 

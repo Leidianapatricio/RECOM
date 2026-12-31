@@ -1,7 +1,11 @@
-
-/* ==============================================
+/* ==========================================================
    DASHBOARD DO COORDENADOR - RECOM
-   ============================================== */
+   ========================================================== */
+
+
+/* ==========================================================
+   01. IDENTIDADE VISUAL
+   ========================================================== */
 
 :root {
     --recom-azul: #092B49;
@@ -11,14 +15,15 @@
     --recom-branco: #ffffff;
     --recom-fundo: #f5f7fa;
     --recom-borda: #dce3ea;
+
     --recom-texto: #5c6670;
     --recom-texto-secundario: #74808c;
 }
 
 
-/* ==============================================
-   CONFIGURAÇÕES GERAIS
-   ============================================== */
+/* ==========================================================
+   02. CONFIGURAÇÕES GERAIS
+   ========================================================== */
 
 .recom-dashboard {
     width: 100%;
@@ -41,15 +46,17 @@
 }
 
 
-/* ==============================================
-   CABEÇALHO
-   ============================================== */
+/* ==========================================================
+   03. CABEÇALHO
+   ========================================================== */
 
 .recom-dashboard-header {
     background: var(--recom-azul);
     color: var(--recom-branco);
+
     border-radius: 12px;
     padding: 25px;
+
     box-shadow: none !important;
     text-shadow: none !important;
 }
@@ -72,24 +79,30 @@
 }
 
 
-/* ==============================================
-   SEÇÕES PRINCIPAIS
-   ============================================== */
+/* ==========================================================
+   04. SEÇÕES PRINCIPAIS
+   ========================================================== */
 
 .recom-section-card {
     background: var(--recom-branco);
+
     border-radius: 12px;
     overflow: hidden;
+
     box-shadow: none !important;
 }
 
 .recom-section-header {
     background: var(--recom-azul);
     color: var(--recom-branco);
+
     padding: 13px 18px;
+
     font-size: 16px;
     font-weight: 600;
+
     border-bottom: none;
+
     box-shadow: none !important;
     text-shadow: none !important;
 }
@@ -98,15 +111,12 @@
     padding: 20px;
 }
 
-
-/* ==============================================
-   SUBSEÇÕES DOS INDICADORES
-   ============================================== */
-
 .recom-subsection-title {
     display: flex;
     align-items: center;
+
     color: var(--recom-azul);
+
     font-size: 16px;
     font-weight: 600;
 }
@@ -119,18 +129,20 @@
 .recom-divider {
     border: 0;
     border-top: 1px solid var(--recom-borda);
+
     opacity: 1;
     margin: 24px 0;
 }
 
 
-/* ==============================================
-   ACESSO RÁPIDO
-   ============================================== */
+/* ==========================================================
+   05. ACESSO RÁPIDO
+   ========================================================== */
 
 .recom-action-card {
     display: flex;
     flex-direction: column;
+
     align-items: center;
     justify-content: center;
 
@@ -161,6 +173,7 @@
 .recom-action-card i {
     font-size: 28px;
     color: var(--recom-dourado);
+
     transition: color 0.2s ease;
 }
 
@@ -173,7 +186,9 @@
 .recom-action-card:hover {
     background: var(--recom-azul);
     color: var(--recom-branco);
+
     border-color: var(--recom-azul);
+
     text-decoration: none;
 }
 
@@ -187,113 +202,325 @@
 }
 
 
-/* ==============================================
-   CARDS DOS INDICADORES
-   ============================================== */
+/* ==========================================================
+   06. INDICADORES DO DASHBOARD
+   Estrutura independente do card-body do Bootstrap
+   ========================================================== */
 
-.recom-stat-card {
-    background: var(--recom-branco);
+.recom-dashboard .recom-indicadores-grid {
+    align-items: stretch;
+}
+
+.recom-dashboard .recom-indicadores-grid > .col {
+    display: flex;
+    align-items: stretch;
+
+    min-width: 0;
+}
+
+
+/* ESTRUTURA EXTERNA */
+
+.recom-dashboard .recom-indicador-card {
+    position: relative;
+
+    display: grid;
+
+    grid-template-columns: minmax(0, 1fr);
+
+    grid-template-rows:
+        32px
+        44px
+        minmax(36px, auto);
+
+    align-content: start;
+    align-items: start;
+    justify-items: center;
+
+    gap: 6px;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 145px;
+
+    box-sizing: border-box;
+
+    padding: 18px 10px 14px;
+    margin: 0;
+
+    background-color: var(--recom-branco);
 
     border: 1px solid var(--recom-borda);
     border-radius: 10px;
 
-    height: 100%;
-    min-height: 145px;
+    text-align: center;
+    text-decoration: none;
 
     box-shadow: none !important;
+    text-shadow: none !important;
 
     transition: border-color 0.2s ease;
 }
 
-.recom-stat-card:hover {
-    border-color: var(--recom-dourado);
-}
 
-.recom-stat-card .card-body {
+/* PRIMEIRA LINHA - ÍCONE */
+
+.recom-dashboard .recom-indicador-icone {
+    grid-column: 1;
+    grid-row: 1;
+
     display: flex;
-    flex-direction: column;
+
     align-items: center;
     justify-content: center;
 
-    padding: 16px 10px;
-    gap: 5px;
-}
+    width: 100%;
+    height: 32px;
 
-.recom-stat-icon {
-    font-size: 27px;
-    line-height: 1.2;
+    padding: 0;
+    margin: 0;
+
     color: var(--recom-dourado);
-    margin-bottom: 3px;
+
+    font-size: 27px;
+    line-height: 1;
 }
 
-.recom-stat-number {
+.recom-dashboard .recom-indicador-icone i {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+    margin: 0;
+
+    color: inherit;
+    font-size: inherit;
+    line-height: 1;
+}
+
+.recom-dashboard .recom-indicador-icone i::before {
+    display: block;
+    line-height: 1;
+    vertical-align: middle;
+}
+
+
+/* SEGUNDA LINHA - VALOR */
+
+.recom-dashboard .recom-indicador-valor {
+    grid-column: 1;
+    grid-row: 2;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px;
+
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+
+    padding: 0;
+    margin: 0;
+
     color: var(--recom-azul);
 
     font-size: 30px;
     font-weight: 700;
-    line-height: 1.3;
-
-    max-width: 100%;
-    overflow-wrap: anywhere;
+    line-height: 1.2;
 
     font-variant-numeric: tabular-nums;
-}
 
-.recom-stat-label {
-    color: var(--recom-texto);
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 1.4;
-}
-
-.recom-stat-detail {
-    color: var(--recom-texto-secundario);
-    font-size: 12px;
-    line-height: 1.4;
-    margin-top: 3px;
-}
-
-
-/* ==============================================
-   INDICADORES COM TEXTO
-   Bairro mais visitado e equipe com mais visitas
-   ============================================== */
-
-.recom-stat-text {
-    font-size: 20px;
-    font-weight: 700;
-    line-height: 1.3;
+    text-align: center;
     overflow-wrap: anywhere;
 }
 
 
-/* ==============================================
-   UNIDADE DE QUILOMETRAGEM
-   ============================================== */
+/* RESULTADOS TEXTUAIS */
 
-.recom-stat-unit {
-    color: var(--recom-azul);
+.recom-dashboard .recom-indicador-valor-texto {
+    display: block;
+
+    align-content: center;
+
     font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+
+    overflow-wrap: anywhere;
+    overflow-y: auto;
+}
+
+
+/* UNIDADE DE QUILOMETRAGEM */
+
+.recom-dashboard .recom-indicador-unidade {
+    color: var(--recom-azul);
+
+    font-size: 15px;
+    font-weight: 600;
+
+    line-height: 1.2;
+}
+
+
+/* TERCEIRA LINHA - TÍTULO */
+
+.recom-dashboard .recom-indicador-titulo {
+    grid-column: 1;
+    grid-row: 3;
+
+    display: flex;
+
+    align-items: flex-start;
+    justify-content: center;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
+
+    padding: 0;
+    margin: 0;
+
+    color: var(--recom-texto);
+
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+
+/* QUARTA LINHA - INFORMAÇÕES COMPLEMENTARES */
+
+.recom-dashboard .recom-indicador-detalhe {
+    grid-column: 1;
+    grid-row: 4;
+
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 18px;
+
+    padding: 0;
+    margin: 0;
+
+    color: var(--recom-texto-secundario);
+
+    font-size: 12px;
+    line-height: 1.4;
+
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.recom-dashboard .recom-indicador-detalhe strong {
+    color: var(--recom-azul);
     font-weight: 600;
 }
 
 
-/* ==============================================
-   FILTRO DE PERÍODO
-   ============================================== */
+/* ==========================================================
+   07. COBERTURA E PRODUTIVIDADE
+   ========================================================== */
+
+.recom-dashboard .recom-produtividade-grid
+.recom-indicador-card {
+
+    grid-template-rows:
+        32px
+        44px
+        36px
+        minmax(18px, auto);
+
+    min-height: 175px;
+
+    align-content: start;
+}
+
+
+/* CARDS CLICÁVEIS */
+
+.recom-dashboard .recom-indicador-clicavel {
+    cursor: pointer;
+}
+
+.recom-dashboard .recom-indicador-clicavel:hover {
+    background-color: var(--recom-branco);
+
+    border-color: var(--recom-dourado);
+
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+.recom-dashboard .recom-indicador-clicavel:focus-within {
+    outline: 2px solid var(--recom-dourado);
+    outline-offset: 3px;
+}
+
+
+/* LINK SOBRE TODA A ÁREA DO CARD */
+
+.recom-dashboard .recom-indicador-link {
+    position: static;
+
+    width: 0;
+    height: 0;
+
+    padding: 0;
+    margin: 0;
+
+    text-decoration: none;
+}
+
+.recom-dashboard .recom-indicador-link::after {
+    position: absolute;
+
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+
+    z-index: 2;
+
+    content: "";
+
+    border-radius: 10px;
+}
+
+.recom-dashboard .recom-indicador-link:focus-visible {
+    outline: none;
+}
+
+
+/* ==========================================================
+   08. FILTRO DE PERÍODO
+   ========================================================== */
 
 .recom-filter-box {
     background: var(--recom-fundo);
+
     border: 1px solid var(--recom-borda);
     border-radius: 10px;
+
     padding: 18px;
 }
 
 .recom-filter-label,
 .recom-filter-box .form-label {
     color: var(--recom-azul);
+
     font-size: 13px;
     font-weight: 600;
+
     margin-bottom: 7px;
 }
 
@@ -306,6 +533,7 @@
     min-height: 40px;
 
     background-color: var(--recom-branco);
+
     border: 1px solid #ccd5df;
     border-radius: 6px;
 
@@ -318,6 +546,7 @@
 .recom-filter-box .form-select:focus,
 .recom-filter-box .form-control:focus {
     border-color: var(--recom-dourado);
+
     outline: 2px solid var(--recom-dourado-claro);
     outline-offset: 1px;
 }
@@ -331,10 +560,12 @@
 
 .recom-btn-filter {
     display: inline-flex;
+
     align-items: center;
     justify-content: center;
 
     min-height: 40px;
+
     padding: 8px 18px;
 
     background: var(--recom-azul);
@@ -370,6 +601,7 @@
 
 .recom-filter-box .btn-outline-secondary {
     display: inline-flex;
+
     align-items: center;
     justify-content: center;
 
@@ -377,10 +609,12 @@
     padding: 8px 16px;
 
     background: var(--recom-branco);
+
     border: 1px solid #ccd5df;
     border-radius: 6px;
 
     color: var(--recom-texto);
+
     font-size: 14px;
     font-weight: 500;
 
@@ -390,6 +624,7 @@
 .recom-filter-box .btn-outline-secondary:hover {
     background: #e9eef3;
     color: var(--recom-azul);
+
     border-color: #b8c4d0;
 }
 
@@ -399,10 +634,11 @@
 }
 
 
-/* INFORMAÇÃO DO PERÍODO */
+/* INFORMAÇÕES DO PERÍODO */
 
 .recom-period-info {
     color: var(--recom-texto);
+
     font-size: 13px;
     line-height: 1.5;
 }
@@ -418,26 +654,31 @@
 
 .recom-filter-box .alert {
     font-size: 13px;
+
     border-radius: 6px;
+
     box-shadow: none !important;
 }
 
 
-/* ==============================================
-   RESUMO DAS VISITAS
-   Programadas e não programadas
-   ============================================== */
+/* ==========================================================
+   09. RESUMO DAS VISITAS
+   ========================================================== */
 
 .recom-visit-summary {
     background: var(--recom-fundo);
+
     border: 1px solid var(--recom-borda);
     border-radius: 10px;
+
     padding: 14px 18px;
 }
 
 .recom-summary-item {
     display: flex;
+
     align-items: center;
+
     gap: 10px;
 
     min-height: 35px;
@@ -447,7 +688,9 @@
 
 .recom-summary-item i {
     color: var(--recom-dourado);
+
     font-size: 21px;
+
     flex-shrink: 0;
 }
 
@@ -461,6 +704,7 @@
     padding-left: 8px;
 
     color: var(--recom-azul);
+
     font-size: 23px;
     font-weight: 700;
 
@@ -468,21 +712,25 @@
 }
 
 
-/* ==============================================
-   COBERTURA ESCOLAR
-   ============================================== */
+/* ==========================================================
+   10. COBERTURA ESCOLAR
+   ========================================================== */
 
 .recom-coverage-card {
     background: var(--recom-fundo);
+
     border: 1px solid var(--recom-borda);
     border-radius: 10px;
+
     padding: 20px;
 }
 
 .recom-coverage-title {
     color: var(--recom-azul);
+
     font-size: 16px;
     font-weight: 600;
+
     margin-bottom: 5px;
 }
 
@@ -492,12 +740,14 @@
 
 .recom-coverage-description {
     color: var(--recom-texto);
+
     font-size: 13px;
     line-height: 1.5;
 }
 
 .recom-coverage-percent {
     color: var(--recom-azul);
+
     font-size: 30px;
     font-weight: 700;
     line-height: 1.3;
@@ -512,32 +762,35 @@
     height: 13px;
 
     background: #dfe5eb;
-    border-radius: 20px;
 
+    border-radius: 20px;
     overflow: hidden;
+
     box-shadow: none !important;
 }
 
 .recom-coverage-bar {
-    width: 0;
+    background-color: var(--recom-dourado);
 
-    background: var(--recom-azul);
     border-radius: 20px;
 
     box-shadow: none !important;
 
-    transition: width 0.6s ease;
+    transition: width 0.5s ease;
 }
 
 
-/* LEGENDA DA COBERTURA */
+/* LEGENDA */
 
 .recom-coverage-legend {
     display: flex;
+
     align-items: center;
+
     gap: 7px;
 
     color: var(--recom-texto);
+
     font-size: 12px;
 }
 
@@ -545,50 +798,52 @@
 .recom-legend-not-visited {
     display: inline-block;
 
-    width: 10px;
-    height: 10px;
+    width: 12px;
+    height: 12px;
 
     border-radius: 3px;
+
     flex-shrink: 0;
 }
 
 .recom-legend-visited {
-    background: var(--recom-azul);
+    background: var(--recom-dourado);
 }
 
 .recom-legend-not-visited {
     background: #dfe5eb;
-    border: 1px solid #ccd5df;
 }
 
 
-/* ==============================================
-   CARDS DOS GRÁFICOS
-   ============================================== */
+/* ==========================================================
+   11. GRÁFICOS
+   ========================================================== */
 
 .recom-chart-card {
     display: flex;
     flex-direction: column;
 
-    background: var(--recom-branco);
-    border: 1px solid var(--recom-borda);
-    border-radius: 10px;
+    min-width: 0;
 
     padding: 18px;
-    min-width: 0;
+
+    background: var(--recom-branco);
+
+    border: 1px solid var(--recom-borda);
+    border-radius: 10px;
 
     box-shadow: none !important;
 }
 
 .recom-chart-header {
-    margin-bottom: 20px;
+    margin-bottom: 18px;
 }
 
 .recom-chart-header h6 {
     color: var(--recom-azul);
-    font-size: 16px;
+
+    font-size: 15px;
     font-weight: 600;
-    line-height: 1.4;
 }
 
 .recom-chart-header h6 i {
@@ -597,259 +852,748 @@
 
 .recom-chart-description {
     color: var(--recom-texto-secundario);
+
     font-size: 12px;
     line-height: 1.5;
 }
-
-
-/* ÁREA DOS GRÁFICOS */
 
 .recom-chart-container {
     position: relative;
 
     width: 100%;
-    height: 260px;
-
     min-width: 0;
-    min-height: 0;
+    height: 280px;
 }
 
 .recom-chart-container canvas {
-    display: block;
     max-width: 100%;
     max-height: 100%;
 }
 
-
-/* ==============================================
-   GRÁFICOS SEM REGISTROS
-   ============================================== */
-
 .recom-chart-empty {
     display: flex;
     flex-direction: column;
+
     align-items: center;
     justify-content: center;
 
-    flex: 1;
-    min-height: 260px;
+    min-height: 280px;
 
     padding: 20px;
 
-    background: var(--recom-fundo);
-    border: 1px dashed var(--recom-borda);
-    border-radius: 8px;
+    gap: 12px;
+
+    text-align: center;
 
     color: var(--recom-texto-secundario);
-    text-align: center;
 }
 
 .recom-chart-empty i {
+    font-size: 35px;
     color: var(--recom-dourado);
-    font-size: 36px;
-    margin-bottom: 12px;
+
+    opacity: 0.8;
 }
 
 .recom-chart-empty p {
     font-size: 13px;
     line-height: 1.5;
+
     margin: 0;
-    max-width: 260px;
 }
 
 
-/* ==============================================
-   RELATÓRIOS DETALHADOS
-   ============================================== */
+/* ==========================================================
+   12. CARDS DAS PÁGINAS DE CONSULTA
+   Compatibilidade com os templates existentes
+   ========================================================== */
 
-.recom-report-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+.recom-stat-card {
+    background: var(--recom-branco);
 
-    gap: 20px;
-    padding: 20px;
-
-    background: var(--recom-fundo);
     border: 1px solid var(--recom-borda);
     border-radius: 10px;
-}
 
-.recom-report-title {
-    color: var(--recom-azul);
-    font-size: 16px;
-    font-weight: 600;
-    margin-bottom: 5px;
-}
-
-.recom-report-title i {
-    color: var(--recom-dourado);
-}
-
-.recom-report-footer p {
-    color: var(--recom-texto);
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-
-/* BOTÃO ACESSAR RELATÓRIOS */
-
-.recom-btn-report {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    background: var(--recom-azul);
-    color: var(--recom-branco);
-
-    border: 1px solid var(--recom-azul);
-    border-radius: 7px;
-
-    padding: 10px 18px;
-
-    font-size: 14px;
-    font-weight: 600;
-
-    text-decoration: none;
-    white-space: nowrap;
+    height: 100%;
+    min-height: 145px;
 
     box-shadow: none !important;
 
-    transition:
-        background-color 0.2s ease,
-        border-color 0.2s ease;
+    transition: border-color 0.2s ease;
 }
 
-.recom-btn-report:hover,
-.recom-btn-report:active {
-    background: #123d61;
-    border-color: #123d61;
+.recom-stat-card .card-body {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: flex-start;
+
+    padding: 16px 10px;
+
+    gap: 5px;
+
+    text-align: center;
+}
+
+.recom-stat-icon {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    height: 32px;
+
+    margin: 0 0 5px;
+
+    color: var(--recom-dourado);
+
+    font-size: 27px;
+    line-height: 1;
+}
+
+.recom-stat-number {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px;
+
+    min-height: 40px;
+    max-width: 100%;
+
+    color: var(--recom-azul);
+
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.3;
+
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+}
+
+.recom-stat-label {
+    color: var(--recom-texto);
+
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+
+    text-align: center;
+}
+
+.recom-stat-detail {
+    color: var(--recom-texto-secundario);
+
+    font-size: 12px;
+    line-height: 1.4;
+
+    margin-top: 3px;
+
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.recom-stat-text {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+
+    overflow-wrap: anywhere;
+}
+
+.recom-stat-unit {
+    color: var(--recom-azul);
+
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.recom-stat-clickable {
+    position: relative;
+
+    color: inherit;
+    cursor: pointer;
+
+    text-decoration: none;
+}
+
+.recom-stat-clickable:hover {
+    background-color: var(--recom-branco) !important;
+
+    border-color: var(--recom-dourado) !important;
+
+    color: inherit;
+    text-decoration: none;
+
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+.recom-stat-clickable:focus-visible,
+.recom-stat-clickable:focus-within {
+    outline: 2px solid var(--recom-dourado);
+    outline-offset: 3px;
+}
+
+.recom-stat-clickable .stretched-link {
+    padding: 0;
+    margin: 0;
+}
+
+.recom-stat-link {
+    color: var(--recom-azul);
+
+    font-size: 13px;
+    font-weight: 500;
+
+    text-align: center;
+}
+
+.recom-stat-link i {
+    margin-left: 3px;
+}
+
+
+/* ==========================================================
+   13. PÁGINAS DE COBERTURA ESCOLAR E RANKING
+   ========================================================== */
+
+.recom-cobertura-page {
+    width: 100%;
+    max-width: 1140px;
+
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.recom-cobertura-page .card {
+    box-shadow: none !important;
+}
+
+
+/* BOTÕES */
+
+.recom-cobertura-page .btn-primary {
+    background-color: var(--recom-azul);
+
+    border-color: var(--recom-azul);
+
     color: var(--recom-branco);
+
+    box-shadow: none !important;
 }
 
-.recom-btn-report:focus-visible {
-    outline: 3px solid var(--recom-dourado);
+.recom-cobertura-page .btn-primary:hover {
+    background-color: #123d61;
+    border-color: #123d61;
+}
+
+.recom-cobertura-page .btn-outline-secondary {
+    background: var(--recom-branco);
+
+    border-color: var(--recom-borda);
+
+    color: var(--recom-azul);
+
+    box-shadow: none !important;
+}
+
+.recom-cobertura-page .btn-outline-secondary:hover {
+    background-color: var(--recom-fundo);
+
+    border-color: var(--recom-dourado);
+
+    color: var(--recom-azul);
+}
+
+
+/* CARDS DE RESUMO */
+
+.recom-cobertura-page .recom-stat-card {
+    min-height: 135px;
+
+    box-shadow: none !important;
+}
+
+.recom-cobertura-selecionado {
+    border: 2px solid var(--recom-dourado) !important;
+}
+
+
+/* BARRA DE COBERTURA */
+
+.recom-cobertura-barra {
+    background: var(--recom-fundo);
+
+    border: 1px solid var(--recom-borda);
+    border-radius: 10px;
+
+    padding: 18px;
+}
+
+
+/* ==========================================================
+   14. RESUMO DAS CONSULTAS
+   ========================================================== */
+
+.recom-modal-summary {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    background: var(--recom-fundo);
+
+    border: 1px solid var(--recom-borda);
+    border-radius: 8px;
+
+    padding: 16px 18px;
+
+    margin-bottom: 20px;
+}
+
+.recom-modal-summary .fw-semibold {
+    color: var(--recom-azul);
+
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.recom-modal-summary small {
+    color: var(--recom-texto-secundario);
+}
+
+.recom-modal-total {
+    color: var(--recom-azul);
+
+    font-size: 30px;
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.recom-cobertura-page .recom-modal-summary {
+    padding: 18px 20px;
+}
+
+.recom-cobertura-page .recom-modal-summary .fw-semibold {
+    font-size: 16px;
+}
+
+.recom-cobertura-page .recom-modal-total {
+    font-size: 32px;
+}
+
+
+/* ==========================================================
+   15. AGRUPAMENTO DAS ESCOLAS POR POLO
+   ========================================================== */
+
+.recom-polo-group {
+    background: var(--recom-branco);
+
+    border: 1px solid var(--recom-borda);
+    border-radius: 8px;
+
+    overflow: hidden;
+
+    margin-bottom: 18px;
+
+    box-shadow: none !important;
+}
+
+.recom-polo-header {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 8px;
+
+    background: var(--recom-azul);
+
+    color: var(--recom-branco);
+
+    padding: 12px 16px;
+}
+
+.recom-polo-header strong {
+    color: var(--recom-branco);
+
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.recom-polo-header span {
+    color: var(--recom-branco);
+
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.recom-polo-header i {
+    color: var(--recom-dourado-claro);
+}
+
+.recom-polo-group > .text-muted {
+    padding: 16px;
+
+    font-size: 13px;
+}
+
+.recom-cobertura-page .recom-polo-group {
+    margin-bottom: 22px;
+}
+
+.recom-cobertura-page .recom-polo-header {
+    padding: 13px 18px;
+}
+
+
+/* ==========================================================
+   16. TABELAS DAS ESCOLAS
+   ========================================================== */
+
+.recom-modal-table,
+.recom-cobertura-table,
+.recom-ranking-table {
+    width: 100%;
+
+    margin-bottom: 0;
+
+    border-collapse: collapse;
+
+    color: var(--recom-texto);
+
+    font-size: 13px;
+}
+
+.recom-modal-table thead th,
+.recom-cobertura-table thead th,
+.recom-ranking-table thead th {
+    background-color: var(--recom-fundo);
+
+    color: var(--recom-azul);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    padding: 12px 14px;
+
+    vertical-align: middle;
+
+    border-bottom: 1px solid var(--recom-borda);
+}
+
+.recom-modal-table tbody td,
+.recom-cobertura-table tbody td,
+.recom-ranking-table tbody td {
+    padding: 12px 14px;
+
+    vertical-align: middle;
+
+    border-bottom: 1px solid #e8edf2;
+
+    color: var(--recom-texto);
+
+    overflow-wrap: anywhere;
+}
+
+.recom-modal-table tbody tr:last-child td,
+.recom-cobertura-table tbody tr:last-child td,
+.recom-ranking-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.recom-modal-table tbody tr:hover td,
+.recom-cobertura-table tbody tr:hover td,
+.recom-ranking-table tbody tr:hover td {
+    background-color: #f7f9fb;
+}
+
+
+/* LARGURAS DAS COLUNAS */
+
+.recom-polo-group .recom-modal-table th:first-child {
+    width: 60%;
+}
+
+.recom-polo-group .recom-modal-table th:last-child {
+    width: 40%;
+}
+
+.recom-cobertura-page .recom-cobertura-table th:first-child {
+    width: 8%;
+}
+
+.recom-cobertura-page .recom-cobertura-table th:nth-child(2) {
+    width: 48%;
+}
+
+.recom-cobertura-page .recom-cobertura-table th:nth-child(3) {
+    width: 30%;
+}
+
+.recom-cobertura-page .recom-cobertura-table th:nth-child(4) {
+    width: 14%;
+    text-align: center;
+}
+
+
+/* SUBTOTAL POR POLO */
+
+.recom-cobertura-page .recom-polo-subtotal td {
+    background: var(--recom-fundo);
+
+    color: var(--recom-azul);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    padding: 12px 14px;
+
+    border-top: 1px solid var(--recom-borda);
+}
+
+
+/* TOTAL GERAL */
+
+.recom-cobertura-total-geral {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    background: var(--recom-fundo);
+
+    border: 1px solid var(--recom-borda);
+    border-radius: 8px;
+
+    padding: 16px 18px;
+
+    color: var(--recom-azul);
+
+    font-weight: 600;
+}
+
+.recom-cobertura-total-geral strong {
+    color: var(--recom-azul);
+
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.recom-cobertura-total-geral i {
+    color: var(--recom-dourado);
+}
+
+
+/* ==========================================================
+   17. RANKING DAS ESCOLAS
+   ========================================================== */
+
+.recom-ranking-table thead th:first-child {
+    width: 10%;
+    text-align: center;
+}
+
+.recom-ranking-table thead th:nth-child(3) {
+    text-align: center;
+}
+
+.recom-ranking-table thead th:last-child {
+    width: 15%;
+    text-align: center;
+}
+
+.recom-ranking-table tbody td:first-child {
+    color: var(--recom-azul);
+
+    font-size: 15px;
+    font-weight: 700;
+
+    text-align: center;
+}
+
+.recom-ranking-table tbody td:nth-child(3) {
+    text-align: center;
+}
+
+.recom-ranking-table tbody td:last-child {
+    color: var(--recom-azul);
+
+    font-weight: 700;
+
+    text-align: center;
+}
+
+.recom-ranking-trophy {
+    color: var(--recom-dourado);
+
+    font-size: 17px;
+
+    margin-right: 4px;
+}
+
+
+/* ==========================================================
+   18. MODAIS - COMPATIBILIDADE
+   ========================================================== */
+
+.recom-dashboard-modal {
+    color: var(--recom-texto);
+}
+
+.recom-dashboard-modal .modal-dialog {
+    max-width: 950px;
+}
+
+.recom-dashboard-modal .modal-content {
+    background: var(--recom-branco);
+
+    border: 1px solid var(--recom-borda);
+    border-radius: 12px;
+
+    overflow: hidden;
+
+    box-shadow: none !important;
+}
+
+.recom-dashboard-modal .modal-header {
+    background: var(--recom-azul);
+
+    color: var(--recom-branco);
+
+    padding: 16px 20px;
+
+    border-bottom: none;
+}
+
+.recom-dashboard-modal .modal-title {
+    color: var(--recom-branco);
+
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.recom-dashboard-modal .modal-title i {
+    color: var(--recom-dourado-claro);
+}
+
+.recom-dashboard-modal .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+    opacity: 0.9;
+}
+
+.recom-dashboard-modal .btn-close:hover {
+    opacity: 1;
+}
+
+.recom-dashboard-modal .btn-close:focus-visible {
+    outline: 2px solid var(--recom-dourado);
+    outline-offset: 2px;
+}
+
+.recom-dashboard-modal .modal-body {
+    padding: 20px;
+
+    max-height: 70vh;
+
+    overflow-y: auto;
+}
+
+.recom-dashboard-modal .modal-footer {
+    padding: 12px 20px;
+
+    background: var(--recom-branco);
+
+    border-top: 1px solid var(--recom-borda);
+}
+
+.recom-dashboard-modal .modal-footer .btn {
+    background: var(--recom-branco);
+
+    border: 1px solid var(--recom-borda);
+    border-radius: 6px;
+
+    color: var(--recom-azul);
+
+    font-size: 14px;
+
+    padding: 8px 18px;
+
+    box-shadow: none !important;
+}
+
+.recom-dashboard-modal .modal-footer .btn:hover {
+    border-color: var(--recom-dourado);
+
+    background: var(--recom-fundo);
+}
+
+.recom-dashboard-modal .modal-footer .btn:focus-visible {
+    outline: 2px solid var(--recom-dourado);
     outline-offset: 2px;
 }
 
 
-/* ==============================================
-   TABELAS
-   Mantidas para compatibilidade
-   ============================================== */
-
-.recom-table thead th {
-    background: #f0f3f6;
-    color: var(--recom-azul);
-    font-weight: 600;
-}
-
-.recom-table td,
-.recom-table th {
-    padding: 12px 15px;
-    vertical-align: middle;
-}
-
-.recom-total-badge {
-    display: inline-block;
-
-    background: var(--recom-azul);
-    color: var(--recom-branco);
-
-    padding: 6px 12px;
-    border-radius: 20px;
-
-    font-weight: 600;
-}
-
-
-/* ==============================================
-   REMOÇÃO DE SOMBRAS
-   ============================================== */
-
-.recom-dashboard-header,
-.recom-section-card,
-.recom-stat-card,
-.recom-action-card,
-.recom-chart-card,
-.recom-filter-box,
-.recom-visit-summary,
-.recom-coverage-card,
-.recom-report-footer {
-    box-shadow: none !important;
-    text-shadow: none !important;
-}
-
-
-/* ==============================================
-   RESPONSIVIDADE - NOTEBOOKS
-   ============================================== */
+/* ==========================================================
+   19. RESPONSIVIDADE - TELAS MENORES
+   ========================================================== */
 
 @media (max-width: 1199.98px) {
 
-    .recom-action-card {
-        min-height: 115px;
+    .recom-dashboard {
+        max-width: 100%;
     }
 
-    .recom-stat-number {
-        font-size: 28px;
+    .recom-cobertura-page {
+        max-width: 100%;
     }
 
-    .recom-stat-text {
-        font-size: 19px;
-    }
-
-    .recom-chart-container {
-        height: 250px;
-    }
 }
 
-
-/* ==============================================
-   RESPONSIVIDADE - TABLETS
-   ============================================== */
 
 @media (max-width: 991.98px) {
 
-    .recom-section-card > .card-body {
-        padding: 16px;
+    .recom-dashboard-header {
+        padding: 22px;
     }
 
-    .recom-action-card {
-        min-height: 110px;
-    }
-
-    .recom-stat-card {
-        min-height: 140px;
+    .recom-dashboard-header h2 {
+        font-size: 25px;
     }
 
     .recom-chart-container {
-        height: 280px;
+        height: 260px;
     }
 
-    .recom-report-footer {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 15px;
+    .recom-chart-empty {
+        min-height: 260px;
     }
+
 }
 
 
-/* ==============================================
-   RESPONSIVIDADE - CELULARES
-   ============================================== */
+@media (max-width: 767.98px) {
 
-@media (max-width: 575.98px) {
-
-    .recom-dashboard {
-        padding-left: 12px;
-        padding-right: 12px;
-    }
+    /* CABEÇALHO */
 
     .recom-dashboard-header {
-        padding: 20px 16px;
-        border-radius: 10px;
+        padding: 18px;
     }
 
     .recom-dashboard-header h2 {
@@ -860,25 +1604,21 @@
         font-size: 13px;
     }
 
+
+    /* SEÇÕES */
+
     .recom-section-header {
-        padding: 12px 14px;
         font-size: 15px;
+
+        padding: 12px 14px;
     }
 
     .recom-section-card > .card-body {
-        padding: 12px;
+        padding: 14px;
     }
 
     .recom-subsection-title {
         font-size: 14px;
-    }
-
-    .recom-subsection-title i {
-        font-size: 16px;
-    }
-
-    .recom-divider {
-        margin: 20px 0;
     }
 
 
@@ -886,7 +1626,9 @@
 
     .recom-action-card {
         min-height: 105px;
+
         padding: 12px 8px;
+
         gap: 8px;
     }
 
@@ -901,24 +1643,128 @@
 
     /* INDICADORES */
 
-    .recom-stat-card {
-        min-height: 125px;
+    .recom-dashboard .recom-indicador-card {
+        grid-template-rows:
+            28px
+            40px
+            minmax(36px, auto);
+
+        min-height: 135px;
+
+        padding: 14px 8px 12px;
+
+        gap: 5px;
     }
 
-    .recom-stat-card .card-body {
-        padding: 12px 7px;
-    }
+    .recom-dashboard .recom-indicador-icone {
+        height: 28px;
 
-    .recom-stat-icon {
         font-size: 24px;
+    }
+
+    .recom-dashboard .recom-indicador-valor {
+        height: 40px;
+
+        font-size: 26px;
+    }
+
+    .recom-dashboard .recom-indicador-valor-texto {
+        font-size: 14px;
+    }
+
+    .recom-dashboard .recom-indicador-titulo {
+        font-size: 12px;
+    }
+
+    .recom-dashboard .recom-indicador-detalhe {
+        font-size: 11px;
+    }
+
+    .recom-dashboard .recom-indicador-unidade {
+        font-size: 13px;
+    }
+
+
+    /* PRODUTIVIDADE */
+
+    .recom-dashboard .recom-produtividade-grid
+    .recom-indicador-card {
+
+        grid-template-rows:
+            28px
+            40px
+            36px
+            minmax(18px, auto);
+
+        min-height: 160px;
+    }
+
+
+    /* FILTROS */
+
+    .recom-filter-box {
+        padding: 14px;
+    }
+
+    .recom-filter-box .form-control,
+    .recom-filter-box .form-select {
+        font-size: 13px;
+    }
+
+
+    /* RESUMO DAS VISITAS */
+
+    .recom-visit-summary {
+        padding: 12px 14px;
+    }
+
+    .recom-summary-item span {
+        font-size: 12px;
+    }
+
+    .recom-summary-item strong {
+        font-size: 21px;
+    }
+
+
+    /* COBERTURA */
+
+    .recom-coverage-card {
+        padding: 15px;
+    }
+
+    .recom-coverage-percent {
+        font-size: 26px;
+    }
+
+    .recom-coverage-description {
+        font-size: 12px;
+    }
+
+
+    /* GRÁFICOS */
+
+    .recom-chart-card {
+        padding: 14px;
+    }
+
+    .recom-chart-container {
+        height: 240px;
+    }
+
+    .recom-chart-empty {
+        min-height: 240px;
+    }
+
+
+    /* PÁGINAS DE CONSULTA */
+
+    .recom-cobertura-page .recom-stat-card {
+        min-height: 120px;
     }
 
     .recom-stat-number {
         font-size: 26px;
-    }
-
-    .recom-stat-text {
-        font-size: 17px;
     }
 
     .recom-stat-label {
@@ -929,137 +1775,384 @@
         font-size: 11px;
     }
 
-    .recom-stat-unit {
-        font-size: 13px;
+    .recom-modal-summary {
+        padding: 14px;
     }
 
-
-    /* FILTRO */
-
-    .recom-filter-box {
-        padding: 12px;
+    .recom-modal-total,
+    .recom-cobertura-page .recom-modal-total {
+        font-size: 26px;
     }
 
-    .recom-filter-box .form-select,
-    .recom-filter-box .form-control {
-        font-size: 13px;
+    .recom-polo-header,
+    .recom-cobertura-page .recom-polo-header {
+        padding: 10px 12px;
     }
 
-    .recom-period-info {
-        font-size: 12px;
-    }
-
-
-    /* RESUMO DAS VISITAS */
-
-    .recom-visit-summary {
-        padding: 12px;
-    }
-
-    .recom-summary-item {
-        gap: 8px;
-    }
-
-    .recom-summary-item i {
-        font-size: 18px;
-    }
-
-    .recom-summary-item span {
-        font-size: 12px;
-    }
-
-    .recom-summary-item strong {
-        font-size: 20px;
-    }
-
-
-    /* COBERTURA ESCOLAR */
-
-    .recom-coverage-card {
-        padding: 15px;
-    }
-
-    .recom-coverage-title {
+    .recom-polo-header strong {
         font-size: 14px;
     }
 
-    .recom-coverage-description {
+    .recom-polo-header span {
         font-size: 12px;
     }
 
-    .recom-coverage-percent {
-        font-size: 26px;
-        margin-top: 8px;
+    .recom-modal-table thead th,
+    .recom-modal-table tbody td,
+    .recom-cobertura-table thead th,
+    .recom-cobertura-table tbody td,
+    .recom-ranking-table thead th,
+    .recom-ranking-table tbody td {
+
+        padding: 10px 8px;
+
+        font-size: 12px;
     }
 
-    .recom-coverage-progress {
-        height: 10px;
+}
+
+
+@media (max-width: 575.98px) {
+
+    .recom-dashboard,
+    .recom-cobertura-page {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .recom-dashboard-header h2 {
+        font-size: 20px;
+    }
+
+    .recom-section-card > .card-body {
+        padding: 12px;
+    }
+
+    .recom-chart-container {
+        height: 220px;
+    }
+
+    .recom-chart-empty {
+        min-height: 220px;
     }
 
     .recom-coverage-legend {
         font-size: 11px;
     }
 
-
-    /* GRÁFICOS */
-
-    .recom-chart-card {
+    .recom-dashboard-modal .modal-body {
         padding: 12px;
     }
 
-    .recom-chart-header {
-        margin-bottom: 15px;
+    .recom-dashboard-modal .modal-header {
+        padding: 12px 14px;
     }
 
-    .recom-chart-header h6 {
-        font-size: 14px;
+    .recom-dashboard-modal .modal-title {
+        font-size: 15px;
     }
 
-    .recom-chart-description {
-        font-size: 11px;
-    }
-
-    .recom-chart-container {
-        height: 230px;
-    }
-
-    .recom-chart-empty {
-        min-height: 230px;
-    }
-
-
-    /* RELATÓRIOS */
-
-    .recom-report-footer {
-        padding: 15px;
-    }
-
-    .recom-report-title {
-        font-size: 14px;
-    }
-
-    .recom-report-footer p {
-        font-size: 12px;
-    }
-
-    .recom-btn-report {
-        width: 100%;
-        font-size: 13px;
-    }
 }
 
 
-/* ==============================================
-   ACESSIBILIDADE
-   Redução de animações
-   ============================================== */
+/* ==========================================================
+   20. ACESSIBILIDADE
+   ========================================================== */
 
 @media (prefers-reduced-motion: reduce) {
 
-    .recom-dashboard *,
-    .recom-dashboard *::before,
-    .recom-dashboard *::after {
+    .recom-action-card,
+    .recom-action-card i,
+    .recom-indicador-card,
+    .recom-stat-card,
+    .recom-stat-clickable,
+    .recom-btn-filter,
+    .recom-coverage-bar {
+
         transition: none !important;
-        animation: none !important;
     }
+
+}
+
+
+/* ==========================================================
+   21. IMPRESSÃO
+   ========================================================== */
+
+@media print {
+
+    .recom-dashboard,
+    .recom-cobertura-page {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .recom-filter-box,
+    .recom-action-card,
+    .recom-cobertura-page .btn,
+    .recom-dashboard-modal .modal-footer {
+        display: none !important;
+    }
+
+    .recom-indicador-card,
+    .recom-stat-card,
+    .recom-chart-card,
+    .recom-polo-group {
+        break-inside: avoid;
+
+        box-shadow: none !important;
+    }
+
+    .recom-section-header,
+    .recom-polo-header,
+    .recom-dashboard-header {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .recom-coverage-bar {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+}
+/* ==========================================================
+   22. RANKING DAS ESCOLAS MAIS VISITADAS
+   ========================================================== */
+
+
+/* DESTAQUE DA PRIMEIRA COLOCAÇÃO */
+
+.recom-cobertura-page .recom-ranking-destaque {
+    display: flex;
+    align-items: center;
+
+    gap: 16px;
+
+    width: 100%;
+    height: 100%;
+
+    padding: 20px;
+
+    background: #fdfbf5;
+
+    border: 1px solid var(--recom-dourado);
+    border-radius: 10px;
+
+    box-shadow: none;
+}
+
+
+/* TROFÉU */
+
+.recom-cobertura-page .recom-ranking-destaque-icone {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 54px;
+    height: 54px;
+
+    background: #f5edd9;
+
+    border-radius: 50%;
+
+    color: var(--recom-dourado);
+
+    font-size: 26px;
+}
+
+
+/* INFORMAÇÕES DA ESCOLA */
+
+.recom-cobertura-page .recom-ranking-destaque-info {
+    flex: 1;
+
+    min-width: 0;
+}
+
+.recom-cobertura-page .recom-ranking-posicao {
+    color: #98701e;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    margin-bottom: 4px;
+}
+
+.recom-cobertura-page .recom-ranking-escola {
+    color: var(--recom-azul);
+
+    font-size: 15px;
+    font-weight: 700;
+
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+}
+
+.recom-cobertura-page .recom-ranking-local {
+    color: var(--recom-texto-secundario);
+
+    font-size: 12px;
+
+    line-height: 1.5;
+
+    margin-top: 5px;
+}
+
+
+/* TOTAL DE VISITAS DA ESCOLA LÍDER */
+
+.recom-cobertura-page .recom-ranking-destaque-total {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    min-width: 55px;
+
+    text-align: center;
+}
+
+.recom-cobertura-page .recom-ranking-destaque-total strong {
+    color: var(--recom-azul);
+
+    font-size: 30px;
+    font-weight: 700;
+
+    line-height: 1.2;
+}
+
+.recom-cobertura-page .recom-ranking-destaque-total span {
+    color: var(--recom-texto-secundario);
+
+    font-size: 12px;
+}
+
+
+/* DESTAQUE NA TABELA */
+
+.recom-cobertura-page .recom-ranking-primeiro td {
+    background-color: #fdfbf5;
+
+    font-weight: 600;
+}
+
+.recom-cobertura-page .recom-ranking-primeiro:hover td {
+    background-color: #faf5e8;
+}
+
+
+/* QUANTIDADE DE VISITAS */
+
+.recom-cobertura-page .recom-ranking-quantidade {
+    display: inline-block;
+
+    min-width: 42px;
+
+    padding: 5px 10px;
+
+    background-color: #edf2f6;
+
+    border-radius: 6px;
+
+    color: var(--recom-azul);
+
+    font-size: 14px;
+    font-weight: 700;
+
+    text-align: center;
+}
+
+.recom-cobertura-page .recom-ranking-primeiro
+.recom-ranking-quantidade {
+
+    background-color: #f5edd9;
+
+    color: #856019;
+}
+
+
+/* RANKING SEM REGISTROS */
+
+.recom-cobertura-page .recom-ranking-vazio {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    min-height: 240px;
+
+    padding: 30px 15px;
+
+    text-align: center;
+}
+
+.recom-cobertura-page .recom-ranking-vazio i {
+    color: var(--recom-dourado);
+
+    font-size: 42px;
+
+    margin-bottom: 15px;
+}
+
+.recom-cobertura-page .recom-ranking-vazio h5 {
+    color: var(--recom-azul);
+
+    font-size: 17px;
+    font-weight: 600;
+
+    margin-bottom: 8px;
+}
+
+.recom-cobertura-page .recom-ranking-vazio p {
+    color: var(--recom-texto-secundario);
+
+    font-size: 13px;
+
+    margin: 0;
+}
+
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 575.98px) {
+
+    .recom-cobertura-page .recom-ranking-destaque {
+        gap: 10px;
+
+        padding: 14px;
+    }
+
+    .recom-cobertura-page .recom-ranking-destaque-icone {
+        width: 40px;
+        height: 40px;
+
+        font-size: 20px;
+    }
+
+    .recom-cobertura-page .recom-ranking-escola {
+        font-size: 13px;
+    }
+
+    .recom-cobertura-page .recom-ranking-destaque-total strong {
+        font-size: 25px;
+    }
+
+    .recom-cobertura-page .recom-ranking-table {
+        min-width: 600px;
+    }
+
+    .recom-cobertura-page .recom-ranking-vazio {
+        min-height: 200px;
+    }
+
 }

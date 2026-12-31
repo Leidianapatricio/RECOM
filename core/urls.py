@@ -1,4 +1,3 @@
-
 from django.urls import path
 
 from . import views
@@ -72,6 +71,31 @@ urlpatterns = [
     ),
 
     # =========================================================
+    # DASHBOARD DO COORDENADOR - COBERTURA ESCOLAR
+    # =========================================================
+
+    # Consulta de escolas visitadas por polo
+    path(
+        "dashboard/coordenador/escolas-visitadas/",
+        views.consultar_escolas_visitadas,
+        name="consultar_escolas_visitadas"
+    ),
+
+    # Consulta de escolas não visitadas por polo
+    path(
+        "dashboard/coordenador/escolas-nao-visitadas/",
+        views.consultar_escolas_nao_visitadas,
+        name="consultar_escolas_nao_visitadas"
+    ),
+
+    # Ranking de visitas por escola
+    path(
+        "dashboard/coordenador/ranking-escolas/",
+        views.consultar_ranking_escolas,
+        name="consultar_ranking_escolas"
+    ),
+
+    # =========================================================
     # RELATÓRIOS
     # =========================================================
 
@@ -94,17 +118,19 @@ urlpatterns = [
         views_relatorios.relatorio_visitas,
         name="relatorio_visitas"
     ),
-    
-        # Relatório de ocorrências
 
+    # Relatório de ocorrências
     path(
         "relatorios/ocorrencias/",
         views_relatorios.relatorio_ocorrencias,
         name="relatorio_ocorrencias"
     ),
 
-    # Exportar relatório de ocorrências para XLSX
+    # =========================================================
+    # EXPORTAÇÃO DE RELATÓRIOS DE OCORRÊNCIAS
+    # =========================================================
 
+    # Exportar relatório de ocorrências para XLSX
     path(
         "relatorios/ocorrencias/xlsx/",
         views_relatorios.exportar_ocorrencias_xlsx,
@@ -152,8 +178,7 @@ urlpatterns = [
         views_historico.exportar_historico_xlsx,
         name="exportar_historico_xlsx"
     ),
-    
-    
+
     # =========================================================
     # PÁGINAS INSTITUCIONAIS
     # =========================================================
@@ -181,7 +206,5 @@ urlpatterns = [
         views.institucional_acompanhamento,
         name="institucional_acompanhamento"
     ),
-
-    
 
 ]

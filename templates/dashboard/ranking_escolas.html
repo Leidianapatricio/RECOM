@@ -1,0 +1,912 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+Ranking das Escolas Mais Visitadas
+{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{% static 'css/coordenador.css' %}?v=5">
+
+<div class="container mt-4 mb-5
+            recom-dashboard recom-cobertura-page">
+
+    <!-- ==================================================
+         CABEÇALHO
+         ================================================== -->
+
+    <div class="recom-dashboard-header mb-4">
+
+        <div class="d-flex flex-wrap
+                    justify-content-between
+                    align-items-center gap-3">
+
+            <div>
+
+                <h2 class="mb-2">
+
+                    <i class="bi bi-trophy me-2"></i>
+
+                    Ranking das Escolas Mais Visitadas
+
+                </h2>
+
+                <p class="mb-0">
+
+                    Classificação das escolas ativas conforme
+                    a quantidade de visitas realizadas pela RECOM.
+
+                </p>
+
+            </div>
+
+            <button type="button"
+                    class="btn btn-light"
+                    onclick="fecharConsulta()">
+
+                <i class="bi bi-x-circle me-2"></i>
+
+                Fechar Consulta
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- ==================================================
+         FILTRO DE PERÍODO
+         ================================================== -->
+
+    <div class="card recom-section-card border-0 mb-4">
+
+        <div class="card-header recom-section-header">
+
+            <i class="bi bi-funnel me-2"></i>
+
+            Filtro de Período
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="recom-filter-box">
+
+                <form method="get"
+                      action="{% url 'core:consultar_ranking_escolas' %}"
+                      id="formFiltroRanking">
+
+                    <div class="row g-3 align-items-end">
+
+                        <!-- PERÍODO -->
+
+                        <div class="col-12 col-md-4">
+
+                            <label for="periodo"
+                                   class="form-label">
+
+                                Período de Análise
+
+                            </label>
+
+                            <select name="periodo"
+                                    id="periodo"
+                                    class="form-select">
+
+                                <option value="hoje"
+                                    {% if periodo == "hoje" %}
+                                        selected
+                                    {% endif %}>
+                                    Hoje
+                                </option>
+
+                                <option value="ultimos_7_dias"
+                                    {% if periodo == "ultimos_7_dias" %}
+                                        selected
+                                    {% endif %}>
+                                    Últimos 7 dias
+                                </option>
+
+                                <option value="mes_atual"
+                                    {% if periodo == "mes_atual" %}
+                                        selected
+                                    {% endif %}>
+                                    Mês atual
+                                </option>
+
+                                <option value="mes_anterior"
+                                    {% if periodo == "mes_anterior" %}
+                                        selected
+                                    {% endif %}>
+                                    Mês anterior
+                                </option>
+
+                                <option value="ano_atual"
+                                    {% if periodo == "ano_atual" %}
+                                        selected
+                                    {% endif %}>
+                                    Ano atual
+                                </option>
+
+                                <option value="todos"
+                                    {% if periodo == "todos" %}
+                                        selected
+                                    {% endif %}>
+                                    Todos os registros
+                                </option>
+
+                                <option value="personalizado"
+                                    {% if periodo == "personalizado" %}
+                                        selected
+                                    {% endif %}>
+                                    Período personalizado
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- DATA INICIAL -->
+
+                        <div class="col-6 col-md-2
+                                    recom-ranking-data
+                                    {% if periodo != 'personalizado' %}
+                                        d-none
+                                    {% endif %}">
+
+                            <label for="data_inicio"
+                                   class="form-label">
+
+                                Data inicial
+
+                            </label>
+
+                            <input type="date"
+                                   name="data_inicio"
+                                   id="data_inicio"
+                                   class="form-control"
+                                   value="{{ data_inicio|date:'Y-m-d' }}"
+                                   {% if periodo == "personalizado" %}
+                                       required
+                                   {% else %}
+                                       disabled
+                                   {% endif %}>
+
+                        </div>
+
+
+                        <!-- DATA FINAL -->
+
+                        <div class="col-6 col-md-2
+                                    recom-ranking-data
+                                    {% if periodo != 'personalizado' %}
+                                        d-none
+                                    {% endif %}">
+
+                            <label for="data_fim"
+                                   class="form-label">
+
+                                Data final
+
+                            </label>
+
+                            <input type="date"
+                                   name="data_fim"
+                                   id="data_fim"
+                                   class="form-control"
+                                   value="{{ data_fim|date:'Y-m-d' }}"
+                                   {% if periodo == "personalizado" %}
+                                       required
+                                   {% else %}
+                                       disabled
+                                   {% endif %}>
+
+                        </div>
+
+
+                        <!-- BOTÃO FILTRAR -->
+
+                        <div class="col-6 col-md-auto">
+
+                            <button type="submit"
+                                    class="btn recom-btn-filter w-100">
+
+                                <i class="bi bi-funnel me-1"></i>
+
+                                Filtrar
+
+                            </button>
+
+                        </div>
+
+
+                        <!-- BOTÃO LIMPAR -->
+
+                        <div class="col-6 col-md-auto">
+
+                            <a href="{% url 'core:consultar_ranking_escolas' %}"
+                               class="btn btn-outline-secondary w-100">
+
+                                <i class="bi bi-arrow-counterclockwise me-1"></i>
+
+                                Limpar
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </form>
+
+
+                <!-- MENSAGEM DE ERRO -->
+
+                {% if erro_periodo %}
+
+                    <div class="alert alert-warning mt-3 mb-0">
+
+                        <i class="bi bi-exclamation-triangle me-1"></i>
+
+                        {{ erro_periodo }}
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- PERÍODO SELECIONADO -->
+
+                <div class="recom-period-info mt-3">
+
+                    <i class="bi bi-info-circle me-1"></i>
+
+                    {% if data_inicio and data_fim %}
+
+                        Exibindo dados de
+
+                        <strong>
+                            {{ data_inicio|date:"d/m/Y" }}
+                        </strong>
+
+                        até
+
+                        <strong>
+                            {{ data_fim|date:"d/m/Y" }}
+                        </strong>.
+
+                    {% else %}
+
+                        Exibindo todos os registros disponíveis.
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ==================================================
+         INDICADORES DO RANKING
+         ================================================== -->
+
+    <div class="row row-cols-1 row-cols-sm-2
+                row-cols-lg-4 g-3 mb-4
+                recom-indicadores-grid
+                recom-produtividade-grid">
+
+
+        <!-- ESCOLAS CLASSIFICADAS -->
+
+        <div class="col">
+
+            <div class="recom-indicador-card">
+
+                <div class="recom-indicador-icone">
+
+                    <i class="bi bi-buildings"></i>
+
+                </div>
+
+                <div class="recom-indicador-valor">
+
+                    {{ total_escolas_ranking|default:0 }}
+
+                </div>
+
+                <div class="recom-indicador-titulo">
+
+                    Escolas Classificadas
+
+                </div>
+
+                <div class="recom-indicador-detalhe">
+
+                    Escolas visitadas no período
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- MAIOR QUANTIDADE DE VISITAS -->
+
+        <div class="col">
+
+            <div class="recom-indicador-card">
+
+                <div class="recom-indicador-icone">
+
+                    <i class="bi bi-trophy"></i>
+
+                </div>
+
+                <div class="recom-indicador-valor">
+
+                    {{ total_escola_mais_visitada|default:0 }}
+
+                </div>
+
+                <div class="recom-indicador-titulo">
+
+                    Maior Número de Visitas
+
+                </div>
+
+                <div class="recom-indicador-detalhe">
+
+                    Resultado da primeira colocação
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ESCOLAS NÃO VISITADAS -->
+
+        <div class="col">
+
+            <div class="recom-indicador-card">
+
+                <div class="recom-indicador-icone">
+
+                    <i class="bi bi-building-dash"></i>
+
+                </div>
+
+                <div class="recom-indicador-valor">
+
+                    {{ escolas_nao_visitadas|default:0 }}
+
+                </div>
+
+                <div class="recom-indicador-titulo">
+
+                    Escolas Não Visitadas
+
+                </div>
+
+                <div class="recom-indicador-detalhe">
+
+                    Escolas ativas sem visitas no período
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- COBERTURA ESCOLAR -->
+
+        <div class="col">
+
+            <div class="recom-indicador-card">
+
+                <div class="recom-indicador-icone">
+
+                    <i class="bi bi-bullseye"></i>
+
+                </div>
+
+                <div class="recom-indicador-valor">
+
+                    {{ percentual_cobertura|default:0|floatformat:1 }}%
+
+                </div>
+
+                <div class="recom-indicador-titulo">
+
+                    Cobertura Escolar
+
+                </div>
+
+                <div class="recom-indicador-detalhe">
+
+                    Percentual de escolas ativas visitadas
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ==================================================
+         DESTAQUE DA PRIMEIRA COLOCAÇÃO
+         ================================================== -->
+
+    {% if escolas_lideres %}
+
+        <div class="card recom-section-card border-0 mb-4">
+
+            <div class="card-header recom-section-header">
+
+                <i class="bi bi-trophy-fill me-2"></i>
+
+                {% if escolas_lideres|length > 1 %}
+
+                    Escolas em Primeira Colocação
+
+                {% else %}
+
+                    Escola Mais Visitada
+
+                {% endif %}
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-3">
+
+                    {% for escola in escolas_lideres %}
+
+                        <div class="col-12 col-md-6">
+
+                            <div class="recom-ranking-destaque">
+
+                                <div class="recom-ranking-destaque-icone">
+
+                                    <i class="bi bi-trophy-fill"></i>
+
+                                </div>
+
+                                <div class="recom-ranking-destaque-info">
+
+                                    <div class="recom-ranking-posicao">
+
+                                        1ª colocação
+
+                                    </div>
+
+                                    <div class="recom-ranking-escola">
+
+                                        {{ escola.escola__nome }}
+
+                                    </div>
+
+                                    <div class="recom-ranking-local">
+
+                                        {{ escola.polo_nome }}
+
+                                        {% if escola.escola__bairro %}
+
+                                            —
+                                            {{ escola.escola__bairro }}
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </div>
+
+                                <div class="recom-ranking-destaque-total">
+
+                                    <strong>
+                                        {{ escola.total }}
+                                    </strong>
+
+                                    <span>
+
+                                        visita{{ escola.total|pluralize }}
+
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% if escolas_lideres|length > 1 %}
+
+                    <div class="recom-period-info mt-3">
+
+                        <i class="bi bi-info-circle me-1"></i>
+
+                        {{ escolas_lideres|length }} escolas
+                        estão empatadas na primeira colocação.
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- ==================================================
+         CLASSIFICAÇÃO GERAL
+         ================================================== -->
+
+    <div class="card recom-section-card border-0 mb-4">
+
+        <div class="card-header recom-section-header">
+
+            <div class="d-flex flex-wrap
+                        justify-content-between
+                        align-items-center gap-2">
+
+                <div>
+
+                    <i class="bi bi-list-ol me-2"></i>
+
+                    Classificação Geral
+
+                </div>
+
+                <span>
+
+                    {{ total_escolas_ranking|default:0 }}
+
+                    escola{{ total_escolas_ranking|pluralize }}
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="card-body">
+
+            {% if ranking_escolas %}
+
+                <div class="table-responsive">
+
+                    <table class="table align-middle
+                                  recom-ranking-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th scope="col"
+                                    class="text-center">
+
+                                    Posição
+
+                                </th>
+
+                                <th scope="col">
+
+                                    Escola
+
+                                </th>
+
+                                <th scope="col"
+                                    class="text-center">
+
+                                    Polo
+
+                                </th>
+
+                                <th scope="col">
+
+                                    Bairro
+
+                                </th>
+
+                                <th scope="col"
+                                    class="text-center">
+
+                                    Total de Visitas
+
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for escola in ranking_escolas %}
+
+                                <tr {% if escola.posicao == 1 %}
+                                        class="recom-ranking-primeiro"
+                                    {% endif %}>
+
+                                    <!-- POSIÇÃO -->
+
+                                    <td class="text-center">
+
+                                        {% if escola.posicao == 1 %}
+
+                                            <i class="bi bi-trophy-fill
+                                                      recom-ranking-trophy"></i>
+
+                                        {% endif %}
+
+                                        {{ escola.posicao }}º
+
+                                    </td>
+
+
+                                    <!-- ESCOLA -->
+
+                                    <td>
+
+                                        {{ escola.escola__nome }}
+
+                                    </td>
+
+
+                                    <!-- POLO -->
+
+                                    <td class="text-center">
+
+                                        {{ escola.polo_nome }}
+
+                                    </td>
+
+
+                                    <!-- BAIRRO -->
+
+                                    <td>
+
+                                        {{ escola.escola__bairro|default:"Não informado" }}
+
+                                    </td>
+
+
+                                    <!-- QUANTIDADE DE VISITAS -->
+
+                                    <td class="text-center">
+
+                                        <span class="recom-ranking-quantidade">
+
+                                            {{ escola.total }}
+
+                                        </span>
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <!-- TOTAL GERAL -->
+
+                <div class="recom-cobertura-total-geral mt-4">
+
+                    <div>
+
+                        <i class="bi bi-buildings me-2"></i>
+
+                        Total de escolas classificadas
+
+                    </div>
+
+                    <strong>
+
+                        {{ total_escolas_ranking }}
+
+                    </strong>
+
+                </div>
+
+
+                <!-- CRITÉRIOS DO RANKING -->
+
+                <div class="recom-period-info mt-3">
+
+                    <i class="bi bi-info-circle me-1"></i>
+
+                    A classificação considera exclusivamente
+                    as visitas realizadas em escolas ativas
+                    durante o período selecionado.
+
+                    Escolas com a mesma quantidade de visitas
+                    ocupam a mesma posição.
+
+                    Atividades realizadas em outras localidades
+                    não integram este ranking.
+
+                </div>
+
+            {% else %}
+
+                <div class="recom-ranking-vazio">
+
+                    <i class="bi bi-trophy"></i>
+
+                    <h5>Nenhuma escola classificada</h5>
+
+                    <p>
+
+                        Não existem visitas registradas em
+                        escolas ativas no período selecionado.
+
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- ==================================================
+         BOTÃO INFERIOR
+         ================================================== -->
+
+    <div class="d-flex justify-content-end">
+
+        <button type="button"
+                class="btn btn-outline-secondary"
+                onclick="fecharConsulta()">
+
+            <i class="bi bi-x-circle me-2"></i>
+
+            Fechar Consulta
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- ======================================================
+     JAVASCRIPT
+     ====================================================== -->
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const periodo = document.getElementById("periodo");
+
+        const camposData = document.querySelectorAll(
+            ".recom-ranking-data"
+        );
+
+        const dataInicio = document.getElementById(
+            "data_inicio"
+        );
+
+        const dataFim = document.getElementById(
+            "data_fim"
+        );
+
+        function atualizarCamposData() {
+
+            const personalizado =
+                periodo.value === "personalizado";
+
+            camposData.forEach(function (campo) {
+
+                campo.classList.toggle(
+                    "d-none",
+                    !personalizado
+                );
+
+            });
+
+            dataInicio.disabled = !personalizado;
+            dataFim.disabled = !personalizado;
+
+            dataInicio.required = personalizado;
+            dataFim.required = personalizado;
+
+        }
+
+        function validarDatas() {
+
+            dataFim.setCustomValidity("");
+
+            if (
+                dataInicio.value &&
+                dataFim.value &&
+                dataFim.value < dataInicio.value
+            ) {
+
+                dataFim.setCustomValidity(
+                    "A data final não pode ser anterior à data inicial."
+                );
+
+            }
+
+        }
+
+        periodo.addEventListener(
+            "change",
+            atualizarCamposData
+        );
+
+        dataInicio.addEventListener(
+            "change",
+            validarDatas
+        );
+
+        dataFim.addEventListener(
+            "change",
+            validarDatas
+        );
+
+        atualizarCamposData();
+
+        validarDatas();
+
+    });
+
+
+    /* FECHAR A ABA DA CONSULTA */
+
+    function fecharConsulta() {
+
+        window.close();
+
+        /*
+         * Caso o navegador impeça o fechamento automático,
+         * apresenta uma orientação ao usuário.
+         */
+
+        setTimeout(function () {
+
+            if (!window.closed) {
+
+                alert(
+                    "Feche esta aba pelo navegador para retornar " +
+                    "ao Dashboard do Coordenador."
+                );
+
+            }
+
+        }, 300);
+
+    }
+
+</script>
+
+{% endblock %}
