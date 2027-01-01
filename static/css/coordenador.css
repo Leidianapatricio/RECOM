@@ -909,6 +909,7 @@
    ========================================================== */
 
 .recom-visit-summary {
+
     background: var(--recom-fundo);
 
     border: 1px solid var(--recom-borda);
@@ -917,32 +918,54 @@
     padding: 14px 18px;
 }
 
+
+/* INDICADORES */
+
 .recom-summary-item {
+
     display: flex;
 
     align-items: center;
 
     gap: 10px;
 
+    width: 100%;
+    min-width: 0;
     min-height: 35px;
 
     color: var(--recom-azul);
 }
 
+
+/* ÍCONES */
+
 .recom-summary-item i {
+
     color: var(--recom-dourado);
 
     font-size: 21px;
+    line-height: 1;
 
     flex-shrink: 0;
 }
 
+
+/* TÍTULOS */
+
 .recom-summary-item span {
-    font-size: 14px;
+
+    font-size: 13px;
     font-weight: 500;
+    line-height: 1.4;
+
+    min-width: 0;
 }
 
+
+/* VALORES NUMÉRICOS */
+
 .recom-summary-item strong {
+
     margin-left: auto;
     padding-left: 8px;
 
@@ -950,8 +973,69 @@
 
     font-size: 23px;
     font-weight: 700;
+    line-height: 1.2;
 
     font-variant-numeric: tabular-nums;
+
+    flex-shrink: 0;
+}
+
+
+/* DIVISÓRIAS ENTRE OS INDICADORES */
+
+@media (min-width: 768px) {
+
+    .recom-visit-summary .row > div:not(:last-child) {
+
+        border-right: 1px solid var(--recom-borda);
+
+        padding-right: 18px;
+    }
+
+    .recom-visit-summary .row > div:not(:first-child) {
+
+        padding-left: 18px;
+    }
+
+}
+
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 767.98px) {
+
+    .recom-visit-summary {
+
+        padding: 12px 14px;
+    }
+
+    .recom-summary-item {
+
+        min-height: 32px;
+    }
+
+    .recom-summary-item i {
+
+        font-size: 19px;
+    }
+
+    .recom-summary-item span {
+
+        font-size: 13px;
+    }
+
+    .recom-summary-item strong {
+
+        font-size: 21px;
+    }
+
+    .recom-visit-summary .row > div:not(:last-child) {
+
+        border-bottom: 1px solid var(--recom-borda);
+
+        padding-bottom: 12px;
+    }
+
 }
 
 

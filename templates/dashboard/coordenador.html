@@ -8,7 +8,7 @@ Dashboard do Coordenador
 {% block content %}
 
 <link rel="stylesheet"
-      href="{% static 'css/coordenador.css' %}?v=5">
+      href="{% static 'css/coordenador.css' %}?v=7">
 
 <div class="container mt-4 mb-5 recom-dashboard">
 
@@ -566,13 +566,36 @@ Dashboard do Coordenador
 
             </div>
 
-            <!-- RESUMO DAS VISITAS -->
+            <!-- =
+            RESUMO DAS VISITAS
+            ================================================== -->
 
             <div class="recom-visit-summary mb-4">
 
-                <div class="row g-3">
+                <div class="row g-3 align-items-center">
 
-                    <div class="col-12 col-sm-6">
+                    <!-- TOTAL DE VISITAS -->
+
+                    <div class="col-12 col-md-4">
+
+                        <div class="recom-summary-item">
+
+                            <i class="bi bi-card-checklist"></i>
+
+                            <span>Total de Visitas</span>
+
+                            <strong>
+                                {{ total_visitas|default:0 }}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- VISITAS PROGRAMADAS -->
+
+                    <div class="col-12 col-md-4">
 
                         <div class="recom-summary-item">
 
@@ -588,7 +611,10 @@ Dashboard do Coordenador
 
                     </div>
 
-                    <div class="col-12 col-sm-6">
+
+                    <!-- VISITAS NÃO PROGRAMADAS -->
+
+                    <div class="col-12 col-md-4">
 
                         <div class="recom-summary-item">
 

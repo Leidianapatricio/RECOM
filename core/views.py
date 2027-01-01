@@ -758,7 +758,7 @@ def dashboard_coordenador(request):
         .count()
     )
 
-    # ==========================================
+        # ==========================================
     # INDICADORES DE VISITAS
     # ==========================================
 
@@ -780,20 +780,39 @@ def dashboard_coordenador(request):
         missao_cartao__isnull=True
     ).count()
 
-    # Indicadores abrangentes: visitas e atividades fora das escolas.
+    # ==========================================
+    # INDICADORES DE ATIVIDADES
+    # ==========================================
+
+    # Atividades realizadas fora do ambiente escolar.
     total_outras_atividades = outras_atividades.count()
-    total_atividades = total_visitas + total_outras_atividades
 
-    # Extras: registros fora das escolas e visitas avulsas.
-    # Ocorrências e missões sem registro de execução não entram no cálculo.
-    total_atividades_extras = total_outras_atividades + visitas_nao_programadas
-    atividades_sem_alteracao = visitas_sem_alteracao + outras_atividades.filter(
-        situacao="SEM_ALTERACAO"
-    ).count()
-    atividades_com_alteracao = visitas_com_alteracao + outras_atividades.filter(
-        situacao="COM_ALTERACAO"
-    ).count()
+    # Total geral: visitas escolares e atividades externas.
+    total_atividades = (
+        total_visitas
+        + total_outras_atividades
+    )
 
+    # Atividades extras: exclusivamente atividades
+    # realizadas fora do ambiente escolar.
+    # Visitas escolares avulsas não entram neste cálculo.
+    total_atividades_extras = total_outras_atividades
+
+    # Total de atividades sem alteração.
+    atividades_sem_alteracao = (
+        visitas_sem_alteracao
+        + outras_atividades.filter(
+            situacao="SEM_ALTERACAO"
+        ).count()
+    )
+
+    # Total de atividades com alteração.
+    atividades_com_alteracao = (
+        visitas_com_alteracao
+        + outras_atividades.filter(
+            situacao="COM_ALTERACAO"
+        ).count()
+    )
     # ==========================================
     # QUILOMETRAGEM PERCORRIDA
     # ==========================================
